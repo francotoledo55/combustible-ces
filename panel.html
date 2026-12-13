@@ -457,7 +457,8 @@ function boot(){
   $('vLogin').hidden=true;$('vApp').hidden=false;
   var cap={resumen:'Panel',excel:'Entregables',catalogos:'Administración'};
   $('nav').innerHTML=Object.keys(PAGES).map(function(k){return (cap[k]?'<div class="s-cap">'+cap[k]+'</div>':'')+'<button class="tab" data-v="'+k+'">'+ico(PAGES[k][2])+PAGES[k][0].split(' y ')[0].replace('Cargas de combustible','Cargas').replace('Recargas de la tarjeta','Recargas').replace('Auditoría de datos','Auditoría').replace('Mapa de cargas','Mapa').replace('Verificación de tickets','Verificación')+(k==='auditoria'?'<span class="cnt" id="audCnt">0</span>':k==='cambios'?'<span class="cnt" id="chgCnt">0</span>':k==='verificacion'?'<span class="cnt" id="verCnt">0</span>':k==='catalogos'?'<span class="cnt" id="estCnt" hidden>0</span>':'')+'</button>';}).join('');
-  $('nav').addEventListener('click',function(e){var b=e.target.closest('.tab');if(b)go(b.dataset.v);});
+  var rb=$('nav').querySelector('.tab[data-v="resumen"]');if(rb)rb.insertAdjacentHTML('afterend','<a class="tab" href="indicadores.html" style="text-decoration:none">'+ico('trend')+'Indicadores<span class="cnt" style="background:rgba(0,174,239,.25);color:#fff">17</span></a>');
+  $('nav').addEventListener('click',function(e){var b=e.target.closest('.tab');if(b&&b.dataset.v)go(b.dataset.v);});
   $('btnRef').innerHTML=ico('refresh')+'Actualizar';$('btnRef').onclick=function(){reload();};
   $('btnNewRec').innerHTML=ico('plus')+'Registrar recarga';$('btnNewRec').onclick=function(){recModal();};
   ['btnNewVeh','btnNewPer','btnNewEst'].forEach(function(b){$(b).innerHTML=ico('plus')+'Agregar';});

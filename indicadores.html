@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Combustible — Flota CES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+/* =========================================================
+   Tokens — paleta institucional + semánticos
+   Guía: UI/UX Pro Max (Executive Dashboard + Bento + Data-dense)
+   ========================================================= */
+:root{
+  --navy:#0D2A4E; --navy-900:#081B33; --navy-800:#0A2240; --navy-700:#1A4770; --navy-50:#EEF3F8;
+  --cyan:#00AEEF; --cyan-600:#00709A; --cyan-50:#E3F5FC;
+  --gold:#C9A227; --gold-700:#775E0F; --gold-50:#F8F0D8;
+  --paper:#F2F5F8; --card:#FFFFFF; --ink:#13202F; --muted:#4F6072; --faint:#5F7083; --line:#DCE3EA;
+  --ok:#18774F; --ok-50:#E4F4EC; --warn:#8F5606; --warn-50:#FBEFDB; --bad:#B33A2E; --bad-50:#FBE6E3;
+  --r-s:8px; --r-m:12px; --r-l:18px;
+  --sh-1:0 1px 2px rgba(13,42,78,.06),0 1px 1px rgba(13,42,78,.03);
+  --sh-2:0 12px 30px -8px rgba(13,42,78,.20),0 3px 8px rgba(13,42,78,.06);
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --f-head:'Lexend',system-ui,sans-serif; --f-body:'Source Sans 3',system-ui,sans-serif;
+  --f-mono:'Source Sans 3',system-ui,sans-serif;
+  --side:256px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.015em}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:4px}
+.num,.mono{font-family:var(--f-body);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+
+/* =========================================================
+   Botones
+   ========================================================= */
+.btn{border:none;cursor:pointer;border-radius:var(--r-s);min-height:40px;padding:8px 16px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform 140ms var(--ease-out),background-color 140ms var(--ease-out),border-color 140ms var(--ease-out),color 140ms var(--ease-out),box-shadow 140ms var(--ease-out)}
+.btn:active{transform:scale(0.97)}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn-primary{background:var(--cyan);color:var(--navy-900);box-shadow:0 6px 16px -6px rgba(0,174,239,.6)}
+.btn-primary:hover{background:#2BC0F5}
+.btn-line{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn-line:hover{border-color:var(--cyan);color:var(--cyan-600)}
+.btn-text{background:none;color:var(--cyan-600);padding:8px 10px}
+.btn-text:hover{color:var(--navy);background:var(--navy-50)}
+.btn-red{background:var(--bad);color:#fff}
+.btn-red:hover{background:#9C2E23}
+
+/* =========================================================
+   Pantalla de carga
+   ========================================================= */
+.upload{min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(0,174,239,.18),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(201,162,39,.16),transparent 60%),linear-gradient(160deg,var(--navy-900),var(--navy) 60%,#123A66)}
+.up-card{width:min(560px,100%);background:#fff;border-radius:var(--r-l);box-shadow:0 30px 80px -20px rgba(0,0,0,.45);overflow:hidden}
+.up-top{padding:22px 26px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.up-top img{height:40px}
+.up-top h1{font-size:19px}
+.up-top p{margin:0;color:var(--muted);font-size:13.5px}
+.drop{margin:22px 26px 26px;border:2px dashed var(--line);border-radius:var(--r-m);padding:34px 24px;text-align:center;transition:border-color 150ms var(--ease-out),background-color 150ms var(--ease-out)}
+.drop.drag{border-color:var(--cyan);background:var(--cyan-50)}
+.drop .d-ico{width:52px;height:52px;margin:0 auto 12px;border-radius:14px;background:linear-gradient(140deg,#21C3F7,#0089BD);color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px -8px rgba(0,174,239,.7)}
+.drop h2{font-size:18px;margin-bottom:4px}
+.drop p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.drop .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.uerr{display:none;margin-top:14px;padding:10px 14px;border-radius:var(--r-s);background:var(--bad-50);color:var(--bad);font-size:13.5px;text-align:left}
+.uerr.show{display:block}
+#fileInput{display:none}
+
+/* =========================================================
+   Shell: barra lateral + contenido
+   ========================================================= */
+#app{display:none}
+#app.show{display:block}
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);z-index:50;display:flex;flex-direction:column;color:#fff;overflow-y:auto;
+  background:linear-gradient(180deg,var(--navy-900) 0%,var(--navy) 55%,#0F3560 100%);border-right:1px solid rgba(255,255,255,.06)}
+.side::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px 260px at 0% 0%,rgba(0,174,239,.20),transparent 70%)}
+.side > *{position:relative}
+.s-brand{padding:18px 18px 14px}
+.s-logo{background:#fff;border-radius:10px;padding:8px 10px;display:flex;justify-content:center}
+.s-logo img{height:36px;width:auto;display:block}
+.s-title{margin-top:14px}
+.s-title h1{color:#fff;font-size:17px;font-weight:700}
+.s-title p{margin:2px 0 0;font-size:12.5px;color:#A9BED2}
+.s-nav{padding:6px 12px;display:flex;flex-direction:column;gap:2px}
+.s-cap{font-size:12px;color:#7F98B2;padding:14px 10px 6px;font-weight:600}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:10px;color:#C6D5E4;font-size:14.5px;font-weight:600;position:relative;
+  transition:background-color 140ms var(--ease-out),color 140ms var(--ease-out)}
+.tab svg{width:19px;height:19px;flex-shrink:0;opacity:.85}
+.tab:hover{background:rgba(255,255,255,.07);color:#fff}
+.tab:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+.tab.active{background:rgba(0,174,239,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(0,174,239,.35)}
+.tab.active svg{opacity:1;color:var(--cyan)}
+.tab .tcount{margin-left:auto;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.tab .tcount.hot{background:var(--bad);color:#fff}
+.s-status{margin:auto 14px 10px;padding:8px 10px 9px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-width:0;font-variant-numeric:tabular-nums}
+.ls-head{display:flex;align-items:center;gap:7px;min-height:24px}
+.s-status .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#8AA0B6}
+.s-status[data-live="on"] .dot{background:#3DD68C;box-shadow:0 0 0 3px rgba(61,214,140,.16)}
+.s-status[data-live="paused"] .dot{background:#F2B93B;box-shadow:0 0 0 3px rgba(242,185,59,.16)}
+.s-status[data-live="error"] .dot{background:#FF7A6B;box-shadow:0 0 0 3px rgba(255,122,107,.16)}
+.ls-state{font-size:12px;font-weight:600;color:#C6D5E4;white-space:nowrap}
+.s-status[data-live="on"] .ls-state{color:#9FE6C4}
+.s-status[data-live="paused"] .ls-state{color:#F5D48A}
+.s-status[data-live="error"] .ls-state{color:#FFB3A9}
+.ls-sp{flex:1}
+.ls-ico{all:unset;box-sizing:border-box;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;color:#8FA6BC;cursor:pointer;transition:background-color 120ms var(--ease-out),color 120ms var(--ease-out),transform 120ms var(--ease-out)}
+.ls-ico svg{width:13px;height:13px}
+.ls-ico:hover{background:rgba(255,255,255,.10);color:#fff}
+.ls-ico:active{transform:scale(0.92)}
+.ls-ico:focus-visible,.ls-link:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.ls-ico.spin svg{animation:spin 700ms var(--ease-out)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ls-link{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:600;color:#7FD6F7;background:rgba(0,174,239,.12);border:1px solid rgba(0,174,239,.32);cursor:pointer;white-space:nowrap;transition:background-color 120ms var(--ease-out),color 120ms var(--ease-out)}
+.ls-link svg{width:12px;height:12px}
+.ls-link:hover{background:var(--cyan);color:var(--navy-900)}
+.ls-link:disabled{opacity:.45;cursor:not-allowed}
+.ls-file{display:flex;align-items:center;gap:6px;margin-top:5px;min-width:0}
+.ls-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600;color:#E6EEF5}
+.ls-ext{flex-shrink:0;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#7FD6F7;border:1px solid rgba(0,174,239,.35);border-radius:4px;padding:0 4px;line-height:15px}
+.ls-foot{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:11.5px;color:#8FA6BC;white-space:nowrap}
+.ls-foot b{color:#C6D5E4;font-weight:600}
+.ls-foot #liveMeta{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.live-banner{display:none;align-items:center;gap:14px;flex-wrap:wrap;background:#FFF6E0;border:1px solid #F0D58A;color:#5C4706;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:14.5px}
+.live-banner.show{display:flex}
+.live-banner svg{width:22px;height:22px;flex-shrink:0;color:#A9831A}
+.live-banner .btn{margin-left:auto}
+.up-hint{font-size:13px;color:var(--muted);margin-top:12px}
+
+.s-actions{padding:0 14px 18px;display:flex;flex-direction:column;gap:8px}
+.s-actions .btn{width:100%;justify-content:flex-start}
+.btn-side{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.14)}
+.btn-side:hover{background:rgba(255,255,255,.14)}
+.btn-danger{background:rgba(217,87,74,.12);color:#FFC9C2;border:1px solid rgba(255,140,125,.35)}
+.btn-danger:hover{background:var(--bad);color:#fff;border-color:var(--bad)}
+
+.main{margin-left:var(--side);min-height:100vh;display:flex;flex-direction:column}
+
+/* =========================================================
+   Barra de filtros (comando)
+   ========================================================= */
+.filterbar{position:sticky;top:0;z-index:40;background:rgba(242,245,248,.85);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid var(--line);padding:12px 32px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.flabel{font-size:13px;font-weight:600;color:var(--muted)}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap;box-shadow:var(--sh-1)}
+.seg button{border:none;background:none;min-height:34px;padding:6px 11px;border-radius:7px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;
+  transition:background-color 120ms var(--ease-out),color 120ms var(--ease-out),transform 120ms var(--ease-out)}
+.seg button:hover{color:var(--navy);background:var(--navy-50)}
+.seg button:active{transform:scale(0.97)}
+.seg button.on{background:var(--navy);color:#fff}
+.vsep{width:1px;height:28px;background:var(--line)}
+.custom-range{display:none;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.custom-range.show{display:flex}
+.custom-range input,.custom-range select,.fsel{border:1px solid var(--line);border-radius:8px;min-height:38px;padding:6px 10px;font-size:14px;background:#fff;color:var(--ink);font-family:var(--f-body)}
+.dd{position:relative}
+.dd-btn{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:7px 12px;font-size:14px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:600;box-shadow:var(--sh-1);
+  transition:border-color 120ms var(--ease-out),transform 120ms var(--ease-out)}
+.dd-btn:hover{border-color:var(--cyan)}
+.dd-btn:active{transform:scale(0.97)}
+.dd-btn .k{color:var(--faint);font-weight:500}
+.dd-btn .badge-n{background:var(--cyan);color:var(--navy-900);font-size:12px;border-radius:999px;padding:0 7px;font-weight:700}
+.dd-btn .car{color:var(--faint);font-size:10px}
+.dd-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:60;background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-2);min-width:260px;padding:10px;
+  opacity:0;transform:scale(0.96);transform-origin:top left;pointer-events:none;transition:opacity 150ms var(--ease-out),transform 150ms var(--ease-out)}
+.dd-panel.open{opacity:1;transform:scale(1);pointer-events:auto}
+.dd-panel.right{left:auto;right:0;transform-origin:top right}
+.dd-search{width:100%;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:6px 10px;font-size:14px;margin-bottom:6px;font-family:var(--f-body)}
+.dd-acts{display:flex;justify-content:space-between;padding:4px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.dd-acts button{background:none;border:none;color:var(--cyan-600);font-size:13px;font-weight:600;cursor:pointer;min-height:36px;padding:6px 8px;border-radius:6px}
+.dd-acts button:hover{background:var(--cyan-50)}
+.dd-list{max-height:260px;overflow:auto}
+.dd-opt{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 8px;border-radius:6px;font-size:14px;cursor:pointer}
+.dd-opt:hover{background:var(--cyan-50)}
+.dd-opt input{accent-color:var(--navy);width:16px;height:16px}
+.dd-opt .n{margin-left:auto;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:460px;padding:6px}
+.more-grid .full{grid-column:1/-1}
+.more-grid label.lab{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.more-grid .fsel{width:100%}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);cursor:pointer;min-height:36px}
+.chk input{accent-color:var(--navy);width:16px;height:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;color:var(--navy);border:1px solid #C9D6E3;font-size:13px;font-weight:600;padding:3px 4px 3px 12px;border-radius:999px}
+.chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;width:24px;height:24px;border-radius:50%}
+.chip button:hover{color:#fff;background:var(--bad)}
+.result-line{font-size:13.5px;color:var(--muted);margin-left:auto}
+.result-line b{color:var(--navy);font-variant-numeric:tabular-nums}
+
+/* =========================================================
+   Contenido
+   ========================================================= */
+main{padding:18px 32px 48px;max-width:1520px;width:100%}
+.page-head{position:relative;display:flex;align-items:stretch;gap:0;margin-bottom:16px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(100deg,#fff 0%,#fff 46%,#F3FAFE 100%);border:1px solid var(--line);box-shadow:var(--sh-1)}
+.page-head::before{content:'';position:absolute;right:0;top:0;bottom:0;width:46%;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(rgba(0,174,239,.22) 1px,transparent 1.2px);background-size:12px 12px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.ph-title{flex:1 1 320px;min-width:0;padding:14px 20px;display:flex;align-items:center;gap:14px;position:relative}
+.ph-ico{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#1F4C80,#0A2240);box-shadow:0 8px 18px -8px rgba(13,42,78,.6)}
+.ph-ico svg{width:22px;height:22px}
+.page-head h1{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:14px;max-width:62ch;line-height:1.4}
+.ph-stats{display:flex;align-items:stretch;position:relative;flex-wrap:wrap}
+.ph-stat{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 18px;border-left:1px solid var(--line);min-width:0}
+.ph-stat .l{font-size:12px;color:var(--faint);font-weight:600;white-space:nowrap}
+.ph-stat .v{font-family:var(--f-head);font-size:16px;font-weight:700;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ph-stat .v small{font-family:var(--f-body);font-size:12.5px;color:var(--muted);font-weight:600;margin-left:3px}
+.ph-pulse{flex-direction:row;align-items:center;gap:12px;padding-right:20px}
+.ph-pulse svg{display:block;overflow:visible}
+.ph-pulse .pv{display:flex;flex-direction:column;gap:2px}
+.ph-trend{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.ph-trend.up{color:var(--bad)}.ph-trend.down{color:var(--ok)}.ph-trend.flat{color:var(--muted)}
+@media (max-width:1280px){.ph-stats{width:100%;border-top:1px solid var(--line)}.ph-stat:first-child{border-left:none}.page-head{flex-wrap:wrap}}
+@media (max-width:640px){.ph-stat{flex:1 1 45%;border-left:none;border-top:1px solid var(--line)}.ph-pulse{flex-basis:100%}}
+.view{display:none}
+.view.show{display:block}
+.sec-title{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px}
+.sec-title:first-child{margin-top:0}
+.sec-title h2{font-size:18px;font-weight:600}
+.sec-title span{font-size:14px;color:var(--faint)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:2fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-1);padding:18px 20px}
+.span2{grid-column:1/-1}
+.grid > *,.bento > *{min-width:0}
+
+/* ---- Bento del resumen ---- */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bento > #kpis{display:contents}
+.hero{grid-column:1 / span 2;grid-row:1 / span 2}
+
+/* ---- Panel de solicitud (hero) ---- */
+.hero{position:relative;overflow:visible;border-radius:var(--r-l);color:#fff;padding:22px 24px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--sh-2);
+  background:radial-gradient(500px 280px at 100% 0%,rgba(0,174,239,.28),transparent 65%),radial-gradient(260px 260px at 100% 100%,rgba(201,162,39,.16),transparent 70%),linear-gradient(150deg,var(--navy-900),var(--navy) 55%,#16406E)}
+.hero::after{display:none}
+.h-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+.h-head h2{color:#fff;font-size:20px;font-weight:700}
+.h-head p{margin:4px 0 0;color:#B5C8DA;font-size:14px;max-width:46ch}
+.h-figs{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;position:relative;z-index:1}
+.fig{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px}
+.fig .fl{display:block;font-size:13px;color:#B5C8DA;font-weight:500}
+.fig .fv{display:block;font-family:var(--f-head);font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.fig .fv small{font-size:14px;font-weight:600;color:#B5C8DA;margin-left:4px;letter-spacing:0}
+.fig .fs{display:block;font-size:12.5px;color:#93AAC1;margin-top:2px}
+.fig.big{background:linear-gradient(150deg,rgba(0,174,239,.28),rgba(0,174,239,.08));border-color:rgba(0,174,239,.45)}
+.fig.big .fv{font-size:40px;color:#fff}
+.fig.gold .fv{color:#F2CF63}
+.tank{position:relative;z-index:1}
+.tank-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:#C9D8E6;margin-bottom:8px;flex-wrap:wrap}
+.tank-top b{color:#fff}
+.tank-bar{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.10);box-shadow:inset 0 1px 2px rgba(0,0,0,.3);overflow:visible}
+.tank-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#F2CF63,var(--gold));transition:width 600ms var(--ease-out)}
+.tank-fill.low{background:linear-gradient(90deg,#FF8C7D,#D9574A)}
+.tank-tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;border-radius:2px}
+.tank-scale{display:flex;justify-content:space-between;font-size:12px;color:#93AAC1;margin-top:6px}
+.alloc{position:relative;z-index:1}
+.alloc-strip{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px}
+.alloc-strip span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;min-width:0;white-space:nowrap;overflow:hidden}
+.alloc-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:#C9D8E6}
+.alloc-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.alloc-leg b{color:#fff;font-variant-numeric:tabular-nums}
+.info{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;border-radius:50%;font:700 12px/1 var(--f-head);cursor:help;vertical-align:1px;
+  background:rgba(13,42,78,.10);color:var(--navy);position:relative;transition:background-color 120ms var(--ease-out)}
+.hero .info,.ps.hl .info,.kpi.dark .info{background:rgba(255,255,255,.18);color:#fff}
+.info:hover,.info:focus-visible{background:var(--cyan);color:var(--navy-900)}
+.info:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.info::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%) scale(.96);transform-origin:bottom center;width:max-content;max-width:280px;
+  background:var(--navy-900);color:#fff;font:500 13px/1.45 var(--f-body);text-align:left;padding:10px 12px;border-radius:10px;box-shadow:var(--sh-2);white-space:normal;
+  display:none;pointer-events:none;z-index:80}
+.info:hover::after,.info:focus-visible::after,.info:focus::after{display:block;transform:translateX(-50%)}
+.info.r::after,.info.r:hover::after,.info.r:focus::after,.info.r:focus-visible::after{left:auto;right:-10px;transform:none}
+@media (max-width:640px){.info::after{max-width:min(280px,calc(100vw - 48px))}}
+.h-foot{margin-top:auto;display:flex;justify-content:flex-end;position:relative;z-index:1}
+
+/* ---- Tarjetas KPI ---- */
+.kpi{--acc:linear-gradient(140deg,#21C3F7,#0089BD);--acc-sh:rgba(0,174,239,.32);--acc-soft:rgba(0,174,239,.13);--acc-tint:#F2FAFD;--acc-ink:#007FAF;
+  position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column;border:1px solid var(--line);
+  transition:transform 180ms var(--ease-out),box-shadow 180ms var(--ease-out)}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
+.kpi::after{content:'';position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--acc-soft) 0%,transparent 68%);pointer-events:none}
+.kpi.navy{--acc:linear-gradient(140deg,#1F4C80,#0A2240);--acc-sh:rgba(13,42,78,.30);--acc-soft:rgba(13,42,78,.09);--acc-tint:#F1F5F9;--acc-ink:#0D2A4E}
+.kpi.gold{--acc:linear-gradient(140deg,#E2BF4E,#A9831A);--acc-sh:rgba(201,162,39,.35);--acc-soft:rgba(201,162,39,.15);--acc-tint:#FCF8EC;--acc-ink:#775E0F}
+.kpi.alert{--acc:linear-gradient(140deg,#D9574A,#9C2E23);--acc-sh:rgba(179,58,46,.30);--acc-soft:rgba(179,58,46,.11);--acc-tint:#FDF4F3;--acc-ink:#B33A2E}
+.kpi.green{--acc:linear-gradient(140deg,#35B07F,#16714D);--acc-sh:rgba(30,138,95,.30);--acc-soft:rgba(30,138,95,.11);--acc-tint:#F1FAF6;--acc-ink:#18774F}
+.k-main{padding:16px 18px 14px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;flex:1}
+.k-spark{margin-top:auto;display:flex;flex-direction:column;gap:3px}
+.k-spark svg{display:block;width:100%;height:40px;overflow:visible}
+.k-spark .k-sl{align-self:flex-end;font-size:11.5px;color:var(--faint);font-weight:600;line-height:1.2;text-align:right}
+.kpi.dark .k-spark .k-sl{color:#8FA6BC}
+.k-top{display:flex;align-items:center;gap:12px}
+.k-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--acc);color:#fff;box-shadow:0 6px 14px -4px var(--acc-sh);flex-shrink:0}
+.k-ico svg{width:20px;height:20px}
+.kpi .lab{font-size:14px;color:var(--muted);font-weight:600;line-height:1.3}
+.kpi .val{font-family:var(--f-head);font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;color:var(--navy);line-height:1.1;letter-spacing:-.035em}
+.kpi .val small{font-family:var(--f-body);font-size:14px;color:var(--muted);font-weight:600;margin-left:4px;letter-spacing:0}
+.kpi .val .txt{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25;display:block}
+.kpi .sub{position:relative;z-index:1;padding:10px 18px;background:var(--acc-tint);border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:42px}
+.kpi .sub b{color:var(--acc-ink)}
+.kpi.dark{background:linear-gradient(140deg,#0A2240 0%,#0D2A4E 55%,#174273 100%);border-color:#0D2A4E;--acc:linear-gradient(140deg,#21C3F7,#0089BD);--acc-soft:rgba(0,174,239,.22)}
+.kpi.dark .lab{color:#B5C8DA}
+.kpi.dark .val{color:#fff}
+.kpi.dark .val small{color:#B5C8DA}
+.kpi.dark .sub{background:rgba(255,255,255,.06);border-top-color:rgba(255,255,255,.10);color:#D2E0EC}
+.kpi.dark .sub b{color:#5FD0F7}
+.kpi.dark .delta.up{background:rgba(217,87,74,.25);color:#FFB4AB}
+.kpi.dark .delta.down,.kpi.dark .delta.good-up{background:rgba(53,176,127,.25);color:#9BE3C2}
+.kpi.dark .delta.flat{background:rgba(255,255,255,.12);color:#D2E0EC}
+.kpi.pulse .k-ico{animation:pulse 2.4s var(--ease-out) 3}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,87,74,.55)}70%{box-shadow:0 0 0 12px rgba(217,87,74,0)}100%{box-shadow:0 0 0 0 rgba(217,87,74,0)}}
+.delta{font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.delta.up{background:var(--bad-50);color:var(--bad)}
+.delta.down{background:var(--ok-50);color:var(--ok)}
+.delta.flat{background:#EEF2F5;color:var(--muted)}
+.delta.good-up{background:var(--ok-50);color:var(--ok)}
+.delta.bad-down{background:var(--bad-50);color:var(--bad)}
+.duo{display:flex;flex-direction:column;gap:6px}
+.duo-row{display:flex;align-items:center;gap:8px;font-family:var(--f-body);font-size:13.5px;color:var(--muted);font-weight:600;letter-spacing:0}
+.duo-row .pill{font-size:15px;font-weight:700;padding:2px 9px;border-radius:6px;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
+.pill.ok{background:var(--ok-50);color:var(--ok)}
+.pill.bad{background:var(--bad-50);color:var(--bad)}
+
+/* ---- Gráficos ---- */
+.ch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.ch-head h3{font-size:16px;font-weight:600}
+.ch-head p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.ch-body{position:relative;height:280px}
+.ch-body.tall{height:350px}
+.ch-body.xtall{height:400px}
+.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--faint);font-size:14px;text-align:center;padding:20px;background:#fff}
+.empty.show{display:flex}
+
+/* ---- Proyección ---- */
+.proj-ctrl{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-bottom:16px}
+.proj-ctrl .grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.proj-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ps{background:var(--navy-50);border-radius:10px;padding:12px 14px;border:1px solid #DFE7F0}
+.ps.hl{background:linear-gradient(150deg,var(--navy-800),var(--navy));border-color:var(--navy);color:#fff}
+.ps .l{font-size:13px;font-weight:600;color:var(--muted)}
+.ps.hl .l{color:#B5C8DA}
+.ps .v{font-family:var(--f-head);font-size:24px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ps.hl .v{color:var(--cyan)}
+.ps .s{font-size:12.5px;color:var(--muted)}
+.ps.hl .s{color:#B5C8DA}
+.method{font-size:13.5px;color:var(--muted);background:#FAFBFC;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:14px;line-height:1.6}
+.method b{color:var(--navy)}
+
+/* ---- Tablas ---- */
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--navy);color:#fff;text-align:left;padding:11px 12px;font-size:13px;font-weight:600;white-space:nowrap;position:sticky;top:0}
+thead th.sortable{cursor:pointer;user-select:none}
+thead th.sortable:hover{background:var(--navy-700)}
+thead th.sorted::after{content:' ▾'}
+thead th.sorted.asc::after{content:' ▴'}
+thead th.r,td.r{text-align:right}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even){background:#FAFBFC}
+tbody tr:hover{background:var(--cyan-50)}
+tfoot td{padding:10px 12px;font-weight:700;background:var(--navy-50);color:var(--navy);border-top:2px solid var(--navy)}
+.bar-cell{display:flex;align-items:center;gap:8px;min-width:150px}
+.bar-cell .track{flex:1;height:8px;background:#E8EDF2;border-radius:4px;overflow:hidden}
+.bar-cell .fill{height:100%;background:var(--cyan);border-radius:4px}
+.proj-name{max-width:420px;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13.5px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.b-ok{background:var(--ok-50);color:var(--ok)}
+.b-warn{background:var(--warn-50);color:var(--warn)}
+.b-bad{background:var(--bad-50);color:var(--bad)}
+.b-neu{background:#EEF2F5;color:var(--muted)}
+.b-fuel{background:var(--gold-50);color:var(--gold-700)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;min-height:42px;padding:6px 12px;background:#fff;min-width:300px}
+.search input{border:none;outline:none;font-size:14.5px;width:100%;font-family:var(--f-body)}
+.search:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,174,239,.2)}
+.pager{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted);justify-content:flex-end}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:6px 12px;cursor:pointer;font-weight:600}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---- Modal y toast ---- */
+.modal-bg{position:fixed;inset:0;z-index:200;background:rgba(8,27,51,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 180ms var(--ease-out)}
+.modal-bg.open{opacity:1;pointer-events:auto}
+.modal{background:#fff;border-radius:var(--r-l);box-shadow:var(--sh-2);width:min(460px,92vw);padding:24px;transform:scale(.95);opacity:0;transition:transform 200ms var(--ease-out),opacity 200ms var(--ease-out)}
+.modal-bg.open .modal{transform:scale(1);opacity:1}
+.modal .m-ico{width:46px;height:46px;border-radius:13px;background:linear-gradient(140deg,#D9574A,#9C2E23);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 6px 14px -4px rgba(179,58,46,.4)}
+.modal h3{font-size:18px}
+.modal p{font-size:14.5px;color:var(--muted);margin:6px 0 20px}
+.modal .m-acts{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:var(--sh-2);opacity:0;pointer-events:none;z-index:210;transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{padding:20px 32px 28px;color:var(--faint);font-size:13px}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width:1280px){
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-column:1 / -1;grid-row:auto}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proj-sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  :root{--side:0px}
+  .side{position:sticky;top:0;width:100%;max-width:100vw;inset:auto;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 12px;gap:8px}
+  .s-brand{padding:0;display:flex;align-items:center;gap:10px}.s-title,.s-cap,.s-status{display:none}
+  .s-logo{padding:4px 8px}.s-logo img{height:28px}
+  .s-nav{flex-direction:row;padding:0;flex:0 0 auto}.s-brand,.s-actions{flex:0 0 auto}.tab{white-space:nowrap}
+  .s-actions{flex-direction:row;padding:0;margin-left:auto}.s-actions .btn{width:auto}
+  .filterbar{top:60px}
+  .dd-panel,.dd-panel.right{position:fixed;left:16px;right:16px;top:auto;min-width:0;margin-top:6px;transform-origin:top center}
+  .more-grid{width:auto}
+  .g2,.g3{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .bento,.g4{grid-template-columns:1fr}
+  .h-figs{grid-template-columns:1fr}
+  main,.filterbar{padding-left:16px;padding-right:16px}
+  .more-grid{width:300px;grid-template-columns:1fr}
+  .proj-sum{grid-template-columns:1fr 1fr}
+  .search{min-width:0;width:100%}
+  .filterbar{position:static}
+  .vsep{display:none}
+}
+@media print{.side,.filterbar,.toolbar,.pager{display:none!important}.main{margin:0}.view{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<!-- ============ Pantalla de carga ============ -->
+<div class="upload" id="uploadWrap">
+  <div class="up-card">
+    <div class="up-top">
+      <img src="data:image/png;base64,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" alt="Laboratorio de Suelos y Materiales — Constructora El Salvador">
+      <div><h1>Control de Combustible</h1><p>Tarjeta corporativa de flota</p></div>
+    </div>
+    <div class="drop" id="drop">
+      <div class="d-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+      <h2>Conecta el control de combustible</h2>
+      <p>Elige tu archivo .xlsx o arrástralo aquí. Se lee en tu navegador y no se envía a ningún servidor.</p>
+      <div class="acts">
+        <button class="btn btn-primary" id="btnConnectUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Conectar mi Excel</button>
+        <button class="btn btn-line" id="btnPick">Abrir una copia</button>
+        <button class="btn btn-line" id="btnEmbedded" hidden>Usar datos incluidos</button>
+        <button class="btn btn-primary" id="btnCloud" style="background:var(--navy);color:#fff;box-shadow:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Conectar a la nube (app de campo)</button>
+      </div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls">
+      <form id="cloudForm" hidden style="margin-top:16px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px">
+        <p style="margin:0 0 10px;font-weight:600;color:var(--navy)">Datos en tiempo real de la app de campo</p>
+        <label style="display:block;font-size:13px;font-weight:600;color:var(--muted)">Administrador<select id="cloudUser" class="fsel" style="width:100%;margin:4px 0 10px"></select></label>
+        <label style="display:block;font-size:13px;font-weight:600;color:var(--muted)">PIN<input id="cloudPin" type="password" class="fsel" style="width:100%;margin:4px 0 12px" autocomplete="current-password"></label>
+        <button class="btn btn-primary" id="cloudGo" style="width:100%">Entrar y cargar datos</button>
+      </form>
+      <div class="uerr" id="uerr" role="alert"></div>
+      <p class="up-hint" id="upHint">"Conectar mi Excel" deja el panel enlazado a tu archivo: cada vez que guardes en Excel, el panel se actualiza solo (Chrome o Edge).</p>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- ============ Barra lateral ============ -->
+  <aside class="side" aria-label="Navegación">
+    <div class="s-brand">
+      <div class="s-logo"><img src="data:image/png;base64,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" alt="Constructora El Salvador"></div>
+      <div class="s-title"><h1>Control de Combustible</h1><p>Tarjeta corporativa de flota</p></div>
+    </div>
+    <nav class="s-nav" role="tablist">
+      <div class="s-cap">Panel</div>
+      <button class="tab active" data-view="resumen" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Resumen</button>
+      <button class="tab" data-view="vehiculos" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V7a2 2 0 0 1 2-2h9l4 5h1a2 2 0 0 1 2 2v5h-2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><line x1="9.5" y1="17.5" x2="14.5" y2="17.5"/></svg>Vehículos y solicitud</button>
+      <button class="tab" data-view="estaciones" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v18"/><line x1="2" y1="22" x2="15" y2="22"/><rect x="6" y="6" width="5" height="5" rx="1"/><path d="M14 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Estaciones<span class="tcount" id="tabSt">0</span></button>
+      <div class="s-cap">Control</div>
+      <button class="tab" data-view="auditoria" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Auditoría<span class="tcount" id="tabAlerts">0</span></button>
+      <button class="tab" data-view="transacciones" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Transacciones</button>
+    </nav>
+    <div class="s-status" id="liveBox" data-live="off" aria-live="polite">
+      <div class="ls-head">
+        <span class="dot" aria-hidden="true"></span><span class="ls-state" id="liveTitle">Sin conexión</span><span class="ls-sp"></span>
+        <button type="button" class="ls-link" id="btnConnect" title="Enlazar el panel a tu archivo Excel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span id="btnConnectTxt">Conectar</span></button>
+        <button type="button" class="ls-ico" id="btnReadNow" aria-label="Leer el Excel ahora" title="Leer ahora" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+        <button type="button" class="ls-ico" id="btnDisconnect" aria-label="Desconectar el Excel" title="Desconectar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.84 12.25l1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="2" y1="8" x2="5" y2="8"/><line x1="16" y1="19" x2="16" y2="22"/><line x1="19" y1="16" x2="22" y2="16"/></svg></button>
+      </div>
+      <div class="ls-file"><span class="ls-name" id="liveFile"></span><span class="ls-ext" id="liveExt">XLSX</span></div>
+      <div class="ls-foot"><span id="dataStamp">Sin datos</span><span id="liveMeta"></span></div>
+      <small id="dataFile" hidden></small>
+    </div>
+    <div class="s-actions" id="topActions">
+      <button class="btn btn-primary" id="btnCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar CSV</button>
+      <a class="btn btn-side" href="panel.html" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>Volver al panel</a>
+      <button class="btn btn-side" id="btnCloudSide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Datos de la app de campo</button>
+      <button class="btn btn-side" id="btnReplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>Cargar otro Excel</button>
+      <button class="btn btn-danger" id="btnWipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>Quitar datos</button>
+    </div>
+  </aside>
+
+  <div class="main">
+  <!-- Filtros simplificados -->
+  <div class="filterbar">
+    <div class="frow">
+      <div class="seg" id="segPeriod" role="group" aria-label="Período">
+        <button data-p="all" class="on">Todo</button>
+        <button data-p="cyc">Ciclo actual</button>
+        <button data-p="cycprev">Ciclo anterior</button>
+        <button data-p="90d">Últimos 90 días</button>
+        <button data-p="year">Este año</button>
+        <button data-p="custom">Personalizado</button>
+      </div>
+      <div class="vsep"></div>
+      <div class="dd" id="ddPlaca"></div>
+      <div class="dd" id="ddPersonal"></div>
+      <div class="dd">
+        <button class="dd-btn" id="btnMore" type="button">Más filtros <span class="badge-n" id="moreCount" style="display:none">0</span><span class="car">▾</span></button>
+        <div class="dd-panel right" id="morePanel">
+          <div class="more-grid">
+            <div><label class="lab" for="fComb">Combustible</label><select class="fsel" id="fComb"></select></div>
+            <div><label class="lab" for="fCons">Consistencia</label>
+              <select class="fsel" id="fCons"><option value="">Todas</option><option value="OK">OK</option><option value="ALERTA">Solo con alerta</option><option value="ATIPICO">Rendimiento atípico</option><option value="KM_MENOR">KM menor al histórico</option></select></div>
+            <div><label class="lab" for="fEst">Estación</label><select class="fsel" id="fEst"></select></div>
+            <div><label class="lab" for="fBit">N° bitácora</label><select class="fsel" id="fBit"></select></div>
+            <div class="full"><label class="lab" for="fOwn">Propietario de la estación</label><select class="fsel" id="fOwn"></select></div>
+            <div class="full"><label class="chk"><input type="checkbox" id="fNoEq"> Excluir "Equipos Varios" (no es un vehículo)</label></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-text" id="btnClear">Limpiar todo</button>
+    </div>
+    <div class="custom-range" id="customRange">
+      <span class="flabel">Desde</span><input type="date" id="fFrom">
+      <span class="flabel">Hasta</span><input type="date" id="fTo">
+      <span class="flabel">o ciclo de tarjeta</span><select id="fCycle"><option value="">— elegir ciclo (20 a 20) —</option></select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+
+    <main>
+      <div class="live-banner" id="liveBanner" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span id="liveBannerText">La conexión con tu Excel está en pausa. El navegador pide tu permiso cada vez que abres el panel.</span><button class="btn btn-primary" id="btnResume">Reconectar Excel</button></div>
+      <div class="page-head"><div class="ph-title"><span class="ph-ico" id="phIco" aria-hidden="true"></span><div><h1 id="pageTitle">Resumen</h1><p id="pageDesc"></p></div></div><div class="ph-stats" id="phStats" aria-label="Contexto de los filtros activos"></div></div>
+      <span id="resultLine" hidden></span>
+    <!-- ================= RESUMEN ================= -->
+    <section class="view show" id="v-resumen">
+      <span id="kpiPeriod" hidden></span>
+      <div class="bento">
+        <div class="hero" id="hero" aria-live="polite"></div>
+        <div id="kpis"></div>
+      </div>
+
+      <div class="sec-title"><h2>Consumo en el tiempo</h2></div>
+      <div class="grid g3">
+        <div class="card"><div class="ch-head"><div><h3>Gasto y galones por mes</h3><p>Barras: gasto (USD) · Línea: galones despachados</p></div></div><div class="ch-body tall"><canvas id="cMonthly"></canvas><div class="empty" id="eMonthly">Sin datos para el período</div></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Galones por tipo de combustible</h3><p>Participación en el período filtrado</p></div></div><div class="ch-body tall"><canvas id="cFuel"></canvas></div></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><div class="ch-head"><div><h3>Evolución del precio por galón</h3><p>Ponderado mensual (gasto ÷ galones) por tipo, promedio general y media móvil de 3 meses</p></div></div><div class="ch-body"><canvas id="cPrice"></canvas></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Saldo de la tarjeta</h3><p>Triángulos dorados = recargas asignadas</p></div></div><div class="ch-body"><canvas id="cBalance"></canvas></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Gasto por responsable</h3><p>Clic en una barra para filtrar por esa persona</p></div></div><div class="ch-body tall"><canvas id="cPersonal"></canvas><div class="empty" id="ePersonal">Sin datos</div></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Galones por estación de servicio</h3><p>Top 10 por volumen · detalle completo en la pestaña Estaciones</p></div></div><div class="ch-body tall"><canvas id="cStation"></canvas><div class="empty" id="eStation">Sin datos</div></div></div>
+        <div class="card span2"><div class="ch-head"><div><h3>Gasto por ciclo de bitácora</h3><p>Gasto y galones de cada bitácora · el tooltip muestra el rango de fechas</p></div></div><div class="ch-body"><canvas id="cBitacora"></canvas><div class="empty" id="eBitacora">Sin datos</div></div></div>
+      </div>
+    </section>
+
+    <!-- ================= VEHÍCULOS ================= -->
+    <section class="view" id="v-vehiculos">
+      <div class="grid g4" id="vehKpis"></div>
+      <div class="sec-title"><h2>Galones aplicados por vehículo</h2><span>según el período y filtros activos</span></div>
+      <div class="grid g3">
+        <div class="card"><div class="ch-head"><div><h3>Galones acumulados por vehículo</h3><p>Etiqueta: galones · % del total · clic para filtrar esa placa</p></div></div><div class="ch-body xtall"><canvas id="cVehGal"></canvas><div class="empty" id="eVehGal">Sin datos</div></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Detalle por vehículo</h3><p>Galones, gasto y cargas</p></div></div><div class="tscroll"><table><thead><tr><th>Placa</th><th class="r">Galones</th><th class="r">Gasto</th><th class="r">Cargas</th></tr></thead><tbody id="vehMini"></tbody></table></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><div class="ch-head"><div><h3>Consumo mensual por vehículo</h3><p>Galones por mes, apilados por placa — muestra qué unidad empuja el consumo</p></div></div><div class="ch-body tall"><canvas id="cVehMonth"></canvas><div class="empty" id="eVehMonth">Sin datos</div></div></div>
+
+      <div class="sec-title"><h2>Solicitud de combustible para 1 mes</h2><span id="projStamp"></span></div>
+      <div class="card">
+        <div class="proj-ctrl">
+          <div class="grp"><span class="flabel">Base de cálculo</span>
+            <div class="seg" id="segWin"><button data-w="3" class="on">Últimos 3 meses</button><button data-w="6">6 meses</button><button data-w="12">12 meses</button></div></div>
+          <div class="grp"><span class="flabel">Margen de reserva</span>
+            <div class="seg" id="segMargin"><button data-m="0">0%</button><button data-m="10" class="on">10%</button><button data-m="15">15%</button><button data-m="20">20%</button></div></div>
+        </div>
+        <div class="proj-sum" id="projSum"></div>
+        <div class="grid" style="grid-template-columns:1fr">
+          <div><div class="ch-head"><div><h3>Galones a solicitar por vehículo</h3><p>Promedio mensual vs. recomendado con margen vs. mes pico</p></div></div><div class="ch-body tall"><canvas id="cProj"></canvas><div class="empty" id="eProj">No hay consumo en la ventana seleccionada</div></div></div>
+          <div class="tscroll"><table><thead><tr><th>Placa</th><th>Proyecto</th><th>Comb.</th><th class="r">Prom./mes</th><th class="r">Pico</th><th class="r">Solicitar</th><th class="r">Costo est.</th></tr></thead><tbody id="projBody"></tbody><tfoot id="projFoot"></tfoot></table></div>
+        </div>
+        <div class="method" id="projMethod"></div>
+      </div>
+
+      <div class="sec-title"><h2>Rendimiento</h2></div>
+      <div class="card"><div class="ch-head"><div><h3>Rendimiento (km/galón) por vehículo</h3><p>Mínimo · promedio · máximo. Excluye transacciones con alerta de consistencia (ver Auditoría).</p></div></div><div class="ch-body"><canvas id="cYield"></canvas><div class="empty" id="eYield">Sin datos suficientes de kilometraje</div></div></div>
+    </section>
+
+    <!-- ================= ESTACIONES ================= -->
+    <section class="view" id="v-estaciones">
+      <div class="grid g4" id="stKpis"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><div class="ch-head"><div><h3>Galones por estación</h3><p>Todas las estaciones · clic en una barra para filtrar</p></div></div><div class="ch-body" id="stGalBox"><canvas id="cStGal"></canvas><div class="empty" id="eStGal">Sin datos</div></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Precio relativo por estación</h3><p>% sobre (+) o bajo (−) el precio promedio de la flota en el mismo mes y combustible</p></div></div><div class="ch-body" id="stRelBox"><canvas id="cStRel"></canvas><div class="empty" id="eStRel">Sin datos</div></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Galones por propietario / franquicia</h3><p>Razón social que opera la estación</p></div></div><div class="ch-body tall"><canvas id="cOwner"></canvas></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Galones vs. monto gastado</h3><p>Cada punto es una carga, color por estación — los alejados de la diagonal sugieren precios inconsistentes</p></div></div><div class="ch-body tall"><canvas id="cScatter"></canvas></div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="ch-head"><div><h3>Registro por estación de servicio</h3><p>Ordenado por galones · precio relativo comparado contra el promedio de la flota del mismo mes y tipo de combustible</p></div></div>
+        <div class="tscroll"><table><thead><tr><th>Estación</th><th>Propietario</th><th class="r">Cargas</th><th class="r">Galones</th><th class="r">% gal.</th><th class="r">Gasto</th><th class="r">$/gal pond.</th><th class="r">Precio relativo</th><th class="r">Sobre/ahorro</th><th class="r">DTE</th><th>Última carga</th></tr></thead><tbody id="stBody"></tbody><tfoot id="stFoot"></tfoot></table></div>
+      </div>
+    </section>
+
+    <!-- ================= AUDITORÍA ================= -->
+    <section class="view" id="v-auditoria">
+      <div class="grid g4" id="auditKpis"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><div class="ch-head"><div><h3>Cumplimiento documental (DTE)</h3><p>Transacciones con sello de recepción de Hacienda</p></div></div><div class="ch-body"><canvas id="cDte"></canvas></div></div>
+        <div class="card"><div class="ch-head"><div><h3>Precio pagado por galón en cada carga</h3><p>Puntos fuera de la banda de su tipo de combustible = precio a verificar</p></div></div><div class="ch-body"><canvas id="cPriceScatter"></canvas></div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="ch-head"><div><h3>Transacciones con alerta de consistencia</h3><p>Kilometraje comparado contra el máximo histórico previo de la placa. Requieren revisión manual; no entran al promedio de rendimiento.</p></div><span class="badge b-warn" id="alertBadge">0</span></div>
+        <div class="tscroll"><table><thead><tr><th>N°</th><th>Fecha</th><th>Placa</th><th>Responsable</th><th class="r">KM</th><th class="r">Galones</th><th class="r">Rend.</th><th>Motivo</th></tr></thead><tbody id="alertBody"></tbody></table></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="ch-head"><div><h3>Transacciones sin sello DTE</h3><p>Pendientes de validación en Hacienda</p></div><span class="badge b-neu" id="dteBadge">0</span></div>
+        <div class="tscroll"><table><thead><tr><th>N°</th><th>Fecha</th><th>Placa</th><th>Responsable</th><th class="r">Gastado</th><th>Estación</th></tr></thead><tbody id="dteBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ================= TRANSACCIONES ================= -->
+    <section class="view" id="v-transacciones">
+      <div class="card">
+        <div class="toolbar">
+          <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="tSearch" placeholder="Buscar placa, responsable, estación…"></div>
+          <span class="result-line" id="tCount"></span>
+        </div>
+        <div class="tscroll"><table id="dataTable"><thead><tr>
+          <th class="sortable" data-k="n">N°</th><th class="sortable" data-k="bitacora">Bit.</th><th class="sortable sorted" data-k="fecha">Fecha</th>
+          <th class="sortable" data-k="personal">Responsable</th><th class="sortable" data-k="placa">Placa</th>
+          <th class="sortable r" data-k="gastado">Gastado</th><th class="sortable r" data-k="galones">Galones</th><th class="sortable r" data-k="precio">$/Gal</th>
+          <th class="sortable r" data-k="km">KM</th><th class="sortable r" data-k="rendimiento">Rend.</th>
+          <th class="sortable" data-k="combustible">Comb.</th><th class="sortable" data-k="estacion">Estación</th><th class="sortable" data-k="propietario">Propietario</th><th class="sortable r" data-k="saldo">Saldo tarjeta</th><th>DTE</th><th class="sortable" data-k="indicadorTipo">Consistencia</th>
+        </tr></thead><tbody id="tBody"></tbody><tfoot id="tFoot"></tfoot></table></div>
+        <div class="pager"><span id="pInfo"></span><button id="pPrev">‹ Anterior</button><button id="pNext">Siguiente ›</button></div>
+      </div>
+    </section>
+
+    </main>
+    <footer>Procesado localmente en el navegador. Constructora El Salvador, Departamento de Calidad.</footer>
+  </div>
+  <div class="modal-bg" id="wipeModal" role="dialog" aria-modal="true" aria-labelledby="wipeTitle">
+  <div class="modal">
+    <div class="m-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></div>
+    <h3 id="wipeTitle">¿Quitar todos los datos cargados?</h3>
+    <p id="wipeText">Se borran de la pantalla las transacciones, gráficos, filtros y la proyección. Tu archivo Excel no se modifica.</p>
+    <div class="m-acts"><button class="btn btn-line" id="wipeCancel">Cancelar</button><button class="btn btn-red" id="wipeOk">Sí, quitar todo</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+</div>
+<script>
+(function(){
+'use strict';
+var EMBEDDED_XLSX_B64 = "";
+var EMBEDDED_NAME = 'CONTROL_DE_COMBUSTIBLE_Actual_Resumen_Ejecutivo.xlsx';
+var C = {navy:'#0D2A4E', cyan:'#00AEEF', gold:'#C9A227', teal:'#2A9D8F', slate:'#5B7083', sky:'#7FC8E8', sand:'#D9B95B', plum:'#7D6B91', rust:'#B5653A', grey:'#B7C2CB', bad:'#B33A2E', ok:'#1E8A5F'};
+var SERIES = [C.navy,C.cyan,C.gold,C.teal,C.plum,C.rust,C.slate,C.sky,C.sand,C.grey];
+var FUEL_COLOR = {DIESEL:C.navy, REGULAR:C.cyan, SUPER:C.gold};
+var MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var DAY = 864e5, MONTH_DAYS = 30.4375, PAGE = 25, EQ = 'EQUIPOS VARIOS';
+
+var all = [], filtered = [], prevFiltered = null, projects = {}, charts = {}, lastDate = null;
+var st = {period:'all', from:null, to:null, placa:null, personal:null, comb:'', cons:'', est:'', bit:'', own:'', noEq:false, win:3, margin:10, view:'resumen', sortK:'fecha', sortD:'desc', page:1, q:''};
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- utilidades ---------- */
+function toNum(v){ if(v===null||v===undefined||v==='') return null; var n=Number(v); return isNaN(n)?null:n; }
+function norm(v){ return v==null?'':String(v).replace(/\s+/g,' ').trim(); }
+function normStation(v){ return norm(v).toUpperCase().replace(/^TEXCACO\b/,'TEXACO'); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function sum(a,k){ return a.reduce(function(s,r){ return s+(r[k]||0); },0); }
+function uniq(a){ return Array.from(new Set(a)).filter(Boolean).sort(function(x,y){ return x.localeCompare(y,'es'); }); }
+function usd(n,d){ d=d==null?2:d; return n==null||isNaN(n)?'—':'$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function nf(n,d){ d=d==null?1:d; return n==null||isNaN(n)?'—':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fdate(d){ return d?d.toLocaleDateString('es-SV',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}):'—'; }
+function fshort(d){ return d?d.getUTCDate()+' '+MES[d.getUTCMonth()]+' '+String(d.getUTCFullYear()).slice(2):''; }
+function iso(d){ return d.toISOString().slice(0,10); }
+function utc(y,m,d){ return new Date(Date.UTC(y,m,d)); }
+function mkey(d){ return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0'); }
+function mlabel(k){ var p=k.split('-'); return MES[+p[1]-1]+' '+p[0].slice(2); }
+function today(){ var n=new Date(); return utc(n.getFullYear(),n.getMonth(),n.getDate()); }
+function debounce(fn,ms){ var t; return function(){ var a=arguments; clearTimeout(t); t=setTimeout(function(){ fn.apply(null,a); },ms); }; }
+function monthsBetween(a,b){ var out=[], y=a.getUTCFullYear(), m=a.getUTCMonth(); while(y<b.getUTCFullYear()||(y===b.getUTCFullYear()&&m<=b.getUTCMonth())){ out.push(y+'-'+String(m+1).padStart(2,'0')); m++; if(m>11){m=0;y++;} } return out; }
+
+/* ---------- Chart.js base + plugin de etiquetas ---------- */
+if(window.Chart){
+  Chart.defaults.font.family="'Source Sans 3',system-ui,sans-serif"; Chart.defaults.font.size=12.5; Chart.defaults.color='#5A6B7C';
+  Chart.defaults.borderColor='#EDF1F5'; Chart.defaults.plugins.tooltip.backgroundColor='#0D2A4E'; Chart.defaults.plugins.tooltip.padding=10;
+  Chart.defaults.plugins.tooltip.cornerRadius=6; Chart.defaults.plugins.legend.labels.usePointStyle=true; Chart.defaults.plugins.legend.labels.boxWidth=8;
+  Chart.defaults.animation.duration=400;
+  Chart.register({id:'centerText', defaults:{}, descriptors:{_scriptable:false,_indexable:false}, afterDraw:function(ch,a,o){
+    if(!o||!o.text) return; var m=ch.getDatasetMeta(0); if(!m.data.length) return; var x=m.data[0].x, y=m.data[0].y, ctx=ch.ctx; ctx.save();
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#0D2A4E'; ctx.font="700 "+(o.size||28)+"px 'Lexend',system-ui,sans-serif"; ctx.fillText(o.text,x,y-(o.sub?9:0));
+    if(o.sub){ ctx.fillStyle='#5F7083'; ctx.font="600 12.5px 'Source Sans 3',system-ui,sans-serif"; ctx.fillText(o.sub,x,y+(o.size||28)/2+4); } ctx.restore(); }});
+  Chart.register({id:'valueLabels', defaults:{}, descriptors:{_scriptable:false,_indexable:false}, afterDatasetsDraw:function(ch,a,o){
+    if(!o||!o.fmt) return; var ctx=ch.ctx; ctx.save(); ctx.font="700 12px 'Source Sans 3',system-ui,sans-serif"; ctx.fillStyle='#0D2A4E';
+    (o.datasets||[0]).forEach(function(di){ var meta=ch.getDatasetMeta(di); if(meta.hidden) return;
+      meta.data.forEach(function(el,i){ var v=ch.data.datasets[di].data[i]; if(v==null||v===0) return; var t=o.fmt(v,i,di);
+        if(ch.options.indexAxis==='y'){ var neg=v<0; ctx.textAlign=neg?'right':'left'; ctx.textBaseline='middle'; ctx.fillText(t, neg?el.x-6:el.x+6, el.y); }
+        else { ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(t, el.x, el.y-4); } }); });
+    ctx.restore(); }});
+}
+function mk(id, cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id).getContext('2d'), cfg); return charts[id]; }
+function empty(id, on){ var e=$(id); if(e) e.classList.toggle('show', !!on); }
+
+/* ---------- carga ---------- */
+var drop=$('drop'), fileInput=$('fileInput');
+$('btnPick').onclick=function(){ fileInput.click(); };
+fileInput.onchange=function(e){ if(e.target.files[0]){ disconnectLive(true); readFile(e.target.files[0]); } };
+['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add('drag'); }); });
+['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove('drag'); }); });
+drop.addEventListener('drop',function(e){ var f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f){ disconnectLive(true); readFile(f); } });
+$('btnEmbedded').onclick=function(){ disconnectLive(true); loadEmbedded(); };
+$('btnReplace').onclick=function(){ $('app').classList.remove('show'); $('uploadWrap').style.display=''; $('topActions').style.display='none'; fileInput.value=''; };
+function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); },3200); }
+function openWipe(){ $('wipeText').textContent='Se quitarán de la pantalla '+all.length+' transacciones, gráficos, filtros y la proyección. Tu archivo Excel no se modifica.'+(live.handle?' También se desconecta el enlace con '+live.name+'.':''); $('wipeModal').classList.add('open'); $('wipeOk').focus(); }
+function closeWipe(){ $('wipeModal').classList.remove('open'); }
+function wipeAll(){ disconnectLive(true);
+  Object.keys(charts).forEach(function(k){ charts[k].destroy(); }); charts={};
+  all=[]; filtered=[]; prevFiltered=null; projects={}; tableRows=[]; refCache=null; lastDate=null;
+  st.q=''; st.page=1; st.sortK='fecha'; st.sortD='desc'; $('tSearch').value='';
+  ['kpis','hero','projSum','projBody','projFoot','vehMini','stKpis','stBody','stFoot','auditKpis','alertBody','dteBody','tBody','tFoot','chips','resultLine'].forEach(function(id){ if($(id)) $(id).innerHTML=''; });
+  ['ddPlaca','ddPersonal'].forEach(function(id){ $(id).innerHTML=''; });
+  $('app').classList.remove('show'); $('topActions').style.display='none'; $('uploadWrap').style.display=''; fileInput.value=''; $('uerr').classList.remove('show');
+  closeWipe(); window.scrollTo(0,0); toast('Datos quitados. Carga un Excel o usa los datos incluidos.');
+}
+$('btnWipe').onclick=openWipe; $('wipeCancel').onclick=closeWipe; $('wipeOk').onclick=wipeAll;
+$('wipeModal').addEventListener('click',function(e){ if(e.target===this) closeWipe(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeWipe(); });
+function uerr(m){ var e=$('uerr'); e.textContent=m; e.classList.add('show'); }
+
+function readFile(f){
+  $('uerr').classList.remove('show');
+  if(!/\.(xlsx|xls)$/i.test(f.name)){ uerr('Formato no soportado. Sube un archivo .xlsx o .xls.'); return; }
+  var rd=new FileReader();
+  rd.onload=function(e){ try{ load(XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true}), f.name); }catch(err){ console.error(err); uerr('No se pudo leer el archivo. Verifica que sea un Excel válido.'); } };
+  rd.readAsArrayBuffer(f);
+}
+function loadEmbedded(){
+  /* versión en línea: no lleva datos incluidos; se entra con la contraseña del administrador */
+  $('app').classList.remove('show'); $('uploadWrap').style.display=''; $('topActions').style.display='none';
+  if($('cloudForm').hidden) $('btnCloud').click(); setTimeout(function(){ try{$('cloudPin').focus();}catch(e){} },300); return;
+}
+
+function load(wb, name, opts){ opts=opts||{}; var fail=opts.live?function(m){ setLive('error',m); }:uerr;
+  var sn = wb.SheetNames.find(function(n){ return n.trim().toUpperCase()==='CONTROL COMBUSTIBLE'; }) || wb.SheetNames.find(function(n){ return /COMBUSTIBLE/i.test(n) && !/RESUMEN/i.test(n); });
+  if(!sn){ fail('No se encontró la hoja "CONTROL COMBUSTIBLE" en el archivo.'); return false; }
+  var raw = XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true}), rows=[];
+  for(var i=2;i<raw.length;i++){ var r=raw[i]; if(!r) continue; var pers=norm(r[4]); if(!pers) continue;
+    var kmS = r[11]==null?'':String(r[11]).trim();
+    rows.push({ n:r[0], bitacora:toNum(r[1]), fecha:(r[2] instanceof Date)?utc(r[2].getFullYear(),r[2].getMonth(),r[2].getDate()):null,
+      tarjeta:norm(r[3]), personal:pers, placa:norm(r[5]).toUpperCase(), asignado:toNum(r[6]), gastado:toNum(r[7])||0, galones:toNum(r[10])||0,
+      km:(kmS===''||kmS==='-')?null:toNum(r[11]), combustible:norm(r[12]).toUpperCase(), estacion:normStation(r[13]), propietario:norm(r[14]),
+      sello:(r[18]!=null&&String(r[18]).trim()!=='') }); }
+  if(!rows.length){ fail('No se encontraron cargas: la columna "Nombre del Personal" está vacía.'); return false; }
+  projects={};
+  var ps = wb.SheetNames.find(function(n){ return n.trim().toUpperCase()==='PROYECTOS'; });
+  if(ps){ XLSX.utils.sheet_to_json(wb.Sheets[ps],{header:1,defval:null,raw:true}).forEach(function(r,i){ if(i===0||!r) return; var v=norm(r[10]).toUpperCase(); if(v) projects[v]={code:norm(r[1]), name:norm(r[2])}; }); }
+  derive(rows); all=rows; refCache=null;
+  lastDate = new Date(Math.max.apply(null, all.filter(function(r){return r.fecha;}).map(function(r){return r.fecha;})));
+  $('dataStamp').innerHTML = '<b>'+all.length+'</b> cargas · al '+fdate(lastDate); $('dataFile').textContent=name;
+  $('uploadWrap').style.display='none'; $('app').classList.add('show'); $('topActions').style.display='flex';
+  if(opts.keep){ var snap=snapFilters(); initFilters(); restoreFilters(snap); } else { st.countUp=true; initFilters(); }
+  apply(); return true;
+}
+function snapFilters(){
+  function ms(k){ var r=msRef[k]; return r?{all:st[k].size===r.values.length, sel:Array.from(st[k])}:null; }
+  return {period:st.period, from:st.from, to:st.to, comb:st.comb, cons:st.cons, est:st.est, bit:st.bit, own:st.own, noEq:st.noEq, placa:ms('placa'), personal:ms('personal'), page:st.page};
+}
+function restoreFilters(s){
+  ['placa','personal'].forEach(function(k){ var r=msRef[k]; if(r&&s[k]&&!s[k].all) r.set(s[k].sel); });
+  if(s.period==='custom'){ st.from=s.from; st.to=s.to; } setPeriod(s.period);
+  [['comb','fComb'],['cons','fCons'],['est','fEst'],['bit','fBit'],['own','fOwn']].forEach(function(x){ var el=$(x[1]), v=s[x[0]]||'';
+    var ok=!v||Array.prototype.some.call(el.options,function(o){return o.value===v;}); st[x[0]]=ok?v:''; el.value=st[x[0]]; });
+  st.noEq=!!s.noEq; $('fNoEq').checked=st.noEq; st.page=s.page||1;
+}
+
+function derive(rows){
+  var lastKm={}, bal={};
+  rows.forEach(function(r){
+    r.precio = r.galones>0 ? r.gastado/r.galones : null;
+    r.rendimiento=null; r.indicadorTipo=null;
+    if(r.km!==null){ var p=lastKm[r.placa];
+      if(p!==undefined && r.galones>0){ r.rendimiento=(r.km-p)/r.galones; r.indicadorTipo = r.rendimiento<0?'KM_MENOR':(r.rendimiento>100?'ATIPICO':'OK'); }
+      lastKm[r.placa] = p===undefined?r.km:Math.max(p,r.km); }
+    var t=r.tarjeta||'—'; bal[t]=(bal[t]||0)+(r.asignado||0)-r.gastado; r.saldo=bal[t];
+  });
+}
+
+/* ---------- ciclos 20 a 20 ---------- */
+function cycStart(d){ return d.getUTCDate()>=20 ? utc(d.getUTCFullYear(),d.getUTCMonth(),20) : utc(d.getUTCFullYear(),d.getUTCMonth()-1,20); }
+function cycEnd(s){ return utc(s.getUTCFullYear(),s.getUTCMonth()+1,20); }
+
+/* ---------- multiselect ---------- */
+function buildMS(containerId, key, label, values){
+  st[key]=new Set(values);
+  var el=$(containerId); el.innerHTML='';
+  var counts={}; all.forEach(function(r){ counts[r[key]]=(counts[r[key]]||0)+1; });
+  var btn=document.createElement('button'); btn.type='button'; btn.className='dd-btn';
+  var panel=document.createElement('div'); panel.className='dd-panel';
+  panel.innerHTML='<input class="dd-search" placeholder="Buscar…"><div class="dd-acts"><button type="button" data-a="all">Seleccionar todos</button><button type="button" data-a="none">Ninguno</button></div><div class="dd-list"></div>';
+  var list=panel.querySelector('.dd-list');
+  values.forEach(function(v){ var lab=document.createElement('label'); lab.className='dd-opt'; lab.dataset.v=v.toLowerCase();
+    lab.innerHTML='<input type="checkbox" checked value="'+esc(v)+'"><span>'+esc(v)+'</span><span class="n">'+counts[v]+'</span>'; list.appendChild(lab); });
+  function sync(){ var s=new Set(); list.querySelectorAll('input:checked').forEach(function(c){ s.add(c.value); }); st[key]=s; paint(); st.page=1; apply(); }
+  function paint(){ var n=st[key].size, tot=values.length;
+    btn.innerHTML='<span class="k">'+label+':</span> '+(n===tot?'Todos':n===0?'Ninguno':(n===1?esc(Array.from(st[key])[0]):n+' de '+tot))+'<span class="car">▾</span>'; }
+  list.addEventListener('change',sync);
+  panel.querySelector('[data-a=all]').onclick=function(){ list.querySelectorAll('input').forEach(function(c){c.checked=true;}); sync(); };
+  panel.querySelector('[data-a=none]').onclick=function(){ list.querySelectorAll('input').forEach(function(c){c.checked=false;}); sync(); };
+  panel.querySelector('.dd-search').addEventListener('input',function(e){ var q=e.target.value.toLowerCase(); list.querySelectorAll('.dd-opt').forEach(function(o){ o.style.display=o.dataset.v.indexOf(q)>-1?'':'none'; }); });
+  panel.addEventListener('click',function(e){ e.stopPropagation(); });
+  btn.onclick=function(e){ e.stopPropagation(); closePanels(panel); panel.classList.toggle('open'); };
+  el.appendChild(btn); el.appendChild(panel);
+  msRef[key]={values:values, set:function(arr){ var s=new Set(arr); list.querySelectorAll('input').forEach(function(c){ c.checked=s.has(c.value); }); st[key]=new Set(arr.filter(function(v){return values.indexOf(v)>-1;})); paint(); }};
+  paint();
+}
+var msRef={};
+function closePanels(except){ document.querySelectorAll('.dd-panel.open').forEach(function(p){ if(p!==except) p.classList.remove('open'); }); }
+document.addEventListener('click',function(){ closePanels(); });
+$('morePanel').addEventListener('click',function(e){ e.stopPropagation(); });
+$('btnMore').setAttribute('aria-haspopup','true'); $('btnMore').setAttribute('aria-expanded','false');
+$('btnMore').onclick=function(e){ e.stopPropagation(); var p=$('morePanel'); closePanels(p); p.classList.toggle('open'); this.setAttribute('aria-expanded',p.classList.contains('open')); };
+
+function initFilters(){
+  buildMS('ddPlaca','placa','Vehículo', uniq(all.map(function(r){return r.placa;})));
+  buildMS('ddPersonal','personal','Responsable', uniq(all.map(function(r){return r.personal;})));
+  $('fComb').innerHTML='<option value="">Todos</option>'+uniq(all.map(function(r){return r.combustible;})).map(function(c){return '<option>'+esc(c)+'</option>';}).join('');
+  $('fEst').innerHTML='<option value="">Todas</option>'+uniq(all.map(function(r){return r.estacion;})).map(function(c){return '<option>'+esc(c)+'</option>';}).join('');
+  $('fOwn').innerHTML='<option value="">Todos</option>'+uniq(all.map(function(r){return r.propietario;})).map(function(c){return '<option>'+esc(c)+'</option>';}).join('');
+  var bits=Array.from(new Set(all.map(function(r){return r.bitacora;}))).filter(function(b){return b!=null;}).sort(function(a,b){return a-b;});
+  $('fBit').innerHTML='<option value="">Todas</option>'+bits.map(function(b){return '<option value="'+b+'">N° '+b+'</option>';}).join('');
+  var dates=all.filter(function(r){return r.fecha;}).map(function(r){return r.fecha;}), s=cycStart(new Date(Math.min.apply(null,dates))), opts=[];
+  while(s<=lastDate){ var e=cycEnd(s); opts.unshift('<option value="'+iso(s)+'|'+iso(e)+'">20 '+MES[s.getUTCMonth()]+' '+s.getUTCFullYear()+' – 20 '+MES[e.getUTCMonth()]+' '+e.getUTCFullYear()+'</option>'); s=e; }
+  $('fCycle').innerHTML='<option value="">— elegir ciclo (20 a 20) —</option>'+opts.join('');
+  setPeriod('all');
+}
+
+/* ---------- período ---------- */
+function setPeriod(p){
+  st.period=p; var t=today();
+  document.querySelectorAll('#segPeriod button').forEach(function(b){ b.classList.toggle('on', b.dataset.p===p); });
+  $('customRange').classList.toggle('show', p==='custom');
+  if(p==='all'){ st.from=null; st.to=null; }
+  else if(p==='cyc'){ st.from=cycStart(t); st.to=cycEnd(st.from); }
+  else if(p==='cycprev'){ var c=cycStart(t); st.from=utc(c.getUTCFullYear(),c.getUTCMonth()-1,20); st.to=c; }
+  else if(p==='90d'){ st.to=lastDate; st.from=new Date(lastDate.getTime()-89*DAY); }
+  else if(p==='year'){ st.from=utc(t.getUTCFullYear(),0,1); st.to=utc(t.getUTCFullYear(),11,31); }
+  else if(p==='custom'){ if(!st.from){ st.from=new Date(lastDate.getTime()-29*DAY); st.to=lastDate; } }
+  $('fFrom').value=st.from?iso(st.from):''; $('fTo').value=st.to?iso(st.to):'';
+}
+document.querySelectorAll('#segPeriod button').forEach(function(b){ b.onclick=function(){ setPeriod(b.dataset.p); st.page=1; apply(); }; });
+$('fFrom').onchange=$('fTo').onchange=function(){ st.from=$('fFrom').value?new Date($('fFrom').value+'T00:00:00Z'):null; st.to=$('fTo').value?new Date($('fTo').value+'T00:00:00Z'):null; $('fCycle').value=''; apply(); };
+$('fCycle').onchange=function(){ if(!this.value) return; var p=this.value.split('|'); st.from=new Date(p[0]+'T00:00:00Z'); st.to=new Date(p[1]+'T00:00:00Z'); $('fFrom').value=p[0]; $('fTo').value=p[1]; apply(); };
+[['fComb','comb'],['fCons','cons'],['fEst','est'],['fBit','bit'],['fOwn','own']].forEach(function(x){ $(x[0]).onchange=function(){ st[x[1]]=this.value; st.page=1; apply(); }; });
+$('fNoEq').onchange=function(){ st.noEq=this.checked; apply(); };
+$('btnClear').onclick=function(){ clearAll(); apply(); };
+function clearAll(){ setPeriod('all'); msRef.placa.set(msRef.placa.values); msRef.personal.set(msRef.personal.values);
+  st.comb=st.cons=st.est=st.bit=st.own=''; st.noEq=false; $('fComb').value=$('fCons').value=$('fEst').value=$('fBit').value=$('fOwn').value=''; $('fNoEq').checked=false; $('fCycle').value=''; st.page=1; }
+function setOnly(key,v){ if(key==='estacion'){ st.est=v; $('fEst').value=v; } else msRef[key].set([v]); st.page=1; apply(); }
+
+/* ---------- filtrado ---------- */
+function passNonDate(r){
+  if(!st.placa.has(r.placa)||!st.personal.has(r.personal)) return false;
+  if(st.comb&&r.combustible!==st.comb) return false;
+  if(st.est&&r.estacion!==st.est) return false;
+  if(st.bit&&String(r.bitacora)!==st.bit) return false;
+  if(st.own&&r.propietario!==st.own) return false;
+  if(st.noEq&&r.placa===EQ) return false;
+  if(st.cons==='ALERTA'){ if(!r.indicadorTipo||r.indicadorTipo==='OK') return false; }
+  else if(st.cons&&r.indicadorTipo!==st.cons) return false;
+  return true;
+}
+function inRange(r,f,t){ if(!r.fecha) return !f&&!t; if(f&&r.fecha<f) return false; if(t&&r.fecha>new Date(t.getTime()+DAY-1)) return false; return true; }
+function apply(){
+  filtered = all.filter(function(r){ return inRange(r,st.from,st.to)&&passNonDate(r); });
+  if(st.from&&st.to){ var len=st.to-st.from+DAY, pt=new Date(st.from.getTime()-DAY), pf=new Date(st.from.getTime()-len);
+    prevFiltered = all.filter(function(r){ return inRange(r,pf,pt)&&passNonDate(r); }); } else prevFiltered=null;
+  renderChips(); renderAll();
+}
+
+function periodText(){
+  if(!st.from&&!st.to) return 'Todo el historial';
+  return (st.from?fshort(st.from):'inicio')+' → '+(st.to?fshort(st.to):'hoy');
+}
+function renderChips(){
+  var chips=[], more=0;
+  if(st.period!=='all') chips.push({t:'Período: '+periodText(), c:function(){ setPeriod('all'); }});
+  ['placa','personal'].forEach(function(k){ var r=msRef[k]; if(st[k].size<r.values.length) chips.push({t:(k==='placa'?'Vehículo':'Responsable')+': '+(st[k].size===1?Array.from(st[k])[0]:st[k].size+' de '+r.values.length), c:function(){ r.set(r.values); }}); });
+  if(st.comb){ more++; chips.push({t:'Combustible: '+st.comb, c:function(){ st.comb=''; $('fComb').value=''; }}); }
+  if(st.cons){ more++; chips.push({t:'Consistencia: '+$('fCons').selectedOptions[0].textContent, c:function(){ st.cons=''; $('fCons').value=''; }}); }
+  if(st.est){ more++; chips.push({t:'Estación: '+st.est, c:function(){ st.est=''; $('fEst').value=''; }}); }
+  if(st.bit){ more++; chips.push({t:'Bitácora N° '+st.bit, c:function(){ st.bit=''; $('fBit').value=''; }}); }
+  if(st.own){ more++; chips.push({t:'Propietario: '+st.own, c:function(){ st.own=''; $('fOwn').value=''; }}); }
+  if(st.noEq){ more++; chips.push({t:'Sin Equipos Varios', c:function(){ st.noEq=false; $('fNoEq').checked=false; }}); }
+  $('moreCount').style.display=more?'inline':'none'; $('moreCount').textContent=more;
+  var box=$('chips'); box.innerHTML=chips.map(function(c,i){ return '<span class="chip">'+esc(c.t)+'<button data-i="'+i+'" aria-label="Quitar filtro '+esc(c.t)+'">×</button></span>'; }).join('');
+  box.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ chips[+b.dataset.i].c(); st.page=1; apply(); }; });
+  $('resultLine').innerHTML='<b>'+filtered.length+'</b> de '+all.length+' transacciones · <b>'+nf(sum(filtered,'galones'),1)+'</b> gal';
+}
+
+/* ---------- tabs ---------- */
+var PAGES={resumen:['Resumen','Cuánto combustible pedir el próximo mes y cómo va el consumo de la flota.'],
+  vehiculos:['Vehículos y solicitud mensual','Galones aplicados a cada placa y la cantidad recomendada para un mes de trabajo.'],
+  estaciones:['Estaciones de servicio','Dónde carga la flota, a qué precio y quién opera cada estación.'],
+  auditoria:['Auditoría','Kilometrajes inconsistentes, cargas sin sello DTE y precios fuera de rango.'],
+  transacciones:['Transacciones','Registro completo de cargas con los filtros activos. Ordena por cualquier columna.']};
+function setPage(v){ $('pageTitle').textContent=PAGES[v][0]; $('pageDesc').textContent=PAGES[v][1]; var t=document.querySelector('.tab[data-view='+v+'] svg'); if(t) $('phIco').innerHTML=t.outerHTML; }
+setPage('resumen');
+document.querySelectorAll('.card canvas').forEach(function(c){ var h=c.closest('.card').querySelector('h3'); c.setAttribute('role','img'); if(h) c.setAttribute('aria-label','Gráfico: '+h.textContent+'. Los mismos datos están en las tablas y filtros de esta sección.'); });
+document.querySelectorAll('.tab').forEach(function(t){ t.onclick=function(){
+  st.view=t.dataset.view; setPage(st.view); renderHead(); window.scrollTo({top:0}); document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('active',x===t); x.setAttribute('aria-selected',x===t?'true':'false'); });
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('show', v.id==='v-'+st.view); }); renderView(); }; });
+/* Franja de encabezado: datos propios de cada sección */
+function headPulse(vals, ks, o){
+  // o: {label, fmt, unit, flow(bool: suma por mes → compara ritmo diario si el mes está incompleto), color, goodDown}
+  var n=vals.length; if(!n) return '';
+  var last=vals[n-1], prev=n>1?vals[n-2]:null, lm=mlabel(ks[n-1]), dmax=null, partial=false, tr='';
+  filtered.forEach(function(r){ if(r.fecha&&(!dmax||r.fecha>dmax)) dmax=r.fecha; });
+  if(o.flow&&dmax&&mkey(dmax)===ks[n-1]){ partial=dmax.getUTCDate()<new Date(Date.UTC(dmax.getUTCFullYear(),dmax.getUTCMonth()+1,0)).getUTCDate(); }
+  if(prev!=null&&prev!==0&&last!=null){ var pk=ks[n-2], pd=new Date(Date.UTC(+pk.slice(0,4),+pk.slice(5,7),0)).getUTCDate();
+    var d=partial?((last/dmax.getUTCDate())/(prev/pd)-1)*100:(last-prev)/prev*100, bad=o.goodDown?d>0:d<0, cls=Math.abs(d)<1?'flat':(o.goodUp?(d>0?'down':'up'):(d>0?'up':'down'));
+    tr='<span class="ph-trend '+cls+'" title="'+(partial?'Compara el ritmo diario: el mes actual lleva '+dmax.getUTCDate()+' días con datos.':'Compara contra el mes anterior.')+'">'+(d>0?'▲ ':d<0?'▼ ':'')+nf(Math.abs(d),0)+'% '+(partial?'ritmo diario vs ':'vs ')+mlabel(pk).split(' ')[0]+'</span>'; }
+  var W=120,H=34, v2=vals.map(function(x){return x==null?0:x;}), mx=Math.max.apply(null,v2), mn=o.zero?0:Math.min.apply(null,v2), rg=(mx-mn)||1;
+  var pts=v2.map(function(v,i){ return [n>1?i*W/(n-1):W/2, H-3-((v-mn)/rg)*(H-8)]; }), line=pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' '), lp=pts[n-1], col=o.color||'#0089BD';
+  var id='ph'+Math.random().toString(36).slice(2,7);
+  var svg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.label)+', últimos '+n+' meses"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".32"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs><path d="M0,'+H+' L'+line.replace(/ /g,' L')+' L'+W+','+H+' Z" fill="url(#'+id+')"/><polyline points="'+line+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+lp[0]+'" cy="'+lp[1]+'" r="3.5" fill="'+(partial?'#fff':'#fff')+'" stroke="#0D2A4E" stroke-width="2"/></svg>';
+  return '<div class="ph-stat ph-pulse">'+svg+'<div class="pv"><span class="l">'+esc(o.label)+' '+esc(lm)+(partial?' (al día '+dmax.getUTCDate()+')':'')+'</span><span class="v">'+o.fmt(last)+(o.unit?'<small>'+o.unit+'</small>':'')+'</span>'+tr+'</div></div>';
+}
+function hs(l,v){ return '<div class="ph-stat"><span class="l">'+l+'</span><span class="v">'+v+'</span></div>'; }
+function renderHead(){
+  var ks=monthKeys(filtered).slice(-12), per=hs('Período',esc(periodText())), html='';
+  function series(fn){ var m={}; filtered.forEach(function(r){ if(!r.fecha) return; var k=mkey(r.fecha); (m[k]=m[k]||[]).push(r); }); return ks.map(function(k){ return m[k]?fn(m[k]):0; }); }
+  var v=st.view;
+  if(v==='resumen'){
+    html=per+hs('Cargas',filtered.length+'<small>de '+all.length+'</small>')+hs('Galones',nf(sum(filtered,'galones'),1)+'<small>gal</small>')+
+      headPulse(series(function(a){return sum(a,'galones');}),ks,{label:'Consumo',fmt:function(x){return nf(x,0);},unit:'gal',flow:true,zero:true});
+  } else if(v==='vehiculos'){
+    var veh=new Set(filtered.filter(function(r){return r.placa!==EQ;}).map(function(r){return r.placa;})).size, p=projection();
+    html=per+hs('Vehículos',veh+'<small>con cargas</small>')+hs('Solicitud del mes',nf(p.rec,0)+'<small>gal · '+usd(p.cost,0)+'</small>')+
+      headPulse(series(function(a){ var vv=a.filter(function(r){return r.placa!==EQ;}), n=new Set(vv.map(function(r){return r.placa;})).size; return n?sum(vv,'galones')/n:0; }),ks,{label:'Gal por vehículo',fmt:function(x){return nf(x,0);},unit:'gal',flow:true,zero:true,color:'#0D2A4E'});
+  } else if(v==='estaciones'){
+    var L=groupBy(filtered,'estacion','galones'), tot=sum(filtered,'galones');
+    html=per+hs('Estaciones',L.length+'<small>usadas</small>')+hs('Principal',L.length?esc(L[0][0].replace(/^TEXACO /,''))+'<small>'+nf(L[0][1]/tot*100,0)+'%</small>':'—')+
+      headPulse(series(function(a){var g=sum(a,'galones');return g?sum(a,'gastado')/g:0;}),ks,{label:'Precio',fmt:function(x){return '$'+nf(x,3);},unit:'/gal',color:'#A9831A'});
+  } else if(v==='auditoria'){
+    var al=filtered.filter(isAlert).length, sd=filtered.filter(function(r){return !r.sello;}).length;
+    html=per+hs('Alertas',al+'<small>de '+filtered.filter(function(r){return r.indicadorTipo;}).length+' evaluables</small>')+hs('Sin sello DTE',sd+'<small>'+usd(sum(filtered.filter(function(r){return !r.sello;}),'gastado'),0)+'</small>')+
+      headPulse(series(function(a){return a.filter(isAlert).length;}),ks,{label:'Alertas',fmt:function(x){return nf(x,0);},unit:'',flow:true,zero:true,color:'#B33A2E'});
+  } else {
+    html=per+hs('Registros',(tableRows.length||filtered.length)+'<small>de '+all.length+'</small>')+hs('Gastado',usd(sum(filtered,'gastado'),2))+
+      headPulse(series(function(a){return a.length;}),ks,{label:'Cargas',fmt:function(x){return nf(x,0);},unit:'',flow:true,zero:true,color:'#2E86AB'});
+  }
+  $('phStats').innerHTML=html;
+}
+function renderAll(){ renderHead(); renderView(); var a=filtered.filter(isAlert).length; $('tabAlerts').textContent=a; $('tabAlerts').classList.toggle('hot',a>0); $('tabSt').textContent=new Set(filtered.map(function(r){return r.estacion;})).size; }
+function renderView(){
+  if(st.view==='resumen'){ renderHero(); renderKpis(); cMonthly(); cFuel(); cPrice(); cBalance(); cPersonal(); cStation(); cBitacora(); }
+  else if(st.view==='estaciones'){ renderStations(); }
+  else if(st.view==='vehiculos'){ renderVehKpis(); cVehGal(); cVehMonth(); renderProjection(); cYield(); }
+  else if(st.view==='auditoria'){ renderAudit(); }
+  else renderTable();
+}
+function isAlert(r){ return r.indicadorTipo&&r.indicadorTipo!=='OK'; }
+
+/* ---------- proyección mensual ---------- */
+function projection(){
+  var winDays=st.win*MONTH_DAYS, end=lastDate, start=new Date(end.getTime()-winDays*DAY+DAY);
+  var base=all.filter(function(r){ return r.fecha&&st.placa.has(r.placa)&&!(st.noEq&&r.placa===EQ); });
+  var first=new Date(Math.min.apply(null, all.filter(function(r){return r.fecha;}).map(function(r){return r.fecha;})));
+  if(first>start) start=first;
+  var days=(end-start)/DAY+1, w=base.filter(function(r){ return r.fecha>=start&&r.fecha<=end; });
+  var by={};
+  w.forEach(function(r){ var o=by[r.placa]||(by[r.placa]={placa:r.placa,gal:0,gas:0,n:0,fuel:{},mon:{}});
+    o.gal+=r.galones; o.gas+=r.gastado; o.n++; o.fuel[r.combustible]=(o.fuel[r.combustible]||0)+r.galones; var k=mkey(r.fecha); o.mon[k]=(o.mon[k]||0)+r.galones; });
+  var fuelPrice={}; w.forEach(function(r){ var f=fuelPrice[r.combustible]||(fuelPrice[r.combustible]={g:0,gal:0}); f.g+=r.gastado; f.gal+=r.galones; });
+  var list=Object.keys(by).map(function(k){ var o=by[k];
+    o.comb=Object.keys(o.fuel).sort(function(a,b){return o.fuel[b]-o.fuel[a];})[0];
+    o.perMonth=o.gal/days*MONTH_DAYS; o.peak=Math.max.apply(null,Object.keys(o.mon).map(function(m){return o.mon[m];}));
+    o.rec=Math.ceil(o.perMonth*(1+st.margin/100)); var fp=fuelPrice[o.comb]; o.price=fp&&fp.gal?fp.g/fp.gal:(o.gal?o.gas/o.gal:0); o.cost=o.rec*o.price;
+    o.proj=projects[o.placa]; return o; }).sort(function(a,b){return b.rec-a.rec;});
+  var byFuel={}; list.forEach(function(o){ byFuel[o.comb]=(byFuel[o.comb]||0)+o.rec; });
+  var saldo=cardInfo().saldo;
+  return {list:list, start:start, end:end, days:days, base:sum(list,'perMonth'), rec:sum(list,'rec'), cost:sum(list,'cost'), byFuel:byFuel, saldo:saldo, n:w.length};
+}
+
+function cardInfo(){ var last={}; all.forEach(function(r){ last[r.tarjeta||'—']=r.saldo; }); var ks=Object.keys(last);
+  return {n:ks.length, saldo:ks.reduce(function(a,k){return a+last[k];},0), label: ks.length===1?'tarjeta …'+String(ks[0]).replace(/\s/g,'').slice(-4):ks.length+' tarjetas'}; }
+function info(t,r){ return '<button type="button" class="info'+(r?' r':'')+'" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">i</button>'; }
+function renderHero(){
+  var p=projection(), recarga=Math.max(0,p.cost-p.saldo), cover=p.cost>0?p.saldo/p.cost:0, pct=Math.min(1,cover)*100;
+  var fuels=Object.keys(p.byFuel).sort(function(a,b){return p.byFuel[b]-p.byFuel[a];}).map(function(f){ return f.charAt(0)+f.slice(1).toLowerCase()+' '+nf(p.byFuel[f],0)+' gal'; }).join(', ');
+  var strip=p.list.map(function(o,i){ var w=p.rec?o.rec/p.rec*100:0; return '<span style="flex:'+o.rec+' 1 0;background:'+SERIES[(i+1)%SERIES.length]+'" title="'+esc(o.placa)+': '+o.rec+' gal">'+(w>=9?esc(o.placa):'')+'</span>'; }).join('');
+  var leg=p.list.map(function(o,i){ return '<span><i style="background:'+SERIES[(i+1)%SERIES.length]+'"></i>'+esc(o.placa)+' <b>'+nf(o.rec,0)+'</b></span>'; }).join('');
+  var ci=cardInfo(), nv=p.list.length;
+  var leg=p.list.map(function(o,i){ return '<span><i style="background:'+SERIES[(i+1)%SERIES.length]+'"></i>'+esc(o.placa)+': <b>'+nf(o.rec,0)+' gal</b> · '+usd(o.cost,0)+'</span>'; }).join('');
+  $('hero').innerHTML=
+   '<div class="h-head"><div><h2>Solicitud del próximo mes: toda la flota</h2><p>Pagada con la '+esc(ci.label)+'. Base: promedio de los últimos '+st.win+' meses ('+fshort(p.start)+' a '+fshort(p.end)+') más '+st.margin+'% de reserva, '+nv+' vehículos con consumo.</p></div></div>'+
+   '<div class="h-figs">'+
+     '<div class="fig big"><span class="fl">Galones a solicitar '+info('Suma de los galones recomendados de los '+nv+' vehículos para 1 mes: promedio mensual de cada placa en la ventana elegida, más el margen de reserva, redondeado hacia arriba.')+'</span><span class="fv">'+nf(p.rec,0)+'<small>gal</small></span><span class="fs">'+esc(fuels||'Sin consumo')+'</span></div>'+
+     '<div class="fig"><span class="fl">Costo del mes ('+nv+' vehículos) '+info('Galones a solicitar × precio promedio pagado por tipo de combustible en la misma ventana. Es lo que costaría un mes de trabajo de toda la flota.')+'</span><span class="fv">'+usd(p.cost,0)+'</span><span class="fs">a precio reciente</span></div>'+
+     '<div class="fig gold"><span class="fl">Recarga a la tarjeta '+info('Dinero que falta cargar a la tarjeta para cubrir el mes: costo del mes menos el saldo que la tarjeta tiene hoy. Si el saldo alcanza, sale $0.',1)+'</span><span class="fv">'+usd(recarga,0)+'</span><span class="fs">'+usd(p.cost,0)+' necesarios − '+usd(p.saldo)+' de saldo</span></div>'+
+   '</div>'+
+   '<div class="tank"><div class="tank-top"><span>El saldo actual de la tarjeta cubre <b>'+nf(cover*100,0)+'%</b> del costo del mes '+info('Saldo actual ÷ costo del mes. La línea blanca al final de la barra es el 100% necesario.',1)+'</span><span><b>'+usd(p.saldo)+'</b> de '+usd(p.cost,0)+'</span></div>'+
+   '<div class="tank-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'" aria-label="Cobertura del saldo de la tarjeta"><div class="tank-fill'+(cover<0.5?' low':'')+'" style="width:'+pct+'%"></div><div class="tank-tick" style="left:calc(100% - 2px)"></div></div>'+
+   '<div class="tank-scale"><span>$0</span><span>Costo del mes</span></div></div>'+
+   (nv?'<div class="alloc"><div class="tank-top" style="margin-bottom:6px"><span>Cómo se reparte la solicitud entre los vehículos '+info('Galones recomendados y su costo estimado para cada placa. La suma da el total de la flota.')+'</span></div><div class="alloc-strip">'+strip+'</div><div class="alloc-leg">'+leg+'</div></div>':'')+
+   '<div class="h-foot"><button class="btn btn-primary" id="heroGo">Ver detalle por vehículo</button></div>';
+  $('heroGo').onclick=function(){ document.querySelector('.tab[data-view=vehiculos]').click(); setTimeout(function(){ $('projSum').scrollIntoView({behavior:'smooth',block:'center'}); },60); };
+}
+
+function renderProjection(){
+  var p=projection();
+  $('projStamp').textContent='ventana '+fshort(p.start)+' – '+fshort(p.end)+' · '+p.n+' cargas';
+  var recarga=Math.max(0,p.cost-p.saldo);
+  var fuelTxt=Object.keys(p.byFuel).map(function(f){ return f+': '+nf(p.byFuel[f],0); }).join(' · ');
+  $('projSum').innerHTML=
+    '<div class="ps"><div class="l">Consumo promedio</div><div class="v">'+nf(p.base,1)+'</div><div class="s">gal/mes, flota seleccionada</div></div>'+
+    '<div class="ps hl"><div class="l">Galones a solicitar</div><div class="v">'+nf(p.rec,0)+'</div><div class="s">con '+st.margin+'% de reserva</div></div>'+
+    '<div class="ps"><div class="l">Por combustible</div><div class="v" style="font-size:14px;line-height:1.6">'+esc(fuelTxt||'—')+'</div><div class="s">galones</div></div>'+
+    '<div class="ps"><div class="l">Costo del mes (flota) '+info('Galones a solicitar × precio promedio por tipo de combustible en la ventana elegida.')+'</div><div class="v">'+usd(p.cost,0)+'</div><div class="s">suma de la columna Costo est.</div></div>'+
+    '<div class="ps"><div class="l">Recarga a la tarjeta '+info('Costo del mes de toda la flota menos el saldo actual de la tarjeta. No es por vehículo: la tarjeta es una sola para todos.',1)+'</div><div class="v" style="color:var(--gold-700)">'+usd(recarga,0)+'</div><div class="s">'+usd(p.cost,0)+' − '+usd(p.saldo,2)+' de saldo</div></div>';
+  var maxRec=Math.max.apply(null,p.list.map(function(o){return o.rec;}).concat([1]));
+  $('projBody').innerHTML=p.list.length?p.list.map(function(o){
+    var pr=o.proj?'<div class="proj-name" title="'+esc(o.proj.name)+'"><b>'+esc(o.proj.code)+'</b> '+esc(o.proj.name)+'</div>':'<span class="proj-name">—</span>';
+    return '<tr><td><b>'+esc(o.placa)+'</b></td><td>'+pr+'</td><td><span class="badge b-fuel">'+esc(o.comb)+'</span></td><td class="r num">'+nf(o.perMonth,1)+'</td><td class="r num">'+nf(o.peak,1)+'</td>'+
+      '<td class="r"><div class="bar-cell"><div class="track"><div class="fill" style="width:'+(o.rec/maxRec*100)+'%"></div></div><b class="num">'+nf(o.rec,0)+'</b></div></td><td class="r num">'+usd(o.cost,0)+'</td></tr>';
+  }).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--faint);padding:16px">Sin consumo en la ventana</td></tr>';
+  $('projFoot').innerHTML=p.list.length?'<tr><td colspan="3">Total a solicitar</td><td class="r num">'+nf(p.base,1)+'</td><td></td><td class="r num">'+nf(p.rec,0)+' gal</td><td class="r num">'+usd(p.cost,0)+'</td></tr>':'';
+  $('projMethod').innerHTML='<b>Cómo se calcula:</b> galones despachados a cada placa en la ventana elegida ÷ días de la ventana ('+nf(p.days,0)+') × 30.44 días = promedio mensual. Se suma el margen de reserva y se redondea hacia arriba al galón entero. El costo usa el precio ponderado de cada tipo de combustible en la misma ventana. <b>Pico</b> = el mes calendario con más galones dentro de la ventana (referencia si se espera un mes de alta actividad). La ventana termina en la última carga registrada ('+fdate(p.end)+') y respeta el filtro de vehículo y "Excluir Equipos Varios"; no depende del período elegido arriba.';
+  empty('eProj', !p.list.length);
+  mk('cProj',{type:'bar',data:{labels:p.list.map(function(o){return o.placa;}),datasets:[
+    {label:'Promedio/mes',data:p.list.map(function(o){return +o.perMonth.toFixed(1);}),backgroundColor:'#BFD0E0',borderRadius:3},
+    {label:'Solicitar',data:p.list.map(function(o){return o.rec;}),backgroundColor:C.cyan,borderRadius:3},
+    {label:'Mes pico',data:p.list.map(function(o){return +o.peak.toFixed(1);}),backgroundColor:C.navy,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:16}},scales:{y:{title:{display:true,text:'galones'}},x:{grid:{display:false}}},
+      plugins:{legend:{position:'bottom'},valueLabels:{datasets:[1],fmt:function(v){return nf(v,0);}}}}});
+}
+
+/* ---------- KPIs ---------- */
+var ICO={
+ money:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+ drop:'<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+ tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+ gauge:'<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+ card:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+ alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+ doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/>',
+ docx:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9.5" y1="12.5" x2="14.5" y2="17.5"/><line x1="14.5" y1="12.5" x2="9.5" y2="17.5"/>',
+ pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+ star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+ bars:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+ trend:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+ road:'<path d="M4 19L8 5"/><path d="M20 19L16 5"/><line x1="12" y1="6" x2="12" y2="8"/><line x1="12" y1="11" x2="12" y2="13"/><line x1="12" y1="16" x2="12" y2="18"/>'
+};
+function cnt(n,f){ return '<span class="cnt" data-n="'+n+'" data-f="'+f+'">'+FMT[f](n)+'</span>'; }
+var FMT={usd:function(v){return usd(v);},n1:function(v){return nf(v,1);},n0:function(v){return nf(v,0);},p3:function(v){return '$'+nf(v,3);}};
+function countUp(root){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var els=root.querySelectorAll('.cnt'), t0=performance.now(), D=700;
+  function step(t){ var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
+    els.forEach(function(el){ var n=+el.dataset.n; el.textContent=FMT[el.dataset.f](n*e); }); if(k<1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+function sparkSVG(o){
+  var v=o.v.filter(function(x){return x!=null;}); if(v.length<2) return '';
+  var W=200,H=40, mx=Math.max.apply(null,v), mn=o.bar?0:Math.min.apply(null,v), rg=(mx-mn)||1, n=o.v.length;
+  var col=o.c||'#00AEEF', body='';
+  if(o.bar){ var bw=W/n; o.v.forEach(function(x,i){ if(x==null) return; var h=Math.max(1.5,(x-mn)/rg*(H-4)); body+='<rect x="'+(i*bw+bw*.18).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+(bw*.64).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+(i===n-1&&o.partial?'none':col)+'" stroke="'+col+'" stroke-width="'+(i===n-1&&o.partial?1.5:0)+'" stroke-dasharray="'+(i===n-1&&o.partial?'3 2':'')+'" opacity="'+(i===n-1?1:.45)+'"/>'; }); }
+  else { var pts=[]; o.v.forEach(function(x,i){ if(x==null) return; pts.push([(i/(n-1)*W),(H-3-(x-mn)/rg*(H-8))]); });
+    var ln=pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' '), id='g'+Math.random().toString(36).slice(2,7), lp=pts[pts.length-1];
+    body='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".30"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+
+      '<path d="M'+pts[0][0].toFixed(1)+','+H+' L'+ln.replace(/ /g,' L')+' L'+lp[0].toFixed(1)+','+H+' Z" fill="url(#'+id+')"/>'+
+      '<polyline points="'+ln+'" fill="none" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>'+
+      '<circle cx="'+lp[0].toFixed(1)+'" cy="'+lp[1].toFixed(1)+'" r="3" fill="'+(o.partial?'#fff':col)+'" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/>'; }
+  return '<div class="k-spark" aria-hidden="true"><span class="k-sl">'+esc(o.l||'')+(o.partial?' · último mes parcial':'')+'</span><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+body+'</svg></div>';
+}
+function lastMonthPartial(a){ var d=null; a.forEach(function(r){ if(r.fecha&&(!d||r.fecha>d)) d=r.fecha; }); if(!d) return false; return d.getUTCDate()<new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(); }
+function monthly(a,fn){ var ks=monthKeys(a).slice(-12), m={}; a.forEach(function(r){ if(!r.fecha) return; var k=mkey(r.fecha); m[k]=m[k]||[]; m[k].push(r); }); return ks.map(function(k){ return m[k]?fn(m[k]):null; }); }
+function kpiCard(x){ return '<div class="card kpi '+(x.c||'')+'"><div class="k-main"><div class="k-top"><span class="k-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICO[x.i]||ICO.bars)+'</svg></span><span class="lab">'+x.l+'</span></div><div class="val">'+x.v+'</div>'+(x.sp?sparkSVG(x.sp):'')+'</div><div class="sub">'+(x.sub!=null?x.sub:x.s)+'</div></div>'; }
+function delta(cur,prev,goodUp){
+  if(prev==null||!isFinite(prev)||prev===0||cur==null) return '';
+  var d=(cur-prev)/prev*100, cls=Math.abs(d)<1?'flat':(d>0?(goodUp?'good-up':'up'):(goodUp?'bad-down':'down'));
+  return '<span class="delta '+cls+'" title="vs. período anterior de igual duración">'+(d>0?'▲':d<0?'▼':'')+' '+nf(Math.abs(d),1)+'%</span>';
+}
+function stats(a){
+  var g=sum(a,'gastado'), gal=sum(a,'galones'), ok=a.filter(function(r){return r.indicadorTipo==='OK';}), ev=a.filter(function(r){return r.indicadorTipo;});
+  var ds=a.filter(function(r){return r.fecha;}).map(function(r){return r.fecha;});
+  var span = (st.from&&st.to) ? (Math.min(st.to,lastDate)-st.from)/DAY+1 : (ds.length?(Math.max.apply(null,ds)-Math.min.apply(null,ds))/DAY+1:0);
+  return {g:g, gal:gal, price:gal?g/gal:null, rend:ok.length?sum(ok,'rendimiento')/ok.length:null, alerts:ev.length-ok.length, ev:ev.length,
+    dte:a.length?a.filter(function(r){return r.sello;}).length/a.length*100:null, n:a.length, galMes: span>0?gal/span*MONTH_DAYS:null, gMes: span>0?g/span*MONTH_DAYS:null};
+}
+function renderKpis(){
+  var s=stats(filtered), p=prevFiltered?stats(prevFiltered):null;
+  var saldo=cardInfo().saldo, last90=all.filter(function(r){return r.fecha&&r.fecha>new Date(lastDate.getTime()-90*DAY);}), daily=sum(last90,'gastado')/90;
+  var cover=daily>0?saldo/daily:null;
+  $('kpiPeriod').textContent=periodText()+(p?' · variación vs. período anterior':'');
+  var k=[
+    {l:'Gasto total',i:'money',c:'dark',sp:{v:monthly(filtered,function(a){return sum(a,'gastado');}),c:'#5FD0F7',l:'USD por mes',partial:lastMonthPartial(filtered)},v:cnt(s.g,'usd'),sub:'<b>'+s.n+'</b> cargas '+(p?delta(s.g,p.g):'')},
+    {l:'Galones despachados',i:'drop',sp:{v:monthly(filtered,function(a){return sum(a,'galones');}),c:'#00AEEF',l:'gal por mes',partial:lastMonthPartial(filtered)},v:cnt(s.gal,'n1')+'<small>gal</small>',sub:(p?delta(s.gal,p.gal):'')+' en el período'},
+    {l:'Consumo mensual promedio',i:'cal',sp:{bar:true,v:monthly(filtered,function(a){return sum(a,'galones');}),c:'#0D2A4E',l:'últimos 12 meses',partial:lastMonthPartial(filtered)},v:nf(s.galMes,1)+'<small>gal/mes</small>',sub:usd(s.gMes,0)+' / mes',c:'navy'},
+    {l:'Precio prom. ponderado',i:'tag',sp:{v:monthly(filtered,function(a){var g=sum(a,'galones');return g?sum(a,'gastado')/g:null;}),c:'#C9A227',l:'$/gal por mes'},v:s.price!=null?'$'+nf(s.price,3):'—',sub:'por galón '+(p?delta(s.price,p.price):''),c:'gold'},
+    {l:'Rendimiento promedio',i:'gauge',c:'green',sp:{v:monthly(filtered,function(a){var ok=a.filter(function(r){return r.indicadorTipo==='OK';});return ok.length?sum(ok,'rendimiento')/ok.length:null;}),c:'#1E8A5F',l:'km/gal por mes'},v:nf(s.rend,1)+'<small>km/gal</small>',sub:'excluye alertas '+(p?delta(s.rend,p.rend,true):'')},
+    {l:'Saldo actual de tarjeta',i:'card',sp:{v:all.slice(-40).map(function(r){return r.saldo;}),c:'#C9A227',l:'últimas 40 cargas'},v:usd(saldo),sub:cover!=null?'alcanza ≈ <b>'+nf(cover,0)+' días</b> al ritmo de los últimos 90 días':'',c:'gold'},
+    {l:'Alertas de consistencia',i:'alert',sp:{bar:true,v:monthly(filtered,function(a){return a.filter(isAlert).length;}),c:'#B33A2E',l:'alertas por mes'},v:String(s.alerts),sub:(s.ev?nf(s.alerts/s.ev*100,1):'0')+'% de '+s.ev+' cargas evaluables',c:'alert'},
+    {l:'Cumplimiento DTE',i:'doc',sp:{v:monthly(filtered,function(a){return a.filter(function(r){return r.sello;}).length/a.length*100;}),c:'#1E8A5F',l:'% con sello por mes'},v:nf(s.dte,1)+'<small>%</small>',sub:'con sello de recepción Hacienda',c:s.dte!=null&&s.dte<95?'alert':'green'}
+  ];
+  $('kpis').innerHTML=k.map(kpiCard).join('');
+  if(s.alerts>0){ var ak=$('kpis').children[6]; if(ak) ak.classList.add('pulse'); }
+  if(st.countUp){ st.countUp=false; countUp($('kpis')); }
+}
+
+/* ---------- gráficas resumen ---------- */
+function monthAgg(a, f){ var m={}; a.forEach(function(r){ if(!r.fecha) return; var k=mkey(r.fecha); m[k]=m[k]||{}; f(m[k],r); }); return m; }
+function monthKeys(a){ var d=a.filter(function(r){return r.fecha;}).map(function(r){return r.fecha;}); return d.length?monthsBetween(new Date(Math.min.apply(null,d)),new Date(Math.max.apply(null,d))):[]; }
+function cMonthly(){
+  var m=monthAgg(filtered,function(o,r){ o.g=(o.g||0)+r.gastado; o.gal=(o.gal||0)+r.galones; }), ks=monthKeys(filtered);
+  empty('eMonthly',!ks.length);
+  mk('cMonthly',{data:{labels:ks.map(mlabel),datasets:[
+    {type:'bar',label:'Gasto (USD)',data:ks.map(function(k){return m[k]?+m[k].g.toFixed(2):0;}),backgroundColor:C.cyan,borderRadius:4,yAxisID:'y',order:2},
+    {type:'line',label:'Galones',data:ks.map(function(k){return m[k]?+m[k].gal.toFixed(1):0;}),borderColor:C.gold,backgroundColor:C.gold,tension:.3,pointRadius:3,yAxisID:'y1',order:1}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{y:{title:{display:true,text:'USD'},ticks:{callback:function(v){return '$'+v;}}},y1:{position:'right',title:{display:true,text:'galones'},grid:{drawOnChartArea:false}},x:{grid:{display:false}}},plugins:{legend:{position:'bottom'}}}});
+}
+function cFuel(){
+  var a={}; filtered.forEach(function(r){ a[r.combustible]=(a[r.combustible]||0)+r.galones; }); var ks=Object.keys(a).sort(function(x,y){return a[y]-a[x];}), tot=sum(filtered,'galones');
+  mk('cFuel',{type:'doughnut',data:{labels:ks,datasets:[{data:ks.map(function(k){return +a[k].toFixed(1);}),backgroundColor:ks.map(function(k,i){return FUEL_COLOR[k]||SERIES[i+3];}),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{position:'bottom'},centerText:{text:nf(tot,0),sub:'galones',size:24},tooltip:{callbacks:{label:function(c){return c.label+': '+nf(c.raw,1)+' gal ('+nf(c.raw/tot*100,1)+'%)';}}}}}});
+}
+function cPrice(){
+  var fuels=uniq(filtered.map(function(r){return r.combustible;})), ks=monthKeys(filtered);
+  var ds=fuels.map(function(f,i){ var m=monthAgg(filtered.filter(function(r){return r.combustible===f&&r.galones>0;}),function(o,r){ o.g=(o.g||0)+r.gastado; o.gal=(o.gal||0)+r.galones; });
+    return {label:f,data:ks.map(function(k){return m[k]?+(m[k].g/m[k].gal).toFixed(3):null;}),borderColor:FUEL_COLOR[f]||SERIES[i],backgroundColor:FUEL_COLOR[f]||SERIES[i],tension:.25,pointRadius:3,spanGaps:true}; });
+  var gm=monthAgg(filtered.filter(function(r){return r.galones>0;}),function(o,r){ o.g=(o.g||0)+r.gastado; o.gal=(o.gal||0)+r.galones; });
+  var gen=ks.map(function(k){return gm[k]?+(gm[k].g/gm[k].gal).toFixed(3):null;});
+  var ma=gen.map(function(v,i){ var w=gen.slice(Math.max(0,i-2),i+1).filter(function(x){return x!=null;}); return w.length?+(w.reduce(function(a,b){return a+b;},0)/w.length).toFixed(3):null; });
+  ds.push({label:'Promedio general',data:gen,borderColor:C.slate,backgroundColor:C.slate,borderWidth:1.5,pointRadius:2,tension:.25,spanGaps:true});
+  ds.push({label:'Media móvil (3m)',data:ma,borderColor:C.teal,borderDash:[5,4],pointRadius:0,tension:.25,spanGaps:true});
+  mk('cPrice',{type:'line',data:{labels:ks.map(mlabel),datasets:ds},options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:function(v){return '$'+Number(v).toFixed(2);}}},x:{grid:{display:false}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return c.dataset.label+': $'+nf(c.raw,3)+'/gal';}}}}}});
+}
+function cBalance(){
+  var s=filtered.filter(function(r){return r.fecha;}).slice().sort(function(a,b){return a.fecha-b.fecha;});
+  mk('cBalance',{data:{labels:s.map(function(r){return fshort(r.fecha);}),datasets:[
+    {type:'line',label:'Saldo',data:s.map(function(r){return +r.saldo.toFixed(2);}),borderColor:C.cyan,backgroundColor:'rgba(0,174,239,.12)',fill:true,tension:.2,pointRadius:0},
+    {type:'line',label:'Recarga',data:s.map(function(r){return r.asignado?+r.saldo.toFixed(2):null;}),showLine:false,pointStyle:'triangle',pointRadius:7,pointBackgroundColor:C.gold,pointBorderColor:C.navy}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:8}},y:{ticks:{callback:function(v){return '$'+v;}}}},plugins:{legend:{position:'bottom'}}}});
+}
+function hbar(id, eid, entries, color, fmt, onClickKey){
+  empty(eid,!entries.length);
+  return mk(id,{type:'bar',data:{labels:entries.map(function(e){return e[0];}),datasets:[{data:entries.map(function(e){return +e[1].toFixed(2);}),backgroundColor:color,borderRadius:4,barThickness:'flex',maxBarThickness:26}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:90}},scales:{x:{grid:{color:'#F1F4F7'}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:11}}}},
+      plugins:{legend:{display:false},valueLabels:{fmt:fmt}},onClick:onClickKey?function(e,els){ if(els.length) setOnly(onClickKey, entries[els[0].index][0]); }:null,
+      onHover:function(e,els){ e.native.target.style.cursor=(onClickKey&&els.length)?'pointer':'default'; }}});
+}
+function groupBy(a,key,val){ var m={}; a.forEach(function(r){ var k=r[key]||'(sin dato)'; m[k]=(m[k]||0)+r[val]; }); return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(x,y){return y[1]-x[1];}); }
+function cPersonal(){ hbar('cPersonal','ePersonal',groupBy(filtered,'personal','gastado'),C.navy,function(v){return usd(v,0);},'personal'); }
+function cStation(){ hbar('cStation','eStation',groupBy(filtered,'estacion','galones').slice(0,10),'#2E86AB',function(v){return nf(v,1)+' gal';},'estacion'); }
+
+function cBitacora(){
+  var b={}; filtered.forEach(function(r){ var k=r.bitacora!=null?r.bitacora:'—'; var o=b[k]||(b[k]={g:0,gal:0,n:0,min:null,max:null}); o.g+=r.gastado; o.gal+=r.galones; o.n++;
+    if(r.fecha){ if(!o.min||r.fecha<o.min) o.min=r.fecha; if(!o.max||r.fecha>o.max) o.max=r.fecha; } });
+  var ks=Object.keys(b).sort(function(x,y){return Number(x)-Number(y);}); empty('eBitacora',!ks.length);
+  mk('cBitacora',{data:{labels:ks.map(function(k){return 'N° '+k;}),datasets:[
+    {type:'bar',label:'Gasto (USD)',data:ks.map(function(k){return +b[k].g.toFixed(2);}),backgroundColor:C.gold,borderRadius:4,yAxisID:'y',order:2},
+    {type:'line',label:'Galones',data:ks.map(function(k){return +b[k].gal.toFixed(1);}),borderColor:C.navy,backgroundColor:C.navy,pointRadius:3,tension:.25,yAxisID:'y1',order:1}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},layout:{padding:{top:16}},
+      scales:{y:{ticks:{callback:function(v){return '$'+v;}}},y1:{position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'galones'}},x:{grid:{display:false}}},
+      plugins:{legend:{position:'bottom'},tooltip:{callbacks:{footer:function(it){ var o=b[ks[it[0].dataIndex]]; return fshort(o.min)+' – '+fshort(o.max)+' · '+o.n+' cargas'; }}}}}});
+}
+
+/* ---------- estaciones ---------- */
+var refCache=null;
+function priceRef(){ if(refCache) return refCache; var m={}; all.forEach(function(r){ if(!r.fecha||!r.galones) return; var k=r.combustible+'|'+mkey(r.fecha), o=m[k]||(m[k]={g:0,gal:0}); o.g+=r.gastado; o.gal+=r.galones; });
+  Object.keys(m).forEach(function(k){ m[k]=m[k].g/m[k].gal; }); return (refCache=m); }
+function stationAgg(){
+  var ref=priceRef(), by={};
+  filtered.forEach(function(r){ var o=by[r.estacion]||(by[r.estacion]={est:r.estacion,own:{},n:0,gal:0,g:0,refCost:0,dte:0,last:null}); o.n++; o.gal+=r.galones; o.g+=r.gastado; if(r.sello) o.dte++;
+    o.own[r.propietario]=(o.own[r.propietario]||0)+1; if(r.fecha&&(!o.last||r.fecha>o.last)) o.last=r.fecha;
+    var p=r.fecha&&r.galones?ref[r.combustible+'|'+mkey(r.fecha)]:null; o.refCost+= p?r.galones*p:r.gastado; });
+  return Object.keys(by).map(function(k){ var o=by[k]; o.owner=Object.keys(o.own).sort(function(a,b){return o.own[b]-o.own[a];})[0]; o.price=o.gal?o.g/o.gal:null;
+    o.diff=o.g-o.refCost; o.rel=o.refCost?o.diff/o.refCost*100:0; return o; }).sort(function(a,b){return b.gal-a.gal;});
+}
+function renderStations(){
+  var L=stationAgg(), tot=sum(filtered,'galones'), gas=sum(filtered,'gastado'), owners=new Set(L.map(function(o){return o.owner;}));
+  var main=L[0], withVol=L.filter(function(o){return o.gal>=20;}), best=withVol.slice().sort(function(a,b){return a.rel-b.rel;})[0], worst=withVol.slice().sort(function(a,b){return b.rel-a.rel;})[0];
+  var over=L.reduce(function(s,o){return s+(o.diff>0?o.diff:0);},0), top3=L.slice(0,3).reduce(function(s,o){return s+o.gal;},0);
+  $('stKpis').innerHTML=[
+    {l:'Estaciones utilizadas',i:'pin',c:'dark',sp:{bar:true,v:monthly(filtered,function(a){return new Set(a.map(function(r){return r.estacion;})).size;}),c:'#5FD0F7',l:'estaciones por mes'},v:L.length,s:'<b>'+owners.size+'</b> propietarios / franquicias'},
+    {l:'Estación principal',i:'star',c:'navy',sp:main?{v:monthly(filtered,function(a){var g=sum(a,'galones');return g?sum(a.filter(function(r){return r.estacion===main.est;}),'galones')/g*100:0;}),c:'#0D2A4E',l:'% de galones por mes'}:null,v:main?'<span class="txt">'+esc(main.est)+'</span>':'—',s:main?'<b>'+nf(main.gal/tot*100,1)+'%</b> de los galones · top 3 = <b>'+nf(top3/tot*100,0)+'%</b>':''},
+    {l:'Mejor / peor precio relativo',i:'bars',c:'gold',v:best?'<div class="duo"><div class="duo-row"><span class="pill ok">'+(best.rel>0?'+':'')+nf(best.rel,1)+'%</span>'+esc(best.est)+'</div><div class="duo-row"><span class="pill bad">'+(worst.rel>0?'+':'')+nf(worst.rel,1)+'%</span>'+esc(worst.est)+'</div></div>':'—',s:'vs. promedio del mes · estaciones con ≥20 gal'},
+    {l:'Sobrecosto pagado',i:'trend',c:'alert',sp:{bar:true,v:monthly(filtered,function(a){var ref=priceRef(),by={};a.forEach(function(r){ if(!r.fecha||!r.galones) return; var p=ref[r.combustible+'|'+mkey(r.fecha)]; if(!p) return; by[r.estacion]=(by[r.estacion]||0)+r.gastado-r.galones*p; });return Object.keys(by).reduce(function(t,k){return t+(by[k]>0?by[k]:0);},0);}),c:'#B33A2E',l:'$ por mes'},v:usd(over,2),s:'pagado sobre el promedio del mes en estaciones más caras'}
+  ].map(kpiCard).join('');
+  var h=Math.max(300,L.length*24+60); $('stGalBox').style.height=h+'px'; $('stRelBox').style.height=h+'px';
+  hbar('cStGal','eStGal',L.map(function(o){return [o.est,o.gal];}),'#2E86AB',function(v){return nf(v,1)+' gal';},'estacion');
+  var R2=L.slice().sort(function(a,b){return a.rel-b.rel;}); empty('eStRel',!R2.length);
+  mk('cStRel',{type:'bar',data:{labels:R2.map(function(o){return o.est;}),datasets:[{data:R2.map(function(o){return +o.rel.toFixed(2);}),backgroundColor:R2.map(function(o){return o.rel>2?C.bad:o.rel<-2?C.ok:C.slate;}),borderRadius:3,maxBarThickness:22}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:60,left:10}},scales:{x:{suggestedMin:Math.min(0,Math.min.apply(null,R2.map(function(o){return o.rel;})))*1.7,suggestedMax:Math.max(0,Math.max.apply(null,R2.map(function(o){return o.rel;})))*1.35,ticks:{callback:function(v){return v+'%';}}},y:{grid:{display:false},ticks:{autoSkip:false,font:{size:11}}}},
+      plugins:{legend:{display:false},valueLabels:{fmt:function(v){return (v>0?'+':'')+nf(v,1)+'%';}},tooltip:{callbacks:{label:function(c){ var o=R2[c.dataIndex]; return [(o.rel>0?'+':'')+nf(o.rel,2)+'% vs promedio del mes','$/gal pagado: '+usd(o.price,3),(o.diff>=0?'Sobrecosto: ':'Ahorro: ')+usd(Math.abs(o.diff),2),o.n+' cargas · '+nf(o.gal,1)+' gal']; }}}}}});
+  var ow=groupBy(filtered,'propietario','galones'), topO=ow.slice(0,7), restO=ow.slice(7).reduce(function(s,x){return s+x[1];},0); if(restO) topO.push(['Otros',restO]);
+  mk('cOwner',{type:'doughnut',data:{labels:topO.map(function(x){return x[0];}),datasets:[{data:topO.map(function(x){return +x[1].toFixed(1);}),backgroundColor:SERIES,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right',labels:{font:{size:10.5},boxWidth:9}},tooltip:{callbacks:{label:function(c){return c.label+': '+nf(c.raw,1)+' gal ('+nf(c.raw/tot*100,1)+'%)';}}}}}});
+  var topS=L.slice(0,7).map(function(o){return o.est;}), dsS=topS.map(function(e,i){ return {label:e,data:filtered.filter(function(r){return r.estacion===e;}).map(function(r){return {x:+r.galones.toFixed(2),y:+r.gastado.toFixed(2)};}),backgroundColor:SERIES[i],pointRadius:4}; });
+  var rest=filtered.filter(function(r){return topS.indexOf(r.estacion)<0;}); if(rest.length) dsS.push({label:'Otras estaciones',data:rest.map(function(r){return {x:+r.galones.toFixed(2),y:+r.gastado.toFixed(2)};}),backgroundColor:C.grey,pointRadius:4});
+  mk('cScatter',{type:'scatter',data:{datasets:dsS},options:{responsive:true,maintainAspectRatio:false,scales:{x:{title:{display:true,text:'galones'}},y:{title:{display:true,text:'monto gastado ($)'},ticks:{callback:function(v){return '$'+v;}}}},
+    plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:8}},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+nf(c.raw.x,2)+' gal · '+usd(c.raw.y)+' ($'+nf(c.raw.y/c.raw.x,3)+'/gal)';}}}}}});
+  $('stBody').innerHTML=L.length?L.map(function(o){ var cls=o.rel>2?'b-bad':o.rel<-2?'b-ok':'b-neu';
+    return '<tr><td><b>'+esc(o.est)+'</b></td><td class="proj-name" title="'+esc(o.owner)+'" style="max-width:240px">'+esc(o.owner)+'</td><td class="r num">'+o.n+'</td><td class="r num">'+nf(o.gal,1)+'</td><td class="r"><div class="bar-cell" style="min-width:110px"><div class="track"><div class="fill" style="width:'+(o.gal/main.gal*100)+'%"></div></div><span class="num">'+nf(o.gal/tot*100,1)+'%</span></div></td><td class="r num">'+usd(o.g)+'</td><td class="r num">$'+nf(o.price,3)+'</td><td class="r"><span class="badge '+cls+'">'+(o.rel>0?'+':'')+nf(o.rel,1)+'%</span></td><td class="r num" style="color:'+(o.diff>0?'var(--bad)':'var(--ok)')+'">'+(o.diff>0?'+':'−')+usd(Math.abs(o.diff))+'</td><td class="r num">'+nf(o.dte/o.n*100,0)+'%</td><td>'+fdate(o.last)+'</td></tr>'; }).join(''):'<tr><td colspan="11" style="text-align:center;color:var(--faint);padding:16px">Sin datos</td></tr>';
+  var dSum=L.reduce(function(s,o){return s+o.diff;},0);
+  $('stFoot').innerHTML=L.length?'<tr><td colspan="2">Total · '+L.length+' estaciones</td><td class="r num">'+filtered.length+'</td><td class="r num">'+nf(tot,1)+'</td><td class="r num">100%</td><td class="r num">'+usd(gas)+'</td><td class="r num">$'+nf(gas/tot,3)+'</td><td></td><td class="r num" style="color:var(--bad)" title="Suma de sobrecostos de las estaciones más caras que el promedio">+'+usd(over)+'</td><td class="r num">'+nf(filtered.filter(function(r){return r.sello;}).length/filtered.length*100,0)+'%</td><td></td></tr>':'';
+}
+
+/* ---------- gráficas vehículos ---------- */
+function renderVehKpis(){
+  var by={}; filtered.forEach(function(r){ var o=by[r.placa]||(by[r.placa]={p:r.placa,gal:0,g:0,n:0,ok:[]}); o.gal+=r.galones; o.g+=r.gastado; o.n++; if(r.indicadorTipo==='OK') o.ok.push(r.rendimiento); });
+  var L=Object.keys(by).map(function(k){return by[k];}).sort(function(a,b){return b.gal-a.gal;}), veh=L.filter(function(o){return o.p!==EQ;}), tot=sum(filtered,'galones');
+  var top=veh[0], s=stats(filtered), per=veh.length&&s.galMes!=null?s.galMes*(sum(veh,'gal')/(tot||1))/veh.length:null;
+  var ry=veh.filter(function(o){return o.ok.length>=3;}).map(function(o){ o.ry=o.ok.reduce(function(a,b){return a+b;},0)/o.ok.length; return o; }).sort(function(a,b){return b.ry-a.ry;});
+  var best=ry[0], worst=ry[ry.length-1];
+  $('vehKpis').innerHTML=[
+    {l:'Vehículos con cargas',i:'bars',c:'dark',v:String(veh.length),s:(L.length>veh.length?'más <b>Equipos Varios</b> (no es vehículo)':'en el período'),
+      sp:{bar:true,v:monthly(filtered,function(a){return new Set(a.filter(function(r){return r.placa!==EQ;}).map(function(r){return r.placa;})).size;}),c:'#5FD0F7',l:'vehículos activos por mes'}},
+    {l:'Mayor consumo',i:'drop',v:top?'<span class="txt">'+esc(top.p)+'</span>':'—',s:top?'<b>'+nf(top.gal,1)+' gal</b>, '+nf(top.gal/tot*100,0)+'% del total':'',
+      sp:top?{v:monthly(filtered,function(a){return sum(a.filter(function(r){return r.placa===top.p;}),'galones');}),c:'#00AEEF',l:'gal por mes de '+top.p,partial:lastMonthPartial(filtered)}:null},
+    {l:'Promedio por vehículo',i:'cal',c:'navy',v:per!=null?nf(per,1)+'<small>gal/mes</small>':'—',s:'consumo mensual de la flota ÷ '+veh.length+' vehículos',
+      sp:{v:monthly(filtered,function(a){var v=a.filter(function(r){return r.placa!==EQ;}),n=new Set(v.map(function(r){return r.placa;})).size;return n?sum(v,'galones')/n:null;}),c:'#0D2A4E',l:'gal por vehículo activo',partial:lastMonthPartial(filtered)}},
+    {l:'Rendimiento por vehículo',i:'gauge',c:'green',v:best?'<div class="duo"><div class="duo-row"><span class="pill ok">'+nf(best.ry,1)+'</span>'+esc(best.p)+'</div><div class="duo-row"><span class="pill bad">'+nf(worst.ry,1)+'</span>'+esc(worst.p)+'</div></div>':'—',s:'km/gal: mejor y más bajo (≥3 cargas sin alerta)'}
+  ].map(kpiCard).join('');
+}
+function cVehGal(){
+  var e=groupBy(filtered,'placa','galones'), tot=sum(filtered,'galones');
+  var agg={}; filtered.forEach(function(r){ var o=agg[r.placa]||(agg[r.placa]={g:0,gas:0,n:0}); o.g+=r.galones; o.gas+=r.gastado; o.n++; });
+  var ch=hbar('cVehGal','eVehGal',e,e.map(function(x){return x[0]===EQ?C.grey:C.cyan;}),function(v){return nf(v,1)+' gal · '+nf(v/tot*100,0)+'%';},'placa');
+  ch.options.plugins.tooltip=vehTooltip(agg); ch.update('none');
+  $('vehMini').innerHTML=e.map(function(x){ var o=agg[x[0]]; return '<tr><td><b>'+esc(x[0])+'</b></td><td class="r num">'+nf(o.g,1)+'</td><td class="r num">'+usd(o.gas,0)+'</td><td class="r num">'+o.n+'</td></tr>'; }).join('')+
+    (e.length?'<tr style="background:var(--navy-50);font-weight:700"><td>Total</td><td class="r num">'+nf(tot,1)+'</td><td class="r num">'+usd(sum(filtered,'gastado'),0)+'</td><td class="r num">'+filtered.length+'</td></tr>':'');
+}
+function vehTooltip(agg){ return {callbacks:{afterLabel:function(c){ var o=agg[c.label]; return o?['Gasto: '+usd(o.gas,2),'Cargas: '+o.n,'$/gal: '+usd(o.gas/o.g,3)]:''; }}}; }
+function cVehMonth(){
+  var ks=monthKeys(filtered), top=groupBy(filtered,'placa','galones'), keep=top.slice(0,6).map(function(x){return x[0];});
+  var groups=keep.concat(top.length>6?['Otros']:[]);
+  var ds=groups.map(function(g,i){ var m={}; filtered.forEach(function(r){ if(!r.fecha) return; var gg=keep.indexOf(r.placa)>-1?r.placa:'Otros'; if(gg!==g) return; var k=mkey(r.fecha); m[k]=(m[k]||0)+r.galones; });
+    return {label:g,data:ks.map(function(k){return m[k]?+m[k].toFixed(1):0;}),backgroundColor:g==='Otros'?C.grey:SERIES[i],stack:'s',borderRadius:2}; });
+  empty('eVehMonth',!ks.length);
+  mk('cVehMonth',{type:'bar',data:{labels:ks.map(mlabel),datasets:ds},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,title:{display:true,text:'galones'}}},
+    plugins:{legend:{position:'bottom'},tooltip:{callbacks:{footer:function(items){ return 'Total: '+nf(items.reduce(function(s,i){return s+i.raw;},0),1)+' gal'; }}}}}});
+}
+function cYield(){
+  var by={}; filtered.forEach(function(r){ if(r.indicadorTipo!=='OK') return; (by[r.placa]=by[r.placa]||[]).push(r.rendimiento); });
+  var ks=Object.keys(by).sort(function(a,b){ return avg(by[b])-avg(by[a]); });
+  function avg(a){ return a.reduce(function(s,x){return s+x;},0)/a.length; }
+  empty('eYield',!ks.length);
+  mk('cYield',{type:'bar',data:{labels:ks,datasets:[
+    {label:'Mínimo',data:ks.map(function(k){return +Math.min.apply(null,by[k]).toFixed(1);}),backgroundColor:'#BFD0E0',borderRadius:3},
+    {label:'Promedio',data:ks.map(function(k){return +avg(by[k]).toFixed(1);}),backgroundColor:C.cyan,borderRadius:3},
+    {label:'Máximo',data:ks.map(function(k){return +Math.max.apply(null,by[k]).toFixed(1);}),backgroundColor:C.navy,borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:16}},scales:{y:{title:{display:true,text:'km/galón'}},x:{grid:{display:false}}},plugins:{legend:{position:'bottom'},valueLabels:{datasets:[1],fmt:function(v){return nf(v,1);}},
+      tooltip:{callbacks:{afterBody:function(it){ return by[ks[it[0].dataIndex]].length+' cargas evaluadas'; }}}}}});
+}
+
+/* ---------- auditoría ---------- */
+function renderAudit(){
+  var al=filtered.filter(isAlert).sort(function(a,b){return b.fecha-a.fecha;}), sinDte=filtered.filter(function(r){return !r.sello;}).sort(function(a,b){return b.fecha-a.fecha;});
+  var ev=filtered.filter(function(r){return r.indicadorTipo;}).length, noKm=filtered.filter(function(r){return r.km===null;}).length;
+  var outliers=priceOutliers();
+  $('auditKpis').innerHTML=[
+    {l:'Alertas de consistencia',i:'alert',c:'dark',sp:{bar:true,v:monthly(filtered,function(a){return a.filter(isAlert).length;}),c:'#FF8C7D',l:'por mes, últimos 12'},v:al.length,s:'<b>'+(ev?nf(al.length/ev*100,1):0)+'%</b> de '+ev+' cargas evaluables'},
+    {l:'Sin sello DTE',i:'docx',sp:{bar:true,v:monthly(filtered,function(a){return a.filter(function(r){return !r.sello;}).length;}),c:'#B33A2E',l:'por mes, últimos 12'},v:sinDte.length,s:'<b>'+usd(sum(sinDte,'gastado'))+'</b> por validar en Hacienda',c:sinDte.length?'alert':'green'},
+    {l:'Cargas sin kilometraje',i:'road',sp:{bar:true,v:monthly(filtered,function(a){return a.filter(function(r){return r.km===null;}).length;}),c:'#A9831A',l:'por mes, últimos 12'},v:noKm,s:'no permiten calcular rendimiento',c:'gold'},
+    {l:'Precio fuera de banda',i:'tag',sp:{bar:true,v:monthly(filtered,function(a){return a.filter(function(r){return outliers.set.has(r);}).length;}),c:'#0D2A4E',l:'por mes, últimos 12'},v:outliers.count,s:'cargas a más de ±8% del precio del mes',c:'navy'}
+  ].map(kpiCard).join('');
+  $('alertBadge').textContent=al.length+(al.length===1?' alerta':' alertas');
+  $('alertBody').innerHTML=al.length?al.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+fdate(r.fecha)+'</td><td><b>'+esc(r.placa)+'</b></td><td>'+esc(r.personal)+'</td><td class="r num">'+(r.km!=null?r.km.toLocaleString('en-US'):'—')+'</td><td class="r num">'+nf(r.galones,2)+'</td><td class="r num">'+nf(r.rendimiento,1)+'</td><td>'+(r.indicadorTipo==='ATIPICO'?'<span class="badge b-bad">Rendimiento &gt;100 km/gal</span>':'<span class="badge b-warn">KM menor al histórico</span>')+'</td></tr>'; }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--faint);padding:16px">Sin alertas para los filtros actuales</td></tr>';
+  $('dteBadge').textContent=sinDte.length+' pendientes';
+  $('dteBody').innerHTML=sinDte.length?sinDte.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+fdate(r.fecha)+'</td><td><b>'+esc(r.placa)+'</b></td><td>'+esc(r.personal)+'</td><td class="r num">'+usd(r.gastado)+'</td><td>'+esc(r.estacion)+'</td></tr>'; }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--faint);padding:16px">Todas las cargas tienen sello DTE</td></tr>';
+  var con=filtered.length-sinDte.length;
+  mk('cDte',{type:'doughnut',data:{labels:['Con sello Hacienda','Sin sello'],datasets:[{data:[con,sinDte.length],backgroundColor:[C.ok,C.bad],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{position:'bottom'},centerText:{text:filtered.length?nf(con/filtered.length*100,1)+'%':'—',sub:con+' de '+filtered.length+' con sello',size:30}}}});
+  var fuels=uniq(filtered.map(function(r){return r.combustible;}));
+  mk('cPriceScatter',{type:'scatter',data:{datasets:fuels.map(function(f,i){ return {label:f,data:filtered.filter(function(r){return r.combustible===f&&r.precio&&r.fecha;}).map(function(r){return {x:r.fecha.getTime(),y:+r.precio.toFixed(3),r:r};}),
+      backgroundColor:function(c){ var d=c.raw; return d&&outliers.set.has(d.r)?C.bad:(FUEL_COLOR[f]||SERIES[i]); },pointRadius:function(c){ var d=c.raw; return d&&outliers.set.has(d.r)?5.5:3.5; }}; })},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:'linear',ticks:{maxTicksLimit:8,callback:function(v){ return fshort(new Date(v)); }}},y:{ticks:{callback:function(v){return '$'+Number(v).toFixed(2);}}}},
+      plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){ var r=c.raw.r; return [r.placa+' · '+fdate(r.fecha),'$'+nf(r.precio,3)+'/gal · '+r.estacion]; }}}}}});
+}
+function priceOutliers(){
+  var ref=priceRef(), set=new Set(); filtered.forEach(function(r){ if(!r.precio||!r.fecha) return; var p=ref[r.combustible+'|'+mkey(r.fecha)]; if(p&&Math.abs(r.precio-p)/p>0.08) set.add(r); });
+  return {set:set,count:set.size};
+}
+
+/* ---------- tabla ---------- */
+function badgeInd(t){ return t==='OK'?'<span class="badge b-ok">OK</span>':t==='ATIPICO'?'<span class="badge b-bad">Atípico</span>':t==='KM_MENOR'?'<span class="badge b-warn">KM menor</span>':'<span class="badge b-neu">N/A</span>'; }
+var tableRows=[];
+function renderTable(){
+  var q=st.q.toLowerCase(), rows=filtered.filter(function(r){ return !q||[r.personal,r.placa,r.estacion,r.propietario,r.combustible].join(' ').toLowerCase().indexOf(q)>-1; });
+  var k=st.sortK, dir=st.sortD==='asc'?1:-1;
+  rows.sort(function(a,b){ var x=a[k],y=b[k]; if(x instanceof Date) x=x.getTime(); if(y instanceof Date) y=y.getTime(); if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return typeof x==='string'?dir*x.localeCompare(y):dir*(x-y); });
+  tableRows=rows; var pages=Math.max(1,Math.ceil(rows.length/PAGE)); if(st.page>pages) st.page=pages;
+  var pr=rows.slice((st.page-1)*PAGE, st.page*PAGE);
+  $('tCount').innerHTML='<b>'+rows.length+'</b> registros';
+  $('tBody').innerHTML=pr.length?pr.map(function(r){ return '<tr><td>'+r.n+'</td><td>'+(r.bitacora!=null?r.bitacora:'—')+'</td><td>'+fdate(r.fecha)+'</td><td>'+esc(r.personal)+'</td><td><b>'+esc(r.placa)+'</b></td><td class="r num">'+usd(r.gastado)+'</td><td class="r num">'+nf(r.galones,2)+'</td><td class="r num">'+(r.precio?'$'+nf(r.precio,3):'—')+'</td><td class="r num">'+(r.km!=null?r.km.toLocaleString('en-US'):'—')+'</td><td class="r num">'+(r.rendimiento!=null?nf(r.rendimiento,1):'—')+'</td><td>'+esc(r.combustible)+'</td><td>'+esc(r.estacion)+'</td><td class="proj-name" style="max-width:200px" title="'+esc(r.propietario)+'">'+esc(r.propietario)+'</td><td class="r num">'+usd(r.saldo)+'</td><td>'+(r.sello?'<span class="badge b-ok">✓</span>':'<span class="badge b-neu">Pend.</span>')+'</td><td>'+badgeInd(r.indicadorTipo)+'</td></tr>'; }).join(''):'<tr><td colspan="16" style="text-align:center;color:var(--faint);padding:16px">Sin resultados</td></tr>';
+  var tg=sum(rows,'gastado'), tl=sum(rows,'galones'), ok=rows.filter(function(r){return r.indicadorTipo==='OK';});
+  $('tFoot').innerHTML=rows.length?'<tr><td colspan="5">Totales de '+rows.length+' registros filtrados</td><td class="r num">'+usd(tg)+'</td><td class="r num">'+nf(tl,2)+'</td><td class="r num">$'+nf(tl?tg/tl:0,3)+'</td><td></td><td class="r num">'+(ok.length?nf(sum(ok,'rendimiento')/ok.length,1):'—')+'</td><td colspan="6">$/gal ponderado · rend. promedio sin alertas</td></tr>':'';
+  $('pInfo').textContent='Página '+st.page+' de '+pages; $('pPrev').disabled=st.page<=1; $('pNext').disabled=st.page>=pages;
+}
+$('tSearch').addEventListener('input',debounce(function(e){ st.q=e.target.value; st.page=1; renderTable(); },180));
+$('pPrev').onclick=function(){ st.page--; renderTable(); }; $('pNext').onclick=function(){ st.page++; renderTable(); };
+document.querySelectorAll('#dataTable th.sortable').forEach(function(th){ th.tabIndex=0; th.setAttribute('aria-sort','none'); th.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); th.click(); } }); th.onclick=function(){ var k=th.dataset.k; if(st.sortK===k) st.sortD=st.sortD==='asc'?'desc':'asc'; else { st.sortK=k; st.sortD='asc'; }
+  document.querySelectorAll('#dataTable th').forEach(function(h){ h.classList.remove('sorted','asc'); if(h.classList.contains('sortable')) h.setAttribute('aria-sort','none'); }); th.classList.add('sorted'); th.setAttribute('aria-sort',st.sortD==='asc'?'ascending':'descending'); if(st.sortD==='asc') th.classList.add('asc'); renderTable(); }; });
+
+/* ---------- proyección: controles ---------- */
+document.querySelectorAll('#segWin button').forEach(function(b){ b.onclick=function(){ st.win=+b.dataset.w; document.querySelectorAll('#segWin button').forEach(function(x){x.classList.toggle('on',x===b);}); renderProjection(); }; });
+document.querySelectorAll('#segMargin button').forEach(function(b){ b.onclick=function(){ st.margin=+b.dataset.m; document.querySelectorAll('#segMargin button').forEach(function(x){x.classList.toggle('on',x===b);}); renderProjection(); }; });
+
+/* ---------- CSV ---------- */
+$('btnCsv').onclick=function(){
+  var rows=tableRows.length?tableRows:filtered, h=['N°','Bitácora','Fecha','Responsable','Placa','Gastado','Galones','Precio/Gal','KM','Rendimiento','Combustible','Estación','Propietario','Sello DTE','Consistencia'];
+  function c(v){ if(v==null) return ''; var s=String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+  var lines=[h.join(',')].concat(rows.map(function(r){ return [r.n,r.bitacora,fdate(r.fecha),r.personal,r.placa,r.gastado,r.galones,r.precio&&r.precio.toFixed(4),r.km,r.rendimiento&&r.rendimiento.toFixed(2),r.combustible,r.estacion,r.propietario,r.sello?'Si':'No',r.indicadorTipo||''].map(c).join(','); }));
+  var url=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'})), a=document.createElement('a'); a.href=url; a.download='control_combustible_filtrado.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+};
+
+/* =========================================================
+   Conexión en vivo con el Excel (File System Access API)
+   ========================================================= */
+var FS_OK=('showOpenFilePicker' in window);
+var live={handle:null,name:'',last:0,size:0,timer:null,busy:false,read:null,state:'off'};
+var POLL_MS=30000;
+function idb(){ return new Promise(function(res,rej){ var r=indexedDB.open('ces-combustible',1); r.onupgradeneeded=function(){ r.result.createObjectStore('kv'); }; r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
+function idbDo(mode,fn){ return idb().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction('kv',mode), q=fn(tx.objectStore('kv')); tx.oncomplete=function(){ res(q&&q.result); }; tx.onerror=function(){ rej(tx.error); }; }); }); }
+function idbGet(k){ return idbDo('readonly',function(s){ return s.get(k); }); }
+function idbSet(k,v){ return idbDo('readwrite',function(s){ return s.put(v,k); }); }
+function idbDel(k){ return idbDo('readwrite',function(s){ return s.delete(k); }); }
+function hhmm(d){ return d.toLocaleTimeString('es-SV',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+
+function ago(d){ if(!d) return ''; var sec=Math.round((Date.now()-d.getTime())/1000);
+  if(sec<10) return 'ahora'; if(sec<60) return 'hace '+sec+' s'; var m=Math.round(sec/60); if(m<60) return 'hace '+m+' min'; return 'a las '+hhmm(d); }
+function setLive(state,msg){
+  live.state=state; var box=$('liveBox'); box.dataset.live=state;
+  $('liveTitle').textContent={on:'En línea',paused:'En pausa',error:'Error de lectura',off:'Sin conexión'}[state];
+  var fname=live.handle?live.name:($('dataFile').textContent||'Datos incluidos'), m=fname.match(/^(.*)\.(xlsx?|xlsm)$/i);
+  $('liveFile').textContent=m?m[1]:fname; $('liveExt').textContent=m?m[2].toUpperCase():'XLSX'; $('liveFile').title=fname;
+  var meta, tip;
+  if(state==='on'){ meta=ago(live.read); tip='Conectado a '+fname+'. Última lectura: '+(live.read?hhmm(live.read):'—')+'. Se revisa cada 30 s y al volver a esta ventana.'; }
+  else if(state==='paused'){ meta='sin permiso'; tip='La conexión con '+fname+' está en pausa: el navegador pide tu permiso cada vez que abres el panel. Pulsa Reconectar.'; }
+  else if(state==='error'){ meta=live.timer?'reintento 30 s':'revisar'; tip=msg||'No se pudo leer el archivo.'; }
+  else { meta='copia fija'; tip=FS_OK?'Estás viendo una copia fija de los datos. Pulsa Conectar para enlazar tu Excel y que el panel se actualice solo.':'Este navegador no permite la conexión directa. Abre el panel en Chrome o Edge.'; }
+  $('liveMeta').textContent=meta; box.title=tip;
+  $('btnConnect').hidden=!(state==='off'||state==='paused'||(state==='error'&&!live.timer));
+  $('btnConnectTxt').textContent=state==='paused'?'Reconectar':'Conectar';
+  $('btnConnect').disabled=!FS_OK;
+  $('btnReadNow').hidden=!(state==='on'||(state==='error'&&live.timer));
+  $('btnDisconnect').hidden=!live.handle;
+  $('liveBanner').classList.toggle('show',state==='paused');
+  if(state==='paused') $('liveBannerText').textContent='La conexión con '+live.name+' está en pausa. Por seguridad, el navegador pide tu permiso cada vez que abres el panel.';
+  if(state==='error') $('liveMeta').title=tip; else $('liveMeta').title='';
+}
+setInterval(function(){ if(live.state==='on') $('liveMeta').textContent=ago(live.read); },15000);
+
+function readLive(first){
+  if(!live.handle||live.busy) return Promise.resolve();
+  live.busy=true;
+  return live.handle.getFile().then(function(f){
+    if(!first&&f.lastModified===live.last&&f.size===live.size){ live.read=new Date(); setLive('on'); return; }
+    return f.arrayBuffer().then(function(buf){
+      var wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true}), prev=all.length, had=all.length>0&&!first;
+      if(!load(wb,f.name,{keep:had||(!first&&all.length>0),live:true})) return;
+      live.last=f.lastModified; live.size=f.size; live.name=f.name; live.read=new Date(); setLive('on');
+      if(!first){ var d=all.length-prev; toast(d>0?'Actualizado desde Excel: '+d+(d===1?' carga nueva.':' cargas nuevas.'):d<0?'Actualizado desde Excel: '+(-d)+(d===-1?' carga eliminada.':' cargas eliminadas.'):'Actualizado desde Excel: datos modificados.'); }
+    });
+  }).catch(function(e){
+    console.warn(e);
+    if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')){ stopWatch(); setLive('paused'); }
+    else if(e&&e.name==='NotFoundError'){ stopWatch(); setLive('error','No se encuentra '+live.name+'. ¿Se movió o cambió de nombre? Conéctalo de nuevo.'); }
+    else setLive('error','No se pudo leer '+live.name+'. Si Excel lo está guardando, se leerá en el próximo intento.');
+  }).then(function(){ live.busy=false; });
+}
+function startWatch(){ stopWatch(); live.timer=setInterval(function(){ if(document.visibilityState==='visible') readLive(false); },POLL_MS); }
+function stopWatch(){ if(live.timer) clearInterval(live.timer); live.timer=null; }
+window.addEventListener('focus',function(){ if(live.timer) readLive(false); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&live.timer) readLive(false); });
+
+function connectExcel(){
+  if(!FS_OK){ toast('Tu navegador no permite la conexión directa. Abre el panel en Chrome o Edge.'); return; }
+  window.showOpenFilePicker({multiple:false,excludeAcceptAllOption:false,types:[{description:'Libro de Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'application/vnd.ms-excel':['.xls']}}]})
+  .then(function(hs){ live.handle=hs[0]; live.name=hs[0].name; live.last=0; live.size=0; idbSet('handle',hs[0]).catch(function(){});
+    return readLive(true).then(function(){ if(live.state==='on'){ startWatch(); toast('Conectado a '+live.name+'. Se actualizará cada vez que guardes en Excel.'); } }); })
+  .catch(function(e){ if(e&&e.name!=='AbortError'){ console.warn(e); toast('No se pudo conectar el archivo.'); } });
+}
+function resumeLive(){
+  if(!live.handle){ connectExcel(); return; }
+  live.handle.requestPermission({mode:'read'}).then(function(p){
+    if(p==='granted') return readLive(true).then(function(){ if(live.state==='on'){ startWatch(); toast('Reconectado a '+live.name+'.'); } });
+    setLive('paused');
+  }).catch(function(){ connectExcel(); });
+}
+function disconnectLive(silent){
+  stopWatch(); var had=!!live.handle; live.handle=null; live.last=0; live.size=0; idbDel('handle').catch(function(){});
+  setLive('off'); if(had&&!silent) toast('Excel desconectado. El panel conserva los últimos datos leídos.');
+}
+$('btnConnect').onclick=function(){ live.state==='paused'?resumeLive():connectExcel(); };
+$('btnResume').onclick=resumeLive;
+$('btnReadNow').onclick=function(){ var b=this; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); live.last=0; readLive(false); };
+$('btnDisconnect').onclick=function(){ disconnectLive(false); };
+$('btnConnectUp').onclick=connectExcel;
+if(!FS_OK){ $('btnConnectUp').disabled=true; $('upHint').textContent='La conexión automática requiere Chrome o Edge en computadora. En este navegador puedes abrir una copia del archivo.'; }
+
+
+/* ===== Fuente en la nube: app de campo (Supabase) =====
+   Lee las cargas registradas en los teléfonos y las presenta con la misma
+   estructura de la hoja CONTROL COMBUSTIBLE, sin tocar el resto del panel. */
+var CLOUD={url:'https://fiiwhacqdahuzikxcrzw.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpaXdoYWNxZGFodXppa3hjcnp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTA5MDMsImV4cCI6MjExMjY2NjkwM30.ez491wthAYx2DB2OVymsdAxuCzZ8jWoitVORVdm8eJc',ses:null,timer:null};
+function cloudRpc(fn,args){ return fetch(CLOUD.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})}).then(function(r){ if(!r.ok) throw new Error('Error del servidor ('+r.status+')'); return r.json(); }); }
+function cloudWB(d){
+  var cs=d.cargas.filter(function(c){return !c.anulada;}).sort(function(a,b){ return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:((a.fila_historica||1e9)-(b.fila_historica||1e9))||(a.created_at<b.created_at?-1:1); });
+  var rs=d.recargas.slice().sort(function(a,b){return a.fecha<b.fecha?-1:1;}), ri=0, base=(d.config&&d.config.ciclo_base)||'2025-05-20';
+  function dt(s){ var p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+  function bit(s){ var p=s.split('-').map(Number), b=base.split('-').map(Number), y=p[0], m=p[1]-1; if(p[2]<20){ m--; if(m<0){m=11;y--;} } return (y-b[0])*12+(m-(b[1]-1))+1; }
+  var aoa=[['CONTROL DE GASTOS DE TARJETA DE COMBUSTIBLE'],['N°','N° bitacora','FECHA','N° de Tarjeta','Nombre del Personal','Placa','Asignado','Gastado','Disponible','Precio','Galones','KM','Tipo','Estación','Propietario','Acumulado','Cod4','Código','Sello']];
+  cs.forEach(function(c,i){ var asig=null; while(ri<rs.length&&rs[ri].fecha<=c.fecha){ asig=(asig||0)+Number(rs[ri].monto); ri++; }
+    aoa.push([i+1,bit(c.fecha),dt(c.fecha),(d.config&&d.config.tarjeta)||'',c.personal,c.placa,asig,Number(c.monto),null,null,Number(c.galones),c.km===null?'-':Number(c.km),c.combustible,c.estacion,null,null,null,c.codigo_generacion,c.sello_recepcion]); });
+  var est={}; (d.estaciones||[]).forEach(function(e){ est[e.nombre]=e.propietario; }); aoa.forEach(function(r,i){ if(i>1) r[14]=est[r[13]]||''; });
+  var pr=[['N°','CODIGO','NOMBRE','UBICACION','','','','','','','VEHICULOS']].concat((d.vehiculos||[]).map(function(v,i){ return [i+1,v.proyecto||'',v.proyecto||'','','','','','','','',v.placa]; }));
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa,{cellDates:true}),'CONTROL COMBUSTIBLE'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pr),'PROYECTOS');
+  return wb;
+}
+function cloudRead(first){
+  if(!CLOUD.ses) return Promise.resolve();
+  return cloudRpc('admin_datos',{p_id:CLOUD.ses.id,p_pin:CLOUD.ses.pin}).then(function(d){
+    if(!d.ok){ CLOUD.ses=null; sessionStorage.removeItem('ces_cloud'); stopCloud(); if(first) uerr(d.error); else setLive('error',d.error); return false; }
+    var prev=all.length; if(!load(cloudWB(d),'Nube · app de campo',{keep:!first&&all.length>0,live:!first})) return false;
+    cloudMark();
+    if(!first&&all.length!==prev) toast('Actualizado desde la app: '+(all.length-prev)+' carga(s) nueva(s).');
+    return true;
+  }).catch(function(e){ if(first) uerr(e.message); else setLive('error','Sin conexión con la nube. Se reintenta en 60 s.'); return false; });
+}
+function cloudMark(){ live.read=new Date(); setLive('on'); $('liveFile').textContent='Nube · app de campo'; $('liveExt').textContent='LIVE'; $('liveBox').title='Conectado a la base de datos de la app de campo. Se actualiza cada 60 s.'; }
+function startCloud(){ stopCloud(); if(live.handle){ stopWatch(); live.handle=null; idbDel('handle').catch(function(){}); } cloudMark(); CLOUD.timer=setInterval(function(){ if(document.visibilityState==='visible') cloudRead(false); },60000); }
+function stopCloud(){ if(CLOUD.timer) clearInterval(CLOUD.timer); CLOUD.timer=null; }
+$('btnCloud').onclick=function(){ var f=$('cloudForm'); f.hidden=!f.hidden; if(!f.hidden&&!$('cloudUser').options.length){
+  cloudRpc('campo_personal').then(function(p){ $('cloudUser').innerHTML=p.filter(function(x){return x.rol==='admin';}).map(function(x){ return '<option value="'+x.id+'">'+esc(x.nombre)+'</option>'; }).join(''); }).catch(function(e){ uerr(e.message); }); } };
+$('cloudForm').onsubmit=function(e){ e.preventDefault(); CLOUD.ses={id:+$('cloudUser').value,pin:$('cloudPin').value}; $('cloudGo').disabled=true;
+  cloudRead(true).then(function(ok){ $('cloudGo').disabled=false; if(ok){ sessionStorage.setItem('ces_cloud',JSON.stringify(CLOUD.ses)); startCloud(); toast('Conectado a la app de campo. Se actualiza cada 60 s.'); } }); };
+$('btnCloudSide').onclick=function(){ if(CLOUD.timer){ cloudRead(false); toast('Leyendo la nube…'); return; } $('app').classList.remove('show'); $('uploadWrap').style.display=''; $('topActions').style.display='none'; $('cloudForm').hidden=true; $('btnCloud').click(); $('cloudPin').focus(); };
+$('btnReadNow').addEventListener('click',function(ev){ if(CLOUD.timer){ ev.stopImmediatePropagation(); cloudRead(false); } },true);
+
+/* Arranque: si hay un Excel enlazado y el permiso sigue vigente, se lee directo; si no, se muestran los datos incluidos y se ofrece reconectar. */
+(function boot(){
+  try{ CLOUD.ses=JSON.parse(sessionStorage.getItem('ces_cloud')||'null'); if(!CLOUD.ses){ var a=JSON.parse(sessionStorage.getItem('ces_admin')||'null'); if(a&&a.id&&a.pin) CLOUD.ses={id:a.id,pin:a.pin}; } }catch(e){}
+  if(CLOUD.ses){ cloudRead(true).then(function(ok){ if(ok){ startCloud(); } else { loadEmbedded(); setLive('off'); } }); return; }
+  var p=FS_OK?idbGet('handle').catch(function(){ return null; }):Promise.resolve(null);
+  p.then(function(h){
+    if(!h){ loadEmbedded(); setLive('off'); return; }
+    live.handle=h; live.name=h.name;
+    return (h.queryPermission?h.queryPermission({mode:'read'}):Promise.resolve('prompt')).then(function(perm){
+      if(perm==='granted') return readLive(true).then(function(){ if(live.state==='on') startWatch(); else { loadEmbedded(); } });
+      loadEmbedded(); setLive('paused');
+    });
+  }).catch(function(e){ console.warn(e); if(!all.length) loadEmbedded(); setLive(live.handle?'paused':'off'); });
+})();
+})();
+</script>
+</body>
+</html>
