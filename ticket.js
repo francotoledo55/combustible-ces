@@ -174,7 +174,7 @@
   }
   function ocr(canvas, onProgress) {
     return loadTesseract().then(function () {
-      if (!worker) worker = W.Tesseract.createWorker('spa', 1, { logger: function (m) { if (onProgress && m.status === 'recognizing text') onProgress(m.progress); } });
+      W.__ocrProg = onProgress; if (!worker) worker = W.Tesseract.createWorker('spa', 1, { logger: function (m) { if (W.__ocrProg && m.status === 'recognizing text') W.__ocrProg(m.progress); } });
       return worker;
     }).then(function (wk) { return wk.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }).then(function () { return wk.recognize(canvas); }); })
       .then(function (r) { return r.data.text; });
@@ -197,6 +197,12 @@
     });
   }
 
-  W.TICKET = { parseQR: parseQR, parseOCR: parseOCR, preprocess: preprocess, ocr: ocr, leer: leer };
+  /* precarga silenciosa del lector mientras la persona llena los primeros pasos */
+  function precalentar() {
+    var c = navigator.connection || {};
+    if (worker || !navigator.onLine || c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) return;
+    loadTesseract().then(function () { if (!worker) worker = W.Tesseract.createWorker('spa', 1, { logger: function (m) { if (W.__ocrProg && m.status === 'recognizing text') W.__ocrProg(m.progress); } }); }).catch(function () {});
+  }
+  W.TICKET = { parseQR: parseQR, parseOCR: parseOCR, preprocess: preprocess, ocr: ocr, leer: leer, precalentar: precalentar };
   if (typeof module !== 'undefined' && module.exports) module.exports = W.TICKET;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -10,10 +10,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lexend-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{
+@font-face{font-family:'Lexend';font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/lexend-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lexend-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}
+
+:root{--ok-ink:#15673F;--warn-ink:#7A4A04;
   --navy:#0D2A4E;--navy-900:#081B33;--navy-700:#1A4770;--navy-50:#EEF3F8;
   --cyan:#00AEEF;--cyan-600:#00709A;--cyan-50:#E3F5FC;
   --gold:#C9A227;--gold-700:#775E0F;--gold-50:#F8F0D8;
@@ -115,7 +121,7 @@ main{padding:16px 16px calc(110px + var(--safe-b));max-width:640px;margin:0 auto
 .geo.ok .geo-ic{background:var(--ok-50);color:var(--ok)}.geo.err .geo-ic{background:var(--bad-50);color:var(--bad)}
 .geo-t{flex:1;min-width:0}.geo-t b{display:block;font-size:15.5px;color:var(--navy)}.geo-t span{display:block;font-size:13.5px;color:var(--muted)}
 .geo.err .geo-t span{color:var(--bad);font-weight:600}
-.btn-sm2{min-height:40px;padding:6px 12px;font-size:14px}
+.btn-sm2{min-height:44px;padding:6px 12px;font-size:14px}
 .geo-map{height:170px;border-top:1px solid var(--line);background:var(--navy-50)}
 .pulse{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(0,174,239,.6);animation:pl 1.4s infinite}
 @keyframes pl{to{box-shadow:0 0 0 12px rgba(0,174,239,0)}}
@@ -199,7 +205,7 @@ details.more summary::-webkit-details-marker{display:none}
 
 /* hojas modales */
 .sheet-bg{position:fixed;inset:0;z-index:80;background:rgba(8,27,51,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 180ms var(--ease)}
-.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet-bg{visibility:hidden;transition:opacity 180ms var(--ease),visibility 0s linear 180ms}.sheet-bg.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity 180ms var(--ease)}
 .sheet{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + var(--safe-b));transform:translateY(24px);transition:transform 200ms var(--ease);max-height:92vh;overflow:auto}
 .sheet-bg.open .sheet{transform:none}
 .sheet h3{font-size:19px;margin-bottom:4px}
@@ -338,7 +344,7 @@ body{background:
 .cyc{display:flex;align-items:center;gap:12px;margin:4px 0 8px;padding:12px 14px;border-radius:14px;color:#fff;
   background:var(--topo-light) right -80px center/300px no-repeat,linear-gradient(140deg,#16406E,var(--navy) 60%,var(--navy-900));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 22px -16px rgba(8,27,51,.8)}
 .cyc .ct{flex:1;min-width:0}.cyc .ct b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 16px/1.25 var(--f-head)}.cyc .ct span{font-size:13px;color:#B9CFE2}
-.cyc .now{font:700 11.5px/1 var(--f-body);color:var(--navy-900);background:var(--cyan);padding:4px 8px;border-radius:999px}
+.cyc .ct .now{font:700 11.5px/1 var(--f-body);color:var(--navy-900);background:var(--cyan);padding:4px 8px;border-radius:999px}
 .cyc .cs{text-align:right;font-variant-numeric:tabular-nums}.cyc .cs b{display:block;font:600 16px/1.2 var(--f-head)}.cyc .cs span{font-size:12.5px;color:#A9DDF5}
 .lcs{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
 .lc{background:rgba(255,255,255,.9);border:1px solid rgba(13,42,78,.08);border-radius:16px;padding:12px 14px;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(13,42,78,.06),0 10px 22px -18px rgba(13,42,78,.45);-webkit-backdrop-filter:saturate(160%) blur(10px);backdrop-filter:saturate(160%) blur(10px)}
@@ -362,36 +368,39 @@ body{background:
 .lc.s-anu .lc-amt b{text-decoration:line-through;color:var(--muted)}
 .tl .empty{padding:26px 16px;text-align:center;color:var(--muted);background:rgba(255,255,255,.75);border-radius:16px}
 @media (prefers-reduced-transparency:reduce){.lc{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* contraste AA en etiquetas de estado */
+.tag{color:var(--warn-ink)}.tag.ok{color:var(--ok-ink)}.lc.s-ver{--st:var(--ok-ink)}.lc.s-pend{--st:var(--warn-ink)}.lc-date small{color:var(--st,var(--muted))}
 </style>
 </head>
 <body>
 
 <!-- ============ Ingreso ============ -->
-<section class="login" id="vLogin" hidden>
+<main class="login" id="vLogin" hidden>
   <div class="brand"><img id="logoA" alt="Constructora El Salvador"></div>
   <h1>Registro de combustible</h1>
   <p class="sub">Tarjeta de flota · Departamento de Calidad</p>
   <div class="lpanel" id="lpPeople">
     <div class="search"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="#5F7083" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="qPeople" type="search" placeholder="Buscar mi nombre" aria-label="Buscar mi nombre" autocomplete="off"></div>
-    <div class="people" id="people" role="list"></div>
+    <div class="people" id="people"></div>
     <div class="err" id="peopleErr" hidden></div>
   </div>
   <div class="lpanel pinwrap" id="lpPin" hidden>
     <h2 id="pinName">—</h2>
     <p style="margin:2px 0 0;color:var(--muted);font-size:15px" id="pinHint">Ingresa tu PIN de 6 dígitos</p>
-    <div class="dots" id="dots" aria-live="polite"></div>
+    <div class="dots" id="dots" role="status" aria-live="polite"></div>
     <div class="pad" id="pad"></div>
     <form class="pwf" id="pwForm" hidden><label for="pwIn" style="font-weight:600">Contraseña</label><input id="pwIn" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button class="btn btn-navy" id="pwBtn" type="submit">Entrar</button><button class="btn btn-line" type="button" id="pwBack">Volver</button></form>
     <div class="err" id="pinErr" hidden></div>
     <label class="chk"><input type="checkbox" id="keep" checked> Mantener sesión en este teléfono</label>
   </div>
   <div class="lfoot" id="lFoot"></div>
-</section>
+</main>
 
 <!-- ============ App ============ -->
 <div id="vApp" hidden>
   <header class="top">
-    <div class="who"><b id="uName">—</b><span id="uSub">Registro de campo</span></div>
+    <h1 class="who" style="margin:0;font:inherit;color:#fff"><b id="uName">—</b><span id="uSub">Registro de campo</span></h1>
     <span class="net" id="net"></span>
     <button class="icon-btn" id="btnBack" aria-label="Volver al inicio" hidden></button>
     <button class="icon-btn" id="btnOut" aria-label="Cerrar sesión"></button>
@@ -514,7 +523,7 @@ body{background:
 <!-- confirmación -->
 <div class="sheet-bg" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="sheet">
-    <h3 id="shT">Revisa antes de guardar</h3>
+    <h2 id="shT" style="font-size:19px">Revisa antes de guardar</h2>
     <p style="margin:0;color:var(--muted);font-size:15px">Estos datos llenarán la bitácora y el control de créditos fiscales.</p>
     <div id="shWarn"></div>
     <table class="sum" id="shSum"></table>
@@ -567,7 +576,7 @@ function startLogin(){
 function paintPeople(list){
   var q=$('qPeople').value.trim().toLowerCase(), last=get(LS.last,null);
   var l=list.filter(function(p){return !q||p.nombre.toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return (b.id===last)-(a.id===last)||a.nombre.localeCompare(b.nombre,'es');});
-  $('people').innerHTML=l.map(function(p){return '<button class="person'+(p.rol==='admin'?' adm':'')+'" role="listitem" data-id="'+p.id+'" data-r="'+C.esc(p.rol)+'" data-n="'+C.esc(p.nombre)+'"><span class="av">'+C.esc(initials(p.nombre))+'</span>'+C.esc(p.nombre)+'</button>';}).join('')||'<div class="empty">Sin resultados</div>';
+  $('people').innerHTML=l.map(function(p){return '<button class="person'+(p.rol==='admin'?' adm':'')+'" data-id="'+p.id+'" data-r="'+C.esc(p.rol)+'" data-n="'+C.esc(p.nombre)+'"><span class="av">'+C.esc(initials(p.nombre))+'</span>'+C.esc(p.nombre)+'</button>';}).join('')||'<div class="empty">Sin resultados</div>';
 }
 $('qPeople').addEventListener('input',function(){paintPeople(get('ces_personas',[]));});
 $('people').addEventListener('click',function(e){var b=e.target.closest('.person');if(!b)return;S.person={id:+b.dataset.id,nombre:b.dataset.n,adm:b.dataset.r==='admin'};S.pin='';$('pinName').textContent=S.person.nombre;$('lpPeople').hidden=true;$('lpPin').hidden=false;$('pinErr').hidden=true;
@@ -968,7 +977,7 @@ function loop(){
 function closeScanner(){clearTimeout(scanTimer);if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}$('scanner').hidden=true;}
 
 /* navegación */
-$('btnNew').addEventListener('click',function(){newForm();});$('btnAgain').addEventListener('click',function(){newForm();});
+$('btnNew').addEventListener('click',function(){newForm();if(window.TICKET&&TICKET.precalentar)setTimeout(TICKET.precalentar,800);});$('btnAgain').addEventListener('click',function(){newForm();});
 $('btnHome').addEventListener('click',function(){show('pHome');refresh();});
 $('btnBack').addEventListener('click',function(){show('pHome');});
 $('btnCancel').addEventListener('click',function(){S.edit=null;show('pHome');});
@@ -979,7 +988,9 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 
 /* arranque */
 $('logoA').src='logo.png';
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){var swHad=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(function(){});
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHad){swHad=true;return;}var t=$('toast');t.innerHTML='Hay una versión nueva de la app. <button type="button" id="btnUpd" style="margin-left:8px;min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#00AEEF;color:#081B33;font-weight:700">Actualizar</button>';t.classList.add('show');clearTimeout(toast._t);
+    $('btnUpd').onclick=function(){if(!$('pForm').hidden){toast('Termina o cancela el registro abierto y luego toca Actualizar.');return;}location.reload();};});}
 S.ses=get(LS.ses,null)||JSON.parse(sessionStorage.getItem(LS.ses)||'null');
 if(S.ses)enterApp(); else startLogin();
 })();
