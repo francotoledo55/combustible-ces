@@ -278,6 +278,60 @@ body{background:
   .card,.hello,.geo,.ocrbox,.lpanel,.sheet{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
   .top{background:linear-gradient(160deg,var(--navy-900),var(--navy));-webkit-backdrop-filter:none;backdrop-filter:none}
   .foot{background:#fff}.toast{background:var(--navy)}.login::before,.login::after{display:none}}
+
+/* ===== Rediseño "Laboratorio CES" (UI/UX Pro Max) ===== */
+:root{--topo-dark:url("topo-dark.svg");--topo-light:url("topo-light.svg")}
+body{background:
+  var(--topo-dark) right -180px top -60px/620px no-repeat,
+  linear-gradient(rgba(13,42,78,.035) 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(90deg,rgba(13,42,78,.035) 1px,transparent 1px) 0 0/24px 24px,
+  radial-gradient(620px 420px at 105% -5%,rgba(0,174,239,.14),transparent 62%),
+  radial-gradient(560px 420px at -10% 60%,rgba(201,162,39,.08),transparent 62%),
+  var(--paper);background-attachment:fixed}
+.top{background:var(--topo-light) right -120px center/420px no-repeat,linear-gradient(160deg,rgba(8,27,51,.95),rgba(13,42,78,.92))}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--cyan),rgba(0,174,239,0) 55%,rgba(201,162,39,.8))}
+/* hero de inicio */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:18px 18px 16px;color:#fff;
+  background:var(--topo-light) -60px -40px/460px no-repeat,radial-gradient(420px 260px at 100% 0%,rgba(0,174,239,.35),transparent 60%),linear-gradient(150deg,#123660,var(--navy) 55%,var(--navy-900));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 36px -20px rgba(8,27,51,.75)}
+.hero .hx{position:relative;z-index:1;max-width:60%}
+.hero .hd{font-size:13px;color:#9FC3E0;text-transform:none;letter-spacing:.01em}
+.hero h2{margin:2px 0 6px;font:600 22px/1.2 var(--f-head);color:#fff}
+.hero p{margin:0;font-size:14.5px;color:#D3E2EF;line-height:1.45}
+.hero .art{position:absolute;right:6px;top:18px;width:38%;max-width:170px;height:auto;z-index:0}
+.hero .chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hchip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:7px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hchip .i{width:18px;height:18px;color:var(--cyan)}
+.hchip b{display:block;font:600 15px/1.1 var(--f-head);font-variant-numeric:tabular-nums}
+.hchip small{display:block;font-size:11.5px;color:#B5CCE0;line-height:1.2}
+.hchip.gold .i{color:#E7C65A}
+/* botón principal */
+.btn-new{display:flex;align-items:center;gap:14px;justify-content:flex-start;text-align:left;padding:12px 16px;min-height:72px}
+.btn-new .bi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(13,42,78,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);flex:none}
+.btn-new .bi .i{width:24px;height:24px}
+.btn-new .bt b{display:block;font:600 18px/1.2 var(--f-head)}
+.btn-new .bt small{display:block;font:500 13.5px var(--f-body);color:rgba(8,27,51,.78)}
+.btn-new .ch{margin-left:auto;opacity:.8}
+/* títulos de sección */
+.sec-h h2{display:flex;align-items:center;gap:8px}
+.sec-h h2::before{content:"";width:4px;height:18px;border-radius:2px;background:linear-gradient(var(--cyan),var(--navy))}
+/* lista de cargas con bloque de fecha */
+.item .ic.dt{width:48px;height:52px;border-radius:12px;flex-direction:column;gap:0;background:linear-gradient(160deg,#EAF6FD,#DCEFFA);color:var(--navy);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(13,42,78,.08)}
+.item .ic.dt b{font:700 19px/1 var(--f-head);font-variant-numeric:tabular-nums}
+.item .ic.dt small{font:700 10.5px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--cyan-600)}
+.item .ic.dt.v{background:linear-gradient(160deg,#E7F5EE,#D6EEE2)}.item .ic.dt.v small{color:var(--ok)}
+.item .ic.dt.p{background:linear-gradient(160deg,#FDF4E3,#F8E8C8)}.item .ic.dt.p small{color:var(--warn)}
+.item .ic.dt.x{background:#F1F3F6}.item .ic.dt.x small{color:var(--muted)}
+.tag .i{width:12px;height:12px;vertical-align:-1px;margin-right:3px}
+/* pasos del formulario */
+.step .n{background:linear-gradient(160deg,#1C4F86,var(--navy));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 12px -6px rgba(13,42,78,.7)}
+.card{position:relative}
+/* ingreso */
+.login{background:var(--topo-light) right -160px top -40px/560px no-repeat,var(--topo-light) left -220px bottom -120px/520px no-repeat,radial-gradient(900px 500px at 100% -10%,rgba(0,174,239,.24),transparent 60%),radial-gradient(700px 400px at -20% 110%,rgba(201,162,39,.16),transparent 60%),linear-gradient(170deg,var(--navy-900),var(--navy) 60%,#10345E)}
+.lfoot{margin:auto auto 0;padding:22px 0 calc(8px + env(safe-area-inset-bottom,0px));text-align:center;color:#9FBAD3;font-size:12.5px;letter-spacing:.02em}
+.lart{display:block;width:150px;height:auto;margin:0 auto 6px;opacity:.9}
+@media (prefers-reduced-transparency:reduce){.hchip{background:rgba(255,255,255,.16);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (max-width:360px){.hero .hx{max-width:70%}.hero .art{width:40%}}
 </style>
 </head>
 <body>
@@ -301,6 +355,7 @@ body{background:
     <div class="err" id="pinErr" hidden></div>
     <label class="chk"><input type="checkbox" id="keep" checked> Mantener sesión en este teléfono</label>
   </div>
+  <div class="lfoot" id="lFoot"></div>
 </section>
 
 <!-- ============ App ============ -->
@@ -314,9 +369,9 @@ body{background:
 
   <!-- inicio -->
   <main id="pHome" class="stack">
-    <div class="hello" id="hello"></div>
+    <div class="hero" id="hello"></div>
     <div class="queue" id="queueBox" hidden></div>
-    <button class="btn btn-pri btn-block btn-xl" id="btnNew"></button>
+    <button class="btn btn-pri btn-block btn-xl btn-new" id="btnNew"></button>
     <div>
       <div class="sec-h"><h2>Mis cargas recientes</h2><span id="misN"></span></div>
       <div class="card list" id="mis"></div>
@@ -515,7 +570,7 @@ function saveCat(r){S.cat={vehiculos:r.vehiculos,estaciones:r.estaciones,km:r.km
 function enterApp(){
   $('vLogin').hidden=true;$('vApp').hidden=false;S.cat=S.cat||get(LS.cat,null);
   $('uName').textContent=S.ses.nombre;$('btnOut').innerHTML=ico('out');$('btnBack').innerHTML=ico('back');
-  $('btnNew').innerHTML=ico('fuel')+'Registrar carga de combustible';$('btnAgain').innerHTML=ico('plus')+'Registrar otra carga';
+  $('btnNew').innerHTML='<span class="bi">'+ico('fuel')+'</span><span class="bt"><b>Registrar carga</b><small>Foto del ticket · GPS · firma</small></span><span class="ch">'+ico('next')+'</span>';$('btnAgain').innerHTML=ico('plus')+'Registrar otra carga';
   $('btnScan').innerHTML=ico('qr')+'Solo escanear el QR en vivo';$('btnOcr').innerHTML=ico('cam')+'Leer ticket';$('lbFoto').innerHTML=ico('cam')+'Tomar foto del ticket';$('btnSave').innerHTML=ico('check')+'Guardar carga';$('shYes').innerHTML=ico('send')+'Confirmar y enviar';
   paintNet();paintHome();show('pHome');refresh();sync();
 }
@@ -528,7 +583,7 @@ function refresh(){
 }
 function paintHome(){
   var c=S.cat||{}, cola=get(LS.cola,[]), h=new Date().getHours();
-  $('hello').innerHTML='<b>'+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', '+C.esc(S.ses.nombre.split(' ')[0])+'</b><span>Registra cada carga al momento de llenar el tanque. Si te equivocaste, toca <b>Corregir</b> en la carga.</span>';
+  renderHero(h);
   var q=$('queueBox');
   if(cola.length){q.hidden=false;var errs=cola.filter(function(x){return x._error;}).length;
     q.innerHTML=ico(errs?'alert':'cloudOff')+'<div><b>'+cola.length+' carga'+(cola.length>1?'s':'')+' por enviar</b><br>'+(errs?errs+' con error: '+C.esc(cola.find(function(x){return x._error;})._error):'Se enviarán solas al tener señal.')+'</div><button class="btn btn-line" id="btnSync">Enviar</button>';
@@ -538,8 +593,9 @@ function paintHome(){
   $('misN').textContent=mis.length?'últimas '+mis.length:'';
   $('mis').innerHTML=items.length?items.slice(0,20).map(function(m){
     var tag=m._p==='pend'?'<span class="tag">Por enviar</span>':m._p==='err'?'<span class="tag bad">Revisar</span>':m.anulada?'<span class="tag bad">Anulada</span>':m.ediciones>0?'<span class="tag ok">Corregida</span>':'';
-    var act=m.id&&m.editable?'<button class="act" data-edit="'+m.id+'">Corregir</button>':m.id&&!m.anulada?(m.verif==='verificada'?'<span class="tag ok" title="Verificada por el administrador contra el ticket original">Verificada</span>':'<span class="tag neu" title="Ciclo cerrado: pide la corrección al administrador">Cerrada</span>'):'';
-    return '<div class="item"><span class="ic">'+ico('fuel')+'</span><div class="t"><b>'+C.esc(m.placa)+' '+tag+'</b><span>'+C.fmtFecha(m.fecha)+' · '+C.esc(m.estacion||'—')+'</span></div><div class="m num">'+C.usd(Number(m.monto))+'<small>'+C.nf(Number(m.galones),3)+' gal</small></div>'+act+'</div>';
+    var act=m.id&&m.editable?'<button class="act" data-edit="'+m.id+'">Corregir</button>':m.id&&!m.anulada?(m.verif==='verificada'?'<span class="tag ok" title="Verificada por el administrador contra el ticket original">'+ico('check')+'Verificada</span>':'<span class="tag neu" title="Ciclo cerrado: pide la corrección al administrador">Cerrada</span>'):'';
+    var dp=String(m.fecha||'').split('-'),cl=m._p?'p':m.anulada?'x':m.verif==='verificada'?'v':(m.id&&m.editable)?'':'x';
+    return '<div class="item"><span class="ic dt '+cl+'" aria-hidden="true"><b>'+(dp[2]||'')+'</b><small>'+(MES[Number(dp[1])-1]||'')+'</small></span><div class="t"><b>'+C.esc(m.placa)+' '+tag+'</b><span>'+C.esc(m.estacion||'—')+'</span></div><div class="m num">'+C.usd(Number(m.monto))+'<small>'+C.nf(Number(m.galones),3)+' gal</small></div>'+act+'</div>';
   }).join(''):'<div class="empty">Aún no tienes cargas registradas.</div>';
 }
 $('mis').addEventListener('click',function(e){var b=e.target.closest('[data-edit]');if(!b)return;
@@ -660,6 +716,14 @@ function estHint(){var v=$('fEst').value.toUpperCase().replace(/\s+/g,' ').trim(
   else if(e.nueva){h.textContent='Estación agregada recientemente, pendiente de revisión.';h.style.color='var(--muted)';}
   else{h.textContent='Estación del catálogo.';h.style.color='var(--ok)';}}
 $('fEst').addEventListener('input',estHint);$('fEst').addEventListener('change',estHint);
+var ART='<svg class="art" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="rgba(255,255,255,.55)" stroke-width="2"><path d="M14 138h176"/><path d="M22 145h30M64 145h50M128 145h44" stroke-dasharray="2 6" stroke="rgba(255,255,255,.35)"/><rect x="20" y="58" width="70" height="20" rx="5"/><rect x="20" y="80" width="70" height="20" rx="5"/><rect x="20" y="102" width="70" height="20" rx="5"/><rect x="24" y="124" width="62" height="14" rx="4"/><ellipse cx="55" cy="58" rx="35" ry="7" stroke="rgba(255,255,255,.75)"/></g><g stroke="rgba(0,174,239,.85)" stroke-width="1.4"><path d="M30 58l6 -5M40 60l8 -7M52 62l9 -8M64 63l8 -7M76 61l5 -4"/></g><g stroke="rgba(255,255,255,.7)" stroke-width="2"><path d="M110 40h22M114 40v94a6 6 0 0 0 6 6h2a6 6 0 0 0 6 -6V40"/><path d="M128 62h-5M128 76h-7M128 90h-5M128 104h-7M128 118h-5" stroke="rgba(255,255,255,.5)"/></g><path d="M116.5 96h9v38a4 4 0 0 1-4 4h-1a4 4 0 0 1-4-4z" fill="rgba(0,174,239,.55)"/><path d="M166 30c9 12 15 21 15 29a15 15 0 0 1-30 0c0-8 6-17 15-29z" fill="rgba(0,174,239,.25)" stroke="#00AEEF" stroke-width="2"/><path d="M160 60a7 7 0 0 0 6 6" stroke="rgba(255,255,255,.8)" stroke-width="2"/><path d="M150 104l10 -14 10 8 12 -18" stroke="#E7C65A" stroke-width="2"/><circle cx="182" cy="80" r="3" fill="#E7C65A"/><path d="M146 112h40" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>';
+$('lFoot').innerHTML=ART.replace('class="art"','class="lart"')+'<span>Laboratorio de Suelos y Materiales · Calidad CES</span>';
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function renderHero(h){var c=S.cat||{},mis=(c.mis||[]).filter(function(m){return !m.anulada;}),hoy=C.hoyISO(),ini=C.cicloInicio(hoy),k=C.ciclo(hoy);
+  var enC=mis.filter(function(m){return C.cicloInicio(m.fecha)===ini;}),gal=enC.reduce(function(a,m){return a+Number(m.galones);},0);
+  var dias=Math.max(0,C.diffDays(hoy,k.fin));var fd=new Date().toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long'});
+  $('hello').innerHTML=ART+'<div class="hx"><div class="hd">'+C.esc(fd.charAt(0).toUpperCase()+fd.slice(1))+'</div><h2>'+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', '+C.esc(S.ses.nombre.split(' ')[0])+'</h2><p>Registra cada carga al llenar el tanque. Si te equivocas, toca <b>Corregir</b>.</p></div>'+
+    '<div class="chips"><div class="hchip">'+ico('fuel')+'<div><b>'+enC.length+' · '+C.nf(gal,1)+' gal</b><small>Mis cargas del ciclo</small></div></div><div class="hchip gold">'+ico('cal')+'<div><b>'+(dias===0?'Hoy':dias+' día'+(dias===1?'':'s'))+'</b><small>Cierre del ciclo ('+C.fmtCorta(k.fin)+')</small></div></div></div>';}
 /* firmas */
 function SigPad(box){
   var cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),drawing=false,dirty=false,last=null,ph=box.querySelector('.ph');
