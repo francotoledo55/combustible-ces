@@ -1,0 +1,17 @@
+{
+  "name": "Combustible CES — Registro de campo",
+  "short_name": "Combustible CES",
+  "description": "Registro de cargas de combustible de la tarjeta de flota — Constructora El Salvador",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D2A4E",
+  "theme_color": "#0D2A4E",
+  "lang": "es-SV",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

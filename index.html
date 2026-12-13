@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D2A4E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Combustible CES — Registro de campo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0D2A4E;--navy-900:#081B33;--navy-700:#1A4770;--navy-50:#EEF3F8;
+  --cyan:#00AEEF;--cyan-600:#00709A;--cyan-50:#E3F5FC;
+  --gold:#C9A227;--gold-700:#775E0F;--gold-50:#F8F0D8;
+  --paper:#F2F5F8;--card:#fff;--ink:#13202F;--muted:#4F6072;--faint:#5F7083;--line:#DCE3EA;
+  --ok:#1E8A5F;--ok-50:#E4F4EC;--warn:#A86607;--warn-50:#FBEFDB;--bad:#B33A2E;--bad-50:#FBE6E3;
+  --f-head:'Lexend',system-ui,sans-serif;--f-body:'Source Sans 3',system-ui,sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);--r:14px;--sh:0 1px 2px rgba(13,42,78,.06),0 4px 14px -6px rgba(13,42,78,.14);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.015em}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:6px}
+.i{width:20px;height:20px;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+
+/* botones */
+.btn{appearance:none;border:none;cursor:pointer;font:600 16px/1.2 var(--f-body);min-height:48px;padding:12px 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform 120ms var(--ease),background-color 120ms var(--ease),box-shadow 120ms var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-pri{background:var(--cyan);color:var(--navy-900);box-shadow:0 8px 18px -8px rgba(0,174,239,.75)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-line{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn-ghost{background:transparent;color:var(--cyan-600)}
+.btn-block{width:100%}
+.btn-xl{min-height:60px;font-size:18px;border-radius:16px}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:30;background:linear-gradient(160deg,var(--navy-900),var(--navy));color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;gap:12px}
+.top .who{flex:1;min-width:0}
+.top .who b{display:block;font:600 16px/1.2 var(--f-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who span{font-size:13px;color:#B5C8DA}
+.icon-btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.icon-btn:active{transform:scale(.95)}
+.net{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(61,214,140,.16);color:#A6EBC9;white-space:nowrap}
+.net .i{width:16px;height:16px}
+.net.off{background:rgba(242,185,59,.18);color:#F5D48A}
+
+main{padding:16px 16px calc(110px + var(--safe-b));max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.stack>*+*{margin-top:14px}
+
+/* login */
+.login{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(900px 500px at 100% -10%,rgba(0,174,239,.22),transparent 60%),radial-gradient(700px 400px at -20% 110%,rgba(201,162,39,.18),transparent 60%),linear-gradient(160deg,var(--navy-900),var(--navy) 60%,#123A66);padding:calc(24px + env(safe-area-inset-top,0px)) 18px 24px}
+.brand{background:#fff;border-radius:14px;padding:10px 14px;display:flex;justify-content:center;max-width:260px;margin:4px auto 18px}
+.brand img{height:42px;width:auto;display:block}
+.login h1{color:#fff;font-size:22px;text-align:center}
+.login .sub{color:#B5C8DA;text-align:center;margin:4px 0 18px;font-size:15px}
+.lpanel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 30px 60px -24px rgba(0,0,0,.5);max-width:480px;width:100%;margin:0 auto}
+.search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;min-height:48px;margin-bottom:10px}
+.search input{border:none;outline:none;font:16px var(--f-body);flex:1;min-width:0;background:transparent}
+.search:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,174,239,.2)}
+.people{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.person{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:52px;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;font:600 16px var(--f-body);color:var(--ink);cursor:pointer}
+.person:active{transform:scale(.98)}
+.person .av{width:34px;height:34px;border-radius:50%;background:var(--navy-50);color:var(--navy);display:grid;place-items:center;font:700 14px var(--f-head);flex-shrink:0}
+.person.adm .av{background:var(--gold-50);color:var(--gold-700)}
+.pinwrap{text-align:center}
+.pinwrap h2{font-size:18px}
+.dots{display:flex;justify-content:center;gap:12px;margin:16px 0 8px}
+.dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--navy);transition:background-color 120ms var(--ease)}
+.dots span.on{background:var(--navy)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pad button{appearance:none;border:1px solid var(--line);background:var(--navy-50);border-radius:14px;min-height:60px;font:600 24px var(--f-head);color:var(--navy);cursor:pointer;transition:transform 100ms var(--ease),background-color 100ms var(--ease)}
+.pad button:active{transform:scale(.95);background:#DCE7F2}
+.pad .fn{background:#fff;font:600 15px var(--f-body);color:var(--muted)}
+.err{background:var(--bad-50);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600;margin-top:10px;display:flex;gap:8px;align-items:flex-start}
+.chk{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;font-size:15px;color:var(--muted);min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--navy)}
+
+/* saldo */
+.saldo{position:relative;overflow:hidden;border-radius:18px;color:#fff;padding:18px;background:radial-gradient(380px 220px at 100% 0%,rgba(0,174,239,.30),transparent 65%),linear-gradient(150deg,var(--navy-900),var(--navy) 60%,#16406E);box-shadow:0 16px 30px -14px rgba(13,42,78,.55)}
+.saldo .l{font-size:14px;color:#B5C8DA;display:flex;align-items:center;gap:8px}
+.saldo .v{font:700 40px/1.1 var(--f-head);letter-spacing:-.03em;margin:4px 0 10px}
+.sem{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px}
+.sem .dot{width:10px;height:10px;border-radius:50%}
+.sem.verde{background:rgba(53,176,127,.22);color:#9BE3C2}.sem.verde .dot{background:#3DD68C}
+.sem.ambar{background:rgba(242,185,59,.22);color:#F5D48A}.sem.ambar .dot{background:#F2B93B}
+.sem.rojo{background:rgba(217,87,74,.28);color:#FFB4AB}.sem.rojo .dot{background:#FF7A6B}
+.saldo .meta{font-size:13.5px;color:#C9D8E6;margin-top:10px}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F2CF63,var(--gold));transition:width 500ms var(--ease)}
+.bar i.low{background:linear-gradient(90deg,#FF8C7D,#D9574A)}
+
+.hello{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--sh)}
+.hello>b{display:block;font:600 18px/1.3 var(--f-head);color:var(--navy)}
+.hello span{color:var(--muted);font-size:15px}
+.geo{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px;background:#fff}
+.geo.ok{border-color:#9FD6BC}.geo.err{border-color:#E9A79E}
+.geo-h{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.geo-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--navy-50);color:var(--navy);flex-shrink:0}
+.geo.ok .geo-ic{background:var(--ok-50);color:var(--ok)}.geo.err .geo-ic{background:var(--bad-50);color:var(--bad)}
+.geo-t{flex:1;min-width:0}.geo-t b{display:block;font-size:15.5px;color:var(--navy)}.geo-t span{display:block;font-size:13.5px;color:var(--muted)}
+.geo.err .geo-t span{color:var(--bad);font-weight:600}
+.btn-sm2{min-height:40px;padding:6px 12px;font-size:14px}
+.geo-map{height:170px;border-top:1px solid var(--line);background:var(--navy-50)}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(0,174,239,.6);animation:pl 1.4s infinite}
+@keyframes pl{to{box-shadow:0 0 0 12px rgba(0,174,239,0)}}
+.editbar{display:flex;gap:12px;align-items:flex-start;background:var(--gold-50);border:1px solid #E9D48F;color:#4A3A06;border-radius:14px;padding:12px 14px;font-size:15px}
+.editbar .i{color:var(--gold-700);margin-top:2px}
+.mot{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:16px var(--f-body);resize:vertical}
+.mot:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,174,239,.2)}
+.sum .old{color:var(--bad);text-decoration:line-through;font-weight:500;display:block}
+.sum .new{color:var(--ok)}
+.item .act{appearance:none;border:1px solid var(--line);background:#fff;color:var(--cyan-600);font:600 14px var(--f-body);border-radius:10px;min-height:40px;padding:6px 10px;cursor:pointer;margin-left:8px}
+.tag.ok{background:var(--ok-50);color:var(--ok)}
+.tag.neu{background:#EEF2F5;color:var(--muted)}
+.queue{display:flex;gap:12px;align-items:center;background:var(--warn-50);border:1px solid #F0D58A;color:#5C4706;border-radius:14px;padding:12px 14px}
+.queue .i{color:#A9831A}
+.queue div{flex:1;font-size:15px}
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.item .ic{width:40px;height:40px;border-radius:12px;background:var(--cyan-50);color:var(--cyan-600);display:grid;place-items:center;flex-shrink:0}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:15.5px}
+.item .t span{font-size:13.5px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.item .m small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--warn-50);color:var(--warn)}
+.tag.bad{background:var(--bad-50);color:var(--bad)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 8px}
+.sec-h h2{font-size:17px}
+.sec-h span{font-size:13.5px;color:var(--faint)}
+.empty{color:var(--faint);text-align:center;padding:18px 8px;font-size:15px}
+
+/* formulario */
+.step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step .n{width:28px;height:28px;border-radius:9px;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 14px var(--f-head);flex-shrink:0}
+.step h2{font-size:17px}
+.step .opt{margin-left:auto;font-size:12.5px;color:var(--faint);font-weight:600}
+.field{display:block}
+.field+.field{margin-top:12px}
+.field label,.lab{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:17px var(--f-body);color:var(--ink);background:#fff;-webkit-appearance:none;appearance:none}
+.field select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230D2A4E' stroke-width='2.5' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:38px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,174,239,.2)}
+.field input.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,58,46,.15)}
+.hint{font-size:13.5px;color:var(--faint);margin-top:6px}
+.hint.warn{color:var(--warn);font-weight:600}
+.hint.bad{color:var(--bad);font-weight:600}
+.hint.ok{color:var(--ok);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row2 .field+.field{margin-top:0}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.vchip{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:58px;padding:8px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:border-color 120ms var(--ease),background-color 120ms var(--ease),transform 100ms var(--ease)}
+.vchip:active{transform:scale(.97)}
+.vchip b{font:700 15.5px var(--f-head);color:var(--navy)}
+.vchip span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vchip[aria-pressed="true"]{border-color:var(--navy);background:var(--navy);box-shadow:0 8px 16px -10px rgba(13,42,78,.8)}
+.vchip[aria-pressed="true"] b{color:#fff}.vchip[aria-pressed="true"] span{color:#B5C8DA}
+.scan{display:flex;gap:10px;align-items:center;border:2px dashed #BFD0E0;border-radius:14px;padding:12px;background:var(--navy-50)}
+.scan .t{flex:1;font-size:14px;color:var(--muted)}
+.scan .t b{display:block;color:var(--navy);font-size:15.5px}
+.ocrbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#FAFBFC}
+.ocrbox h3{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.ocrbox .pbar{height:8px;border-radius:999px;background:var(--navy-50);overflow:hidden}.ocrbox .pbar i{display:block;height:100%;background:var(--cyan);transition:width 200ms var(--ease)}
+.ocr-r{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.ocr-r:last-child{border-bottom:none}
+.ocr-r .k{color:var(--muted);width:92px;flex-shrink:0}.ocr-r .v{flex:1;font-weight:600;word-break:break-all}.ocr-r .v small{display:block;font-weight:500;color:var(--muted)}
+.st{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}.st.ok{background:var(--ok-50);color:var(--ok)}.st.rev{background:var(--warn-50);color:var(--warn)}
+.field input.ocr-ok{border-color:#7CC6A3;background:#F4FBF7}.field input.ocr-rev,.field select.ocr-rev{border-color:#E7C46A;background:#FFFBEF}
+.calc{display:flex;justify-content:space-between;gap:10px;background:var(--navy-50);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14.5px;color:var(--muted)}
+.calc b{color:var(--navy);font-variant-numeric:tabular-nums}
+.photo{display:flex;gap:12px;align-items:center}
+.photo img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.sig{border:1.5px solid var(--line);border-radius:12px;background:#fff;position:relative;touch-action:none}
+.sig canvas{display:block;width:100%;height:150px;border-radius:12px}
+.sig .ph{position:absolute;inset:auto 0 12px;text-align:center;color:#9AAABB;font-size:14px;pointer-events:none}
+.sig .base{position:absolute;left:16px;right:16px;bottom:34px;border-top:1px dashed #C5D2DE;pointer-events:none}
+.sig-acts{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px calc(12px + var(--safe-b))}
+.foot .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.foot .in .btn-pri{flex:1}
+details.more summary{cursor:pointer;font-weight:600;color:var(--cyan-600);min-height:44px;display:flex;align-items:center;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+
+/* hojas modales */
+.sheet-bg{position:fixed;inset:0;z-index:80;background:rgba(8,27,51,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 180ms var(--ease)}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + var(--safe-b));transform:translateY(24px);transition:transform 200ms var(--ease);max-height:92vh;overflow:auto}
+.sheet-bg.open .sheet{transform:none}
+.sheet h3{font-size:19px;margin-bottom:4px}
+.sum{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:15px}
+.sum td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.sum td:first-child{color:var(--muted);width:42%}
+.sum td:last-child{font-weight:600;text-align:right;word-break:break-all}
+.warnbox{background:var(--warn-50);color:#5C4706;border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:12px}
+.warnbox ul{margin:4px 0 0;padding-left:18px}
+
+/* escáner */
+.scanner{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column}
+.scanner video{flex:1;width:100%;object-fit:cover}
+.scanner .frame{position:absolute;left:50%;top:44%;width:min(70vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--cyan);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+.scanner .bar2{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + var(--safe-b));background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;text-align:center}
+.scanner .bar2 p{margin:0 0 12px;font-size:15px}
+
+/* éxito */
+.done{text-align:center;padding:28px 12px}
+.done .ok{width:84px;height:84px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--ok-50);color:var(--ok);animation:pop 320ms var(--ease)}
+.done .ok .i{width:44px;height:44px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;z-index:100;transition:opacity 180ms var(--ease),transform 180ms var(--ease);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 700ms linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ============ Ingreso ============ -->
+<section class="login" id="vLogin" hidden>
+  <div class="brand"><img id="logoA" alt="Constructora El Salvador"></div>
+  <h1>Registro de combustible</h1>
+  <p class="sub">Tarjeta de flota · Departamento de Calidad</p>
+  <div class="lpanel" id="lpPeople">
+    <div class="search"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="#5F7083" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="qPeople" type="search" placeholder="Buscar mi nombre" aria-label="Buscar mi nombre" autocomplete="off"></div>
+    <div class="people" id="people" role="list"></div>
+    <div class="err" id="peopleErr" hidden></div>
+  </div>
+  <div class="lpanel pinwrap" id="lpPin" hidden>
+    <h2 id="pinName">—</h2>
+    <p style="margin:2px 0 0;color:var(--muted);font-size:15px">Ingresa tu PIN</p>
+    <div class="dots" id="dots" aria-live="polite"></div>
+    <div class="pad" id="pad"></div>
+    <div class="err" id="pinErr" hidden></div>
+    <label class="chk"><input type="checkbox" id="keep" checked> Mantener sesión en este teléfono</label>
+  </div>
+</section>
+
+<!-- ============ App ============ -->
+<div id="vApp" hidden>
+  <header class="top">
+    <div class="who"><b id="uName">—</b><span id="uSub">Registro de campo</span></div>
+    <span class="net" id="net"></span>
+    <button class="icon-btn" id="btnBack" aria-label="Volver al inicio" hidden></button>
+    <button class="icon-btn" id="btnOut" aria-label="Cerrar sesión"></button>
+  </header>
+
+  <!-- inicio -->
+  <main id="pHome" class="stack">
+    <div class="hello" id="hello"></div>
+    <div class="queue" id="queueBox" hidden></div>
+    <button class="btn btn-pri btn-block btn-xl" id="btnNew"></button>
+    <div>
+      <div class="sec-h"><h2>Mis cargas recientes</h2><span id="misN"></span></div>
+      <div class="card list" id="mis"></div>
+    </div>
+  </main>
+
+  <!-- formulario -->
+  <main id="pForm" class="stack" hidden>
+    <div class="editbar" id="editBar" hidden></div>
+    <section class="card" aria-labelledby="s1">
+      <div class="step"><span class="n">1</span><h2 id="s1">Vehículo o equipo</h2></div>
+      <div class="chips" id="vehs" role="group" aria-label="Seleccione la placa"></div>
+      <div class="hint bad" id="eVeh" hidden>Selecciona la placa.</div>
+      <div class="field" style="margin-top:14px">
+        <label for="fKm">Kilometraje del odómetro</label>
+        <input id="fKm" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 48 750" autocomplete="off">
+        <div class="hint" id="hKm">Escribe el km que marca el tablero al cargar.</div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="s2">
+      <div class="step"><span class="n">2</span><h2 id="s2">Factura electrónica (DTE)</h2></div>
+      <div class="scan">
+        <div class="t"><b>Leer el ticket con una foto</b>Llena código, fecha, total, galones, sello y estación. Revisa lo marcado en ámbar.</div>
+        <label class="btn btn-navy" for="fOcr" id="btnOcr"></label>
+        <input id="fOcr" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <div class="ocrbox" id="ocrBox" hidden></div>
+      <button class="btn btn-ghost" id="btnScan" type="button" style="margin-top:6px"></button>
+      <div class="field" style="margin-top:12px">
+        <label for="fCod">Código de generación</label>
+        <input id="fCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
+        <div class="hint" id="hCod">36 caracteres con guiones, como aparece en el ticket.</div>
+      </div>
+      <div class="row2" style="margin-top:12px">
+        <div class="field"><label for="fFecha">Fecha de la carga</label><input id="fFecha" type="date"></div>
+        <div class="field"><label for="fCombustible">Combustible</label><select id="fCombustible"><option>DIESEL</option><option>REGULAR</option><option>SUPER</option></select></div>
+      </div>
+      <details class="more" style="margin-top:6px">
+        <summary>Sello de recepción (opcional)</summary>
+        <div class="field"><label for="fSello">Sello de recepción de Hacienda</label><input id="fSello" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Si aparece en el ticket"></div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="s3">
+      <div class="step"><span class="n">3</span><h2 id="s3">Monto y galones</h2></div>
+      <div class="row2">
+        <div class="field"><label for="fMonto">Valor total ($)</label><input id="fMonto" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+        <div class="field"><label for="fGal">Galones</label><input id="fGal" inputmode="decimal" placeholder="0.000" autocomplete="off"></div>
+      </div>
+      <div class="hint">Galones con 3 decimales, igual que el ticket (ej. 16.461).</div>
+      <div class="calc"><span>Precio por galón</span><b id="ppg">—</b></div>
+      <div class="hint" id="hPpg" hidden></div>
+    </section>
+
+    <section class="card" aria-labelledby="s4">
+      <div class="step"><span class="n">4</span><h2 id="s4">Ubicación, estación y actividad</h2></div>
+      <div class="geo" id="geo" aria-live="polite">
+        <div class="geo-h"><span class="geo-ic" id="geoIc"></span><div class="geo-t"><b id="geoT">Ubicación GPS</b><span id="geoS">Se captura automáticamente</span></div><button type="button" class="btn btn-line btn-sm2" id="geoBtn">Reintentar</button></div>
+        <div class="geo-map" id="geoMap" hidden></div>
+      </div>
+      <div class="field"><label for="fEst">Estación de servicio</label><input id="fEst" list="dlEst" autocomplete="off" autocapitalize="characters" placeholder="Ej. TEXACO LOURDES"><datalist id="dlEst"></datalist></div>
+      <div class="field"><label for="fAct">Actividad</label><input id="fAct" list="dlAct" autocomplete="off" placeholder="Ej. Visita a proyecto Hospital Rosales"><datalist id="dlAct"></datalist></div>
+      <div class="field"><label for="fDesp">Nombre del que entrega (despachador)</label><input id="fDesp" list="dlDesp" autocomplete="off" autocapitalize="words" placeholder="Nombre del despachador"><datalist id="dlDesp"></datalist></div>
+    </section>
+
+    <section class="card" aria-labelledby="s5">
+      <div class="step"><span class="n">5</span><h2 id="s5">Evidencia y firmas</h2></div>
+      <div class="photo">
+        <img id="phPrev" alt="Foto del ticket" hidden>
+        <div style="flex:1">
+          <label class="btn btn-line btn-block" for="fFoto" id="lbFoto"></label>
+          <input id="fFoto" type="file" accept="image/*" capture="environment" hidden>
+          <div class="hint">Foto clara del ticket completo.</div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <span class="lab" id="lbSigR">Firma de quien recibe</span>
+        <div class="sig" data-sig="recibe"><canvas aria-labelledby="lbSigR"></canvas><div class="base"></div><div class="ph">Firme aquí con el dedo</div></div>
+        <div class="sig-acts"><span class="hint" id="nmSigR"></span><button class="btn btn-ghost" type="button" data-clear="recibe">Borrar</button></div>
+      </div>
+      <div style="margin-top:8px">
+        <span class="lab" id="lbSigE">Firma del despachador (opcional)</span>
+        <div class="sig" data-sig="entrega"><canvas aria-labelledby="lbSigE"></canvas><div class="base"></div><div class="ph">Firme aquí con el dedo</div></div>
+        <div class="sig-acts"><span class="hint">Si el despachador puede firmar</span><button class="btn btn-ghost" type="button" data-clear="entrega">Borrar</button></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="fObs">Observaciones (opcional)</label><input id="fObs" autocomplete="off"></div>
+    </section>
+  </main>
+
+  <!-- listo -->
+  <main id="pDone" hidden>
+    <div class="card done">
+      <div class="ok" id="doneIco"></div>
+      <h2 id="doneT">Carga registrada</h2>
+      <p id="doneP" style="color:var(--muted);margin:6px 0 18px"></p>
+      <div class="stack">
+        <button class="btn btn-pri btn-block btn-xl" id="btnAgain"></button>
+        <button class="btn btn-line btn-block" id="btnHome">Volver al inicio</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="foot" id="foot" hidden><div class="in">
+    <button class="btn btn-line" id="btnCancel" type="button">Cancelar</button>
+    <button class="btn btn-pri" id="btnSave" type="button"></button>
+  </div></div>
+</div>
+
+<!-- confirmación -->
+<div class="sheet-bg" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sheet">
+    <h3 id="shT">Revisa antes de guardar</h3>
+    <p style="margin:0;color:var(--muted);font-size:15px">Estos datos llenarán la bitácora y el control de créditos fiscales.</p>
+    <div id="shWarn"></div>
+    <table class="sum" id="shSum"></table>
+    <div id="shMot" hidden><label class="lab" for="fMot" style="margin-top:12px">Motivo de la corrección (obligatorio)</label><textarea id="fMot" rows="2" class="mot" placeholder="Ej. Digité mal los galones; el ticket dice 16.461"></textarea><div class="hint">Queda registrado con tu nombre, fecha y hora para el administrador.</div></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-line" id="shNo" style="flex:1">Corregir</button>
+      <button class="btn btn-pri" id="shYes" style="flex:1.4"></button>
+    </div>
+  </div>
+</div>
+
+<!-- escáner -->
+<div class="scanner" id="scanner" hidden>
+  <video id="video" playsinline muted></video>
+  <div class="frame" aria-hidden="true"></div>
+  <div class="bar2"><p id="scanMsg">Apunta al código QR del ticket</p><button class="btn btn-line" id="scanClose">Cerrar</button></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="common.js"></script>
+<script src="ticket.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);}, C=window.CES, ico=C.ico;
+var LS={ses:'ces_sesion',cat:'ces_catalogo',cola:'ces_cola',last:'ces_ultimo_usuario'};
+var S={ses:null,cat:null,veh:null,foto:null,pin:'',person:null,sigs:{}};
+
+/* ---------- utilidades ---------- */
+function get(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('El teléfono no tiene espacio para guardar datos sin conexión');}}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3400);}
+function show(id){if(id!=='pForm'&&typeof stopGeo==='function'&&GEO.watch!==null){GEO.state='ok';stopGeo();}['pHome','pForm','pDone'].forEach(function(p){$(p).hidden=p!==id;});$('foot').hidden=id!=='pForm';$('btnBack').hidden=id==='pHome';window.scrollTo(0,0);}
+function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function initials(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();}
+function num(v){v=String(v||'').replace(/,/g,'.').replace(/[^\d.]/g,'');return v===''?null:Number(v);}
+
+/* ---------- red ---------- */
+function paintNet(){var on=navigator.onLine;$('net').className='net'+(on?'':' off');$('net').innerHTML=ico(on?'cloud':'cloudOff')+(on?'En línea':'Sin señal');}
+window.addEventListener('online',function(){paintNet();sync();});window.addEventListener('offline',paintNet);
+
+/* ---------- ingreso ---------- */
+function startLogin(){
+  $('vApp').hidden=true;$('vLogin').hidden=false;$('lpPeople').hidden=false;$('lpPin').hidden=true;
+  var cached=get('ces_personas',[]);paintPeople(cached);
+  C.rpc('campo_personal').then(function(p){set('ces_personas',p);paintPeople(p);$('peopleErr').hidden=true;})
+   .catch(function(e){if(!cached.length){$('peopleErr').hidden=false;$('peopleErr').innerHTML=ico('alert')+'<span>'+C.esc(e.message)+'. Conéctate a internet para el primer ingreso.</span>';}});
+}
+function paintPeople(list){
+  var q=$('qPeople').value.trim().toLowerCase(), last=get(LS.last,null);
+  var l=list.filter(function(p){return !q||p.nombre.toLowerCase().indexOf(q)>=0;}).sort(function(a,b){return (b.id===last)-(a.id===last)||a.nombre.localeCompare(b.nombre,'es');});
+  $('people').innerHTML=l.map(function(p){return '<button class="person'+(p.rol==='admin'?' adm':'')+'" role="listitem" data-id="'+p.id+'" data-n="'+C.esc(p.nombre)+'"><span class="av">'+C.esc(initials(p.nombre))+'</span>'+C.esc(p.nombre)+'</button>';}).join('')||'<div class="empty">Sin resultados</div>';
+}
+$('qPeople').addEventListener('input',function(){paintPeople(get('ces_personas',[]));});
+$('people').addEventListener('click',function(e){var b=e.target.closest('.person');if(!b)return;S.person={id:+b.dataset.id,nombre:b.dataset.n};S.pin='';$('pinName').textContent=S.person.nombre;$('lpPeople').hidden=true;$('lpPin').hidden=false;$('pinErr').hidden=true;paintDots();});
+function paintDots(){var n=Math.max(4,S.pin.length);$('dots').innerHTML=Array.from({length:n},function(_,i){return '<span class="'+(i<S.pin.length?'on':'')+'"></span>';}).join('');$('dots').setAttribute('aria-label',S.pin.length+' dígitos ingresados');}
+(function(){var keys=['1','2','3','4','5','6','7','8','9','back','0','ok'];$('pad').innerHTML=keys.map(function(k){return k==='back'?'<button class="fn" data-k="back" aria-label="Borrar dígito">Borrar</button>':k==='ok'?'<button class="fn" data-k="ok" style="background:var(--cyan);color:var(--navy-900)">Entrar</button>':'<button data-k="'+k+'">'+k+'</button>';}).join('');})();
+$('pad').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.k;
+  if(k==='back'){S.pin=S.pin.slice(0,-1);}else if(k==='ok'){doLogin();return;}else if(S.pin.length<6){S.pin+=k;}
+  paintDots();});
+document.addEventListener('keydown',function(e){if($('lpPin').hidden||$('vLogin').hidden)return;if(/^\d$/.test(e.key)&&S.pin.length<6){S.pin+=e.key;paintDots();}else if(e.key==='Backspace'){S.pin=S.pin.slice(0,-1);paintDots();}else if(e.key==='Enter')doLogin();else if(e.key==='Escape'){$('lpPin').hidden=true;$('lpPeople').hidden=false;}});
+function doLogin(){
+  if(S.pin.length<4){$('pinErr').hidden=false;$('pinErr').innerHTML=ico('alert')+'<span>El PIN tiene al menos 4 dígitos.</span>';return;}
+  var okB=$('pad').querySelector('[data-k=ok]');okB.disabled=true;okB.innerHTML='<span class="spin" style="border-color:rgba(8,27,51,.25);border-top-color:var(--navy-900)"></span>';
+  C.rpc('campo_inicio',{p_id:S.person.id,p_pin:S.pin}).then(function(r){
+    if(!r.ok){S.pin='';paintDots();$('pinErr').hidden=false;$('pinErr').innerHTML=ico('alert')+'<span>'+C.esc(r.error)+'</span>';return;}
+    S.ses={id:r.id,nombre:r.nombre,rol:r.rol,pin:S.pin};set(LS.last,r.id);
+    if($('keep').checked) set(LS.ses,S.ses); else sessionStorage.setItem(LS.ses,JSON.stringify(S.ses));
+    saveCat(r);enterApp();
+  }).catch(function(e){$('pinErr').hidden=false;$('pinErr').innerHTML=ico('alert')+'<span>'+C.esc(e.message)+'</span>';})
+  .then(function(){okB.disabled=false;okB.textContent='Entrar';});
+}
+function saveCat(r){S.cat={vehiculos:r.vehiculos,estaciones:r.estaciones,km:r.km,actividades:r.actividades,despachadores:r.despachadores,mis:r.mis_cargas,at:new Date().toISOString()};set(LS.cat,S.cat);}
+
+/* ---------- inicio ---------- */
+function enterApp(){
+  $('vLogin').hidden=true;$('vApp').hidden=false;S.cat=S.cat||get(LS.cat,null);
+  $('uName').textContent=S.ses.nombre;$('btnOut').innerHTML=ico('out');$('btnBack').innerHTML=ico('back');
+  $('btnNew').innerHTML=ico('fuel')+'Registrar carga de combustible';$('btnAgain').innerHTML=ico('plus')+'Registrar otra carga';
+  $('btnScan').innerHTML=ico('qr')+'Solo escanear el QR en vivo';$('btnOcr').innerHTML=ico('cam')+'Leer ticket';$('lbFoto').innerHTML=ico('cam')+'Tomar foto del ticket';$('btnSave').innerHTML=ico('check')+'Guardar carga';$('shYes').innerHTML=ico('send')+'Confirmar y enviar';
+  paintNet();paintHome();show('pHome');refresh();sync();
+}
+function refresh(){
+  if(!navigator.onLine)return;
+  C.rpc('campo_inicio',{p_id:S.ses.id,p_pin:S.ses.pin}).then(function(r){
+    if(!r.ok){if(/PIN|inactivo|bloqueado/.test(r.error)){toast(r.error);logout();}return;}
+    saveCat(r);paintHome();
+  }).catch(function(){});
+}
+function paintHome(){
+  var c=S.cat||{}, cola=get(LS.cola,[]), h=new Date().getHours();
+  $('hello').innerHTML='<b>'+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', '+C.esc(S.ses.nombre.split(' ')[0])+'</b><span>Registra cada carga al momento de llenar el tanque. Si te equivocaste, toca <b>Corregir</b> en la carga.</span>';
+  var q=$('queueBox');
+  if(cola.length){q.hidden=false;var errs=cola.filter(function(x){return x._error;}).length;
+    q.innerHTML=ico(errs?'alert':'cloudOff')+'<div><b>'+cola.length+' carga'+(cola.length>1?'s':'')+' por enviar</b><br>'+(errs?errs+' con error: '+C.esc(cola.find(function(x){return x._error;})._error):'Se enviarán solas al tener señal.')+'</div><button class="btn btn-line" id="btnSync">Enviar</button>';
+    $('btnSync').onclick=function(){sync(true);};
+  } else q.hidden=true;
+  var mis=(c.mis||[]), items=cola.map(function(x){return {fecha:x.fecha,placa:x.placa,estacion:x.estacion,monto:x.monto,galones:x.galones,_p:x._error?'err':'pend'};}).concat(mis);
+  $('misN').textContent=mis.length?'últimas '+mis.length:'';
+  $('mis').innerHTML=items.length?items.slice(0,20).map(function(m){
+    var tag=m._p==='pend'?'<span class="tag">Por enviar</span>':m._p==='err'?'<span class="tag bad">Revisar</span>':m.anulada?'<span class="tag bad">Anulada</span>':m.ediciones>0?'<span class="tag ok">Corregida</span>':'';
+    var act=m.id&&m.editable?'<button class="act" data-edit="'+m.id+'">Corregir</button>':m.id&&!m.anulada?'<span class="tag neu" title="Ciclo cerrado: pide la corrección al administrador">Cerrada</span>':'';
+    return '<div class="item"><span class="ic">'+ico('fuel')+'</span><div class="t"><b>'+C.esc(m.placa)+' '+tag+'</b><span>'+C.fmtFecha(m.fecha)+' · '+C.esc(m.estacion||'—')+'</span></div><div class="m num">'+C.usd(Number(m.monto))+'<small>'+C.nf(Number(m.galones),3)+' gal</small></div>'+act+'</div>';
+  }).join(''):'<div class="empty">Aún no tienes cargas registradas.</div>';
+}
+$('mis').addEventListener('click',function(e){var b=e.target.closest('[data-edit]');if(!b)return;
+  if(!navigator.onLine){toast('Para corregir una carga necesitas señal.');return;}
+  b.disabled=true;b.textContent='Abriendo…';
+  C.rpc('campo_carga',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:b.dataset.edit}).then(function(r){
+    if(!r.ok){toast(r.error);return;} if(!r.editable){toast('Esta carga ya no se puede corregir desde el teléfono.');return;}
+    newForm({carga:r.carga,adj:r.adjuntos||{},hist:r.historial||[]});
+  }).catch(function(e){toast(e.message);}).then(function(){b.disabled=false;b.textContent='Corregir';});});
+
+
+/* ---------- ubicación GPS (automática y obligatoria) ---------- */
+var GEO={best:null,watch:null,timer:null,map:null,mk:null,circle:null,state:'wait'};
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  if(loadLeaflet.p)return loadLeaflet.p;
+  loadLeaflet.p=new Promise(function(res,rej){var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
+    var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=res;s.onerror=function(){loadLeaflet.p=null;rej();};document.head.appendChild(s);});
+  return loadLeaflet.p;
+}
+function stopGeo(){if(GEO.watch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(GEO.watch);GEO.watch=null;clearTimeout(GEO.timer);if(GEO.state==='wait')paintGeo(GEO.best?'ok':'err','No se obtuvo señal GPS. Sal a cielo abierto y toca Reintentar.');}
+function startGeo(){
+  if(GEO.watch!==null)navigator.geolocation.clearWatch(GEO.watch);clearTimeout(GEO.timer);GEO.best=null;paintGeo('wait');
+  if(!navigator.geolocation){paintGeo('err','Este navegador no permite obtener la ubicación.');return;}
+  GEO.watch=navigator.geolocation.watchPosition(function(p){
+    var acc=Math.round(p.coords.accuracy);
+    if(!GEO.best||acc<GEO.best.acc){GEO.best={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:acc,at:new Date(p.timestamp||Date.now()).toISOString()};paintGeo(acc<=60?'ok':'wait');}
+    if(acc<=20){GEO.state='ok';stopGeo();paintGeo('ok');}
+  },function(e){if(!GEO.best)paintGeo('err',e.code===1?'Permiso de ubicación bloqueado. Actívalo en el candado de la barra del navegador (Ubicación: Permitir) y toca Reintentar.':'No se pudo obtener la ubicación. Revisa que el GPS del teléfono esté encendido.');},
+  {enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  GEO.timer=setTimeout(function(){GEO.state=GEO.best?'ok':'wait';stopGeo();if(GEO.best)paintGeo('ok');},40000);
+}
+function paintGeo(st,msg){
+  GEO.state=st;var g=$('geo');g.className='geo'+(st==='ok'?' ok':st==='err'?' err':'');
+  $('geoIc').innerHTML=st==='wait'&&!GEO.best?'<span class="pulse"></span>':ico(st==='err'?'alert':'pin');
+  var b=GEO.best;
+  $('geoT').textContent=st==='err'?'Sin ubicación':b?'Ubicación capturada':'Buscando señal GPS…';
+  $('geoS').textContent=st==='err'?msg:b?b.lat.toFixed(5)+', '+b.lng.toFixed(5)+' · precisión ±'+b.acc+' m'+(st==='wait'?' · mejorando…':''):'Mantén el teléfono a cielo abierto unos segundos';
+  $('geoBtn').hidden=st==='wait'&&!b;$('geoBtn').textContent=st==='err'?'Reintentar':'Actualizar';
+  if(b){$('geoMap').hidden=false;loadLeaflet().then(function(){
+    if(!GEO.map){GEO.map=L.map('geoMap',{zoomControl:false,attributionControl:true,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,keyboard:false});
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(GEO.map);}
+    var ll=[b.lat,b.lng];GEO.map.setView(ll,17);
+    if(!GEO.mk){GEO.mk=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#0D2A4E',fillOpacity:1}).addTo(GEO.map);GEO.circle=L.circle(ll,{radius:b.acc,color:'#00AEEF',weight:1,fillOpacity:.12}).addTo(GEO.map);}
+    else{GEO.mk.setLatLng(ll);GEO.circle.setLatLng(ll).setRadius(b.acc);}
+    setTimeout(function(){GEO.map.invalidateSize();},60);
+  }).catch(function(){});}
+}
+$('geoBtn').addEventListener('click',startGeo);
+
+/* ---------- formulario (registro nuevo o corrección) ---------- */
+function newForm(edit){
+  var c=S.cat||{};S.veh=null;S.foto=null;S.edit=edit&&edit.carga?edit:null;S.lect=null;S.dteUrl=null;$('ocrBox').hidden=true;document.querySelectorAll('.ocr-ok,.ocr-rev').forEach(function(e){e.classList.remove('ocr-ok','ocr-rev');});
+  ['fKm','fCod','fSello','fMonto','fGal','fEst','fAct','fDesp','fObs'].forEach(function(i){$(i).value='';$(i).classList.remove('bad');});
+  $('fFecha').value=C.hoyISO();$('fFecha').max=C.hoyISO();$('phPrev').hidden=true;$('eVeh').hidden=true;$('hPpg').hidden=true;$('ppg').textContent='—';
+  $('hKm').className='hint';$('hKm').textContent='Escribe el km que marca el tablero al cargar.';$('hCod').className='hint';$('hCod').textContent='36 caracteres con guiones, como aparece en el ticket.';
+  $('vehs').innerHTML=(c.vehiculos||[]).map(function(v){return '<button type="button" class="vchip" aria-pressed="false" data-p="'+C.esc(v.placa)+'"><b>'+C.esc(v.placa)+'</b><span>'+C.esc(v.equipo||v.combustible)+'</span></button>';}).join('')||'<div class="empty">No hay vehículos. Conéctate a internet.</div>';
+  $('dlEst').innerHTML=(c.estaciones||[]).map(function(e){return '<option value="'+C.esc(e.nombre)+'">';}).join('');
+  $('dlAct').innerHTML=(c.actividades||[]).map(function(e){return '<option value="'+C.esc(e)+'">';}).join('');
+  $('dlDesp').innerHTML=(c.despachadores||[]).map(function(e){return '<option value="'+C.esc(e)+'">';}).join('');
+  $('nmSigR').textContent=S.ses.nombre;
+  Object.keys(S.sigs).forEach(function(k){S.sigs[k].clear();});
+  $('lbFoto').innerHTML=ico('cam')+'Tomar foto del ticket';
+  var eb=$('editBar');
+  if(S.edit){
+    var x=S.edit.carga;
+    $('fFecha').value=x.fecha;$('fKm').value=x.km===null?'':Math.round(x.km);$('fCod').value=x.codigo_generacion||'';$('fSello').value=x.sello_recepcion||'';
+    $('fMonto').value=x.monto;$('fGal').value=g3(x.galones);
+    $('fEst').value=x.estacion||'';$('fAct').value=x.actividad||'';$('fDesp').value=x.despachador||'';$('fObs').value=x.observaciones||'';$('fCombustible').value=x.combustible;
+    var b=$('vehs').querySelector('.vchip[data-p="'+CSS.escape(x.placa)+'"]');if(b){b.setAttribute('aria-pressed','true');S.veh=(c.vehiculos||[]).find(function(v){return v.placa===x.placa;});}
+    if(S.edit.adj.foto){$('phPrev').src=S.edit.adj.foto;$('phPrev').hidden=false;$('lbFoto').innerHTML=ico('cam')+'Reemplazar foto';}
+    eb.hidden=false;eb.innerHTML=ico('edit')+'<div><b>Corrigiendo la carga del '+C.fmtFecha(x.fecha)+' · '+C.esc(x.placa)+'</b><br>Cambia solo lo que esté mal. Las firmas y la foto se conservan si no las vuelves a capturar.'+(S.edit.hist.length>1?'<br><small>Correcciones anteriores: '+(S.edit.hist.length-1)+'</small>':'')+'</div>';
+    $('lbSigR').textContent='Firma de quien recibe (ya registrada; firma de nuevo solo si hay que reemplazarla)';
+    $('btnSave').innerHTML=ico('check')+'Guardar corrección';
+    $('fCod').dispatchEvent(new Event('input'));calcPpg();checkKm();
+    $('geo').hidden=true;
+  } else {
+    eb.hidden=true;$('lbSigR').textContent='Firma de quien recibe';$('btnSave').innerHTML=ico('check')+'Guardar carga';
+    $('geo').hidden=false;startGeo();
+  }
+  show('pForm');setTimeout(function(){Object.keys(S.sigs).forEach(function(k){S.sigs[k].resize();});},30);
+}
+$('vehs').addEventListener('click',function(e){var b=e.target.closest('.vchip');if(!b)return;
+  $('vehs').querySelectorAll('.vchip').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+  S.veh=(S.cat.vehiculos||[]).find(function(v){return v.placa===b.dataset.p;});$('fCombustible').value=S.veh.combustible;$('eVeh').hidden=true;checkKm();});
+function g3(v){var t=String(Number(v)),d=(t.split('.')[1]||'');return d.length>=3?t:Number(v).toFixed(3);}
+function lastKm(){return S.veh&&S.cat.km?S.cat.km[S.veh.placa]:null;}
+function checkKm(){
+  var k=num($('fKm').value), l=lastKm(), h=$('hKm');
+  if(!S.veh){h.className='hint';h.textContent='Selecciona primero la placa.';return true;}
+  if(S.edit){var o=S.edit.carga.km;h.className='hint';h.textContent='Km registrado originalmente: '+(o===null?'—':C.nf(o,0)+' km')+'.';return true;}
+  if(k===null){h.className='hint';h.textContent=l?'Último km registrado de '+S.veh.placa+': '+C.nf(l,0)+' km.':'Escribe el km que marca el tablero al cargar.';return true;}
+  if(l&&k<l){h.className='hint bad';h.textContent='Es menor que el último registro ('+C.nf(l,0)+' km). Revisa el odómetro.';return false;}
+  if(l&&k-l>1500){h.className='hint warn';h.textContent='Recorrido de '+C.nf(k-l,0)+' km desde la última carga. Verifica que sea correcto.';return true;}
+  h.className='hint ok';h.textContent=l?'Recorrido desde la última carga: '+C.nf(k-l,0)+' km.':'Primer registro de km para esta placa.';return true;
+}
+$('fKm').addEventListener('input',function(){this.value=this.value.replace(/[^\d]/g,'');checkKm();});
+$('fCod').addEventListener('input',function(){this.value=this.value.toUpperCase().replace(/\s/g,'');var ok=C.uuidOk(this.value),h=$('hCod');
+  if(!this.value){h.className='hint';h.textContent='36 caracteres con guiones, como aparece en el ticket.';}
+  else if(ok){h.className='hint ok';h.textContent='Formato correcto · últimos 4 dígitos: '+this.value.slice(-4);}
+  else{h.className='hint warn';h.textContent='Formato incompleto ('+this.value.length+' de 36 caracteres).';}
+  this.classList.remove('bad');});
+$('fSello').addEventListener('input',function(){this.value=this.value.toUpperCase().replace(/\s/g,'');});
+function calcPpg(){var m=num($('fMonto').value),g=num($('fGal').value),h=$('hPpg');
+  if(m&&g){var p=m/g;$('ppg').textContent=C.usd(p,3)+' / gal';h.hidden=!(p<3||p>7);h.className='hint warn';h.textContent='Precio fuera de lo normal ($3.00 a $7.00). Revisa monto y galones.';}
+  else{$('ppg').textContent='—';h.hidden=true;}}
+$('fMonto').addEventListener('input',function(){this.value=this.value.replace(/[^\d.,]/g,'');this.classList.remove('bad');calcPpg();});
+$('fGal').addEventListener('input',function(){this.value=this.value.replace(/[^\d.,]/g,'');this.classList.remove('bad');calcPpg();});
+$('fEst').addEventListener('change',function(){this.value=this.value.toUpperCase().replace(/^TEXCACO\b/,'TEXACO').replace(/\s+/g,' ').trim();});
+$('fFoto').addEventListener('change',function(){var f=this.files[0];if(!f)return;$('lbFoto').innerHTML='<span class="spin" style="border-color:rgba(13,42,78,.2);border-top-color:var(--navy)"></span>Procesando…';
+  C.comprimir(f,1280,.6).then(function(d){S.foto=d;$('phPrev').src=d;$('phPrev').hidden=false;$('lbFoto').innerHTML=ico('cam')+'Cambiar foto';})
+   .catch(function(){toast('No se pudo leer la foto');$('lbFoto').innerHTML=ico('cam')+'Tomar foto del ticket';});});
+
+/* firmas */
+function SigPad(box){
+  var cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),drawing=false,dirty=false,last=null,ph=box.querySelector('.ph');
+  function resize(){var r=cv.getBoundingClientRect();if(!r.width)return;var d=window.devicePixelRatio||1;var img=dirty?cv.toDataURL():null;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0D2A4E';if(img){var i=new Image();i.onload=function(){ctx.drawImage(i,0,0,r.width,r.height);};i.src=img;}}
+  function pos(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  cv.addEventListener('pointerdown',function(e){drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);ph.hidden=true;dirty=true;ctx.beginPath();ctx.arc(last.x,last.y,1.1,0,7);ctx.fillStyle='#0D2A4E';ctx.fill();});
+  cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(t){cv.addEventListener(t,function(){drawing=false;});});
+  return {resize:resize,clear:function(){ctx.clearRect(0,0,cv.width,cv.height);dirty=false;ph.hidden=false;},empty:function(){return !dirty;},data:function(){
+    if(!dirty)return null;var o=document.createElement('canvas');o.width=Math.min(cv.width,700);o.height=Math.round(cv.height*o.width/cv.width);var x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(cv,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.7);}};
+}
+document.querySelectorAll('.sig').forEach(function(b){S.sigs[b.dataset.sig]=SigPad(b);});
+document.querySelectorAll('[data-clear]').forEach(function(b){b.addEventListener('click',function(){S.sigs[b.dataset.clear].clear();});});
+window.addEventListener('resize',function(){Object.keys(S.sigs).forEach(function(k){S.sigs[k].resize();});});
+
+/* validación y guardado */
+function collect(){
+  var errs=[],warns=[],c={client_id:uid(),fecha:$('fFecha').value,placa:S.veh&&S.veh.placa,equipo:S.veh&&S.veh.equipo,combustible:$('fCombustible').value,
+    km:num($('fKm').value),codigo_generacion:$('fCod').value.trim(),sello_recepcion:$('fSello').value.trim(),monto:num($('fMonto').value),galones:num($('fGal').value),
+    estacion:$('fEst').value.toUpperCase().replace(/^TEXCACO\b/,'TEXACO').replace(/\s+/g,' ').trim(),actividad:$('fAct').value.trim(),despachador:$('fDesp').value.trim(),observaciones:$('fObs').value.trim()};
+  function bad(id,m){errs.push(m);if(id)$(id).classList.add('bad');}
+  if(!c.placa){errs.push('Selecciona la placa');$('eVeh').hidden=false;}
+  if(!c.fecha)bad('fFecha','Indica la fecha'); else if(c.fecha>C.hoyISO())bad('fFecha','La fecha no puede ser futura');
+  if(!c.monto||c.monto<=0)bad('fMonto','Escribe el valor total');
+  if(!c.galones||c.galones<=0)bad('fGal','Escribe los galones');
+  if(!c.codigo_generacion)bad('fCod','Escanea o escribe el código de generación'); else if(!C.uuidOk(c.codigo_generacion))warns.push('El código de generación no tiene el formato de 36 caracteres.');
+  if(c.sello_recepcion&&c.sello_recepcion===c.codigo_generacion)bad('fSello','El sello de recepción no puede ser igual al código de generación');
+  if(!c.estacion)bad('fEst','Escribe la estación');
+  if(!c.actividad)bad('fAct','Describe la actividad');
+  if(!S.edit&&S.sigs.recibe.empty())errs.push('Falta la firma de quien recibe');
+  if(!S.edit){if(!GEO.best){errs.push('Falta la ubicación GPS. Toca Reintentar en la sección 4.');$('geo').classList.add('err');}else{c.dte_url=S.dteUrl||null;c.lectura=S.lect;c.lat=GEO.best.lat;c.lng=GEO.best.lng;c.gps_precision=GEO.best.acc;c.gps_at=GEO.best.at;if(GEO.best.acc>100)warns.push('La ubicación tiene poca precisión (±'+GEO.best.acc+' m). Si puedes, toca Actualizar a cielo abierto.');}}
+  if(!checkKm())warns.push('El kilometraje es menor que el último registro de la placa.');
+  if(S.veh&&c.placa!=='EQUIPOS VARIOS'&&c.km===null)warns.push('No se indicó el kilometraje.');
+  if(c.galones&&String($('fGal').value).split(/[.,]/)[1]&&String($('fGal').value).split(/[.,]/)[1].length!==3)warns.push('Los galones deberían ir con 3 decimales, como en el ticket.');
+  if(c.monto&&c.galones){var p=c.monto/c.galones;if(p<3||p>7)warns.push('Precio por galón atípico: '+C.usd(p,3)+'.');}
+  if(!S.foto&&!(S.edit&&S.edit.adj.foto))warns.push('No se adjuntó foto del ticket.');
+  var dup=(S.cat.mis||[]).concat(get(LS.cola,[])).some(function(m){return (!S.edit||m.id!==S.edit.carga.id)&&(m.codigo||m.codigo_generacion)===c.codigo_generacion&&c.codigo_generacion;});
+  if(dup)bad('fCod','Ese código de generación ya fue registrado');
+  return {c:c,errs:errs,warns:warns};
+}
+var CAMPOS=[['fecha','Fecha',function(v){return C.fmtFecha(v);}],['placa','Placa'],['combustible','Combustible'],['km','Kilometraje',function(v){return v===null||v===''?'—':C.nf(v,0)+' km';}],['monto','Valor total',function(v){return C.usd(Number(v));}],['galones','Galones',function(v){return C.nf(Number(v),3);}],['codigo_generacion','Código de generación'],['sello_recepcion','Sello de recepción'],['estacion','Estación'],['actividad','Actividad'],['despachador','Despachador'],['observaciones','Observaciones']];
+function norm(k,v){if(v===null||v===undefined||v==='')return '';if(k==='km'||k==='monto'||k==='galones')return String(Number(v));return String(v).trim().toUpperCase();}
+function diff(c){var o=S.edit.carga,d=[];CAMPOS.forEach(function(f){var k=f[0];if(norm(k,o[k])!==norm(k,c[k]))d.push({k:k,l:f[1],a:o[k],b:c[k],fmt:f[2]});});return d;}
+$('btnSave').addEventListener('click',function(){
+  var r=collect();
+  if(r.errs.length){toast(r.errs[0]);var el=document.querySelector('.bad, #eVeh:not([hidden]), .geo.err');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  S.pending=r.c;var c=r.c;
+  $('shWarn').innerHTML=r.warns.length?'<div class="warnbox"><b>Revisa:</b><ul>'+r.warns.map(function(w){return '<li>'+C.esc(w)+'</li>';}).join('')+'</ul></div>':'';
+  if(S.edit){
+    var d=diff(c), ev=[];if(S.foto)ev.push('Foto del ticket');if(!S.sigs.recibe.empty())ev.push('Firma de quien recibe');if(!S.sigs.entrega.empty())ev.push('Firma del despachador');
+    if(!d.length&&!ev.length){toast('No cambiaste ningún dato.');return;}
+    S.pending._diff=d;
+    $('shT').textContent='Confirma la corrección';
+    $('shSum').innerHTML=d.map(function(x){var f=x.fmt||function(v){return v===null||v===undefined||v===''?'—':v;};return '<tr><td>'+x.l+'</td><td><span class="old">'+C.esc(f(x.a))+'</span><span class="new">'+C.esc(f(x.b))+'</span></td></tr>';}).join('')+
+      ev.map(function(e){return '<tr><td>'+e+'</td><td class="new">Reemplazada</td></tr>';}).join('');
+    $('shMot').hidden=false;$('fMot').value='';$('shYes').innerHTML=ico('send')+'Enviar corrección';
+    $('sheet').classList.add('open');$('fMot').focus();return;
+  }
+  $('shT').textContent='Revisa antes de guardar';$('shMot').hidden=true;$('shYes').innerHTML=ico('send')+'Confirmar y enviar';
+  var rows=[['Placa',c.placa],['Fecha',C.fmtFecha(c.fecha)],['Combustible',c.combustible],['Kilometraje',c.km!==null?C.nf(c.km,0)+' km':'—'],['Valor total',C.usd(c.monto)],['Galones',C.nf(c.galones,3)],['Precio / galón',C.usd(c.monto/c.galones,3)],['Estación',c.estacion],['Código (últimos 4)',c.codigo_generacion.slice(-4)],['Actividad',c.actividad],['Despachador',c.despachador||'—'],['Ubicación GPS',c.lat.toFixed(5)+', '+c.lng.toFixed(5)+' (±'+c.gps_precision+' m)']];
+  $('shSum').innerHTML=rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+C.esc(x[1])+'</td></tr>';}).join('');
+  $('sheet').classList.add('open');$('shYes').focus();
+});
+$('shNo').addEventListener('click',function(){$('sheet').classList.remove('open');});
+$('shYes').addEventListener('click',function(){
+  var c=S.pending;if(!c)return;
+  if(S.edit){
+    var mot=$('fMot').value.trim();if(mot.length<5){toast('Escribe el motivo de la corrección');$('fMot').focus();return;}
+    var ch={};c._diff.forEach(function(x){ch[x.k]=c[x.k]===null?'':c[x.k];});
+    if(S.foto)ch.foto=S.foto;var fr=S.sigs.recibe.data(),fe=S.sigs.entrega.data();if(fr)ch.firma_recibe=fr;if(fe)ch.firma_entrega=fe;
+    $('shYes').disabled=true;
+    C.rpc('campo_editar',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:S.edit.carga.id,c:ch,p_motivo:mot},45000).then(function(r){
+      if(!r.ok){toast(r.error);return;}
+      $('sheet').classList.remove('open');S.pending=null;S.edit=null;
+      $('doneIco').innerHTML=ico('check');$('doneIco').style.background='';$('doneIco').style.color='';
+      $('doneT').textContent='Corrección guardada';$('doneP').textContent='Quedó registrada con tu nombre, la hora y el motivo. El administrador puede ver qué cambió.';
+      show('pDone');refresh();
+    }).catch(function(e){toast(e.message);}).then(function(){$('shYes').disabled=false;});
+    return;
+  }
+  c.foto=S.foto;c.firma_recibe=S.sigs.recibe.data();c.firma_entrega=S.sigs.entrega.data();
+  $('sheet').classList.remove('open');
+  var cola=get(LS.cola,[]);cola.push(c);set(LS.cola,cola);S.pending=null;
+  if(navigator.onLine){$('btnSave').disabled=true;sync().then(function(res){$('btnSave').disabled=false;done(res&&res.sent.indexOf(c.client_id)>=0,res&&res.errors[c.client_id]);});}
+  else done(false);
+});
+function done(sent,err){
+  $('doneIco').innerHTML=ico(sent?'check':err?'alert':'cloudOff');$('doneIco').style.background=sent?'':'var(--warn-50)';$('doneIco').style.color=sent?'':'var(--warn)';
+  $('doneT').textContent=sent?'Carga registrada':err?'Carga guardada con un problema':'Guardada en el teléfono';
+  $('doneP').textContent=sent?'Quedó registrada en la bitácora y en el control de créditos fiscales.':err?err+' La carga quedó en el teléfono; corrígela con el encargado.':'No hay señal. Se enviará sola cuando el teléfono tenga internet.';
+  show('pDone');paintHome();
+}
+
+/* sincronización de la cola */
+var syncing=null;
+function sync(manual){
+  if(syncing)return syncing;
+  var cola=get(LS.cola,[]);if(!cola.length||!S.ses){return Promise.resolve({sent:[],errors:{}});}
+  if(!navigator.onLine){if(manual)toast('Sin señal. Se enviará al tener internet.');return Promise.resolve({sent:[],errors:{}});}
+  var sent=[],errors={};
+  syncing=cola.reduce(function(p,item){return p.then(function(){
+    var payload=Object.assign({},item);delete payload._error;
+    return C.rpc('campo_registrar',{p_id:S.ses.id,p_pin:S.ses.pin,c:payload},45000).then(function(r){
+      if(r.ok){sent.push(item.client_id);}
+      else errors[item.client_id]=r.error;
+    }).catch(function(e){if(!e.offline)errors[item.client_id]=e.message;});
+  });},Promise.resolve()).then(function(){
+    var rest=get(LS.cola,[]).filter(function(x){return sent.indexOf(x.client_id)<0;}).map(function(x){if(errors[x.client_id])x._error=errors[x.client_id];return x;});
+    set(LS.cola,rest);syncing=null;
+    if(sent.length){if(manual)toast(sent.length+' carga(s) enviadas');refresh();}
+    paintHome();return {sent:sent,errors:errors};
+  });
+  return syncing;
+}
+
+
+/* ---------- lector de tickets: QR + OCR ---------- */
+S.lect=null;
+function qrFromImage(img){
+  var tryBD=('BarcodeDetector' in window)?(function(){try{var bd=new window.BarcodeDetector({formats:['qr_code']});return bd.detect(img).then(function(r){return r[0]&&r[0].rawValue;});}catch(e){return Promise.resolve(null);}})():Promise.resolve(null);
+  return tryBD.then(function(v){ if(v)return v;
+    return new Promise(function(res){ function run(){var best=null;[1,0.6,1.5].some(function(k){var c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);var r=window.jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r&&r.data){best=r.data;return true;}return false;});res(best);}
+      if(window.jsQR)run();else{var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=run;s.onerror=function(){res(null);};document.head.appendChild(s);} });
+  });
+}
+function ocrPaint(html){var b=$('ocrBox');b.hidden=false;b.innerHTML=html;}
+$('fOcr').addEventListener('change',function(){var f=this.files[0];this.value='';if(f)leerTicket(f);});
+function leerTicket(file){
+  ocrPaint('<h3>'+ico('eye')+'Leyendo el ticket…</h3><div class="pbar"><i id="ocrP" style="width:4%"></i></div><div class="hint" id="ocrS">Buscando el código QR</div>');
+  C.comprimir(file,1280,.62).then(function(d){S.foto=d;$('phPrev').src=d;$('phPrev').hidden=false;$('lbFoto').innerHTML=ico('cam')+'Cambiar foto';}).catch(function(){});
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+    var qr={};
+    qrFromImage(img).then(function(t){qr=t?TICKET.parseQR(t):{};$('ocrS').textContent=qr.codigo?'QR leído · leyendo el texto (la primera vez descarga el lector, ~10 MB)':'QR no encontrado en la foto · leyendo el texto';$('ocrP').style.width='12%';
+      return TICKET.leer(img,{estaciones:(S.cat&&S.cat.estaciones)||[]},function(p){var el=$('ocrP');if(el)el.style.width=(12+p*86)+'%';if(p>0.5){var st=$('ocrS');if(st)st.textContent='Segunda lectura para confirmar galones…';}});})
+    .then(function(res){URL.revokeObjectURL(url);window._ocrText=res.text;aplicarLectura(res.r,qr,res.text);})
+    .catch(function(e){URL.revokeObjectURL(url);if(qr&&qr.codigo){aplicarLectura({campos:{},avisos:['No se pudo leer el texto ('+e.message+'). Escribe total y galones.']},qr,'');}else ocrPaint('<h3>'+ico('alert')+'No se pudo leer el ticket</h3><div class="hint bad">'+C.esc(e.message||'Error del lector')+' Escribe los datos a mano o usa “Escanear QR”.</div>');});
+  };
+  img.onerror=function(){ocrPaint('<h3>'+ico('alert')+'No se pudo abrir la foto</h3>');};
+  img.src=url;
+}
+function setF(id,val,estado){var el=$(id);if(val===null||val===undefined||val==='')return;el.value=val;el.classList.remove('ocr-ok','ocr-rev','bad');el.classList.add(estado==='ok'||estado==='qr'?'ocr-ok':'ocr-rev');el.dispatchEvent(new Event('input'));}
+function aplicarLectura(r,qr,text){
+  var c=r.campos, rows=[];
+  function row(k,v,st,nota){rows.push('<div class="ocr-r"><span class="k">'+k+'</span><span class="v">'+C.esc(v)+(nota?'<small>'+C.esc(nota)+'</small>':'')+'</span><span class="st '+(st==='ok'||st==='qr'?'ok':'rev')+'">'+(st==='qr'?'QR':st==='ok'?'Verificado':'Revisar')+'</span></div>');}
+  if(qr.codigo){setF('fCod',qr.codigo,'qr');row('Código',qr.codigo.slice(0,13)+'…'+qr.codigo.slice(-4),'qr','Exacto, tomado del QR');}
+  else if(c.codigo_generacion){setF('fCod',c.codigo_generacion.v,'rev');row('Código','…'+c.codigo_generacion.v.slice(-12),'rev',c.codigo_generacion.nota);}
+  if(qr.fecha&&qr.fecha<=C.hoyISO()){setF('fFecha',qr.fecha,'qr');row('Fecha',C.fmtFecha(qr.fecha),'qr');}
+  else if(c.fecha&&c.fecha.v<=C.hoyISO()){setF('fFecha',c.fecha.v,'rev');row('Fecha',C.fmtFecha(c.fecha.v),'rev');}
+  if(c.monto){setF('fMonto',c.monto.v.toFixed(2),c.monto.estado);row('Total','$'+c.monto.v.toFixed(2),c.monto.estado,c.monto.nota);}
+  if(c.galones){setF('fGal',c.galones.v.toFixed(3),c.galones.estado);row('Galones',c.galones.v.toFixed(3),c.galones.estado==='ok'?'ok':'rev',c.galones.nota);}
+  if(c.precio)row('Precio','$'+c.precio.v.toFixed(3)+' / gal','ok','');
+  if(c.sello_recepcion){setF('fSello',c.sello_recepcion.v,'rev');document.querySelector('details.more').open=true;row('Sello','…'+c.sello_recepcion.v.slice(-12),'rev',c.sello_recepcion.nota);}
+  if(c.estacion){setF('fEst',c.estacion.v,c.estacion.estado);row('Estación',c.estacion.v,c.estacion.estado,c.estacion.nota);}
+  if(c.combustible&&(!S.veh||S.veh.combustible===c.combustible.v)){$('fCombustible').value=c.combustible.v;}
+  else if(c.combustible&&S.veh)r.avisos.push('El ticket dice '+c.combustible.v+' y la placa usa '+S.veh.combustible+'.');
+  S.lect={qr:!!qr.codigo,campos:Object.keys(c).reduce(function(o,k){o[k]={v:c[k].v,estado:c[k].estado};return o;},{}),avisos:r.avisos,at:new Date().toISOString()};
+  S.dteUrl=qr.url||null;
+  ocrPaint('<h3>'+ico('check')+'Datos leídos del ticket</h3>'+(rows.join('')||'<div class="hint">No se reconocieron datos.</div>')+
+    (r.avisos.length?'<div class="hint warn" style="margin-top:8px">'+r.avisos.map(C.esc).join('<br>')+'</div>':'')+
+    '<div class="hint" style="margin-top:8px">Compara lo marcado en <b>ámbar</b> con el ticket antes de guardar.'+(S.dteUrl?' <a href="'+C.esc(S.dteUrl)+'" target="_blank" rel="noopener">Ver la factura del proveedor</a>':'')+'</div>');
+  calcPpg();
+}
+['fCod','fFecha','fMonto','fGal','fSello','fEst'].forEach(function(id){$(id).addEventListener('keydown',function(){this.classList.remove('ocr-ok','ocr-rev');});});
+
+/* escáner QR */
+var stream=null,scanTimer=null,detector=null;
+$('btnScan').addEventListener('click',openScanner);$('scanClose').addEventListener('click',closeScanner);
+function openScanner(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este teléfono no permite usar la cámara desde la app. Escribe el código.');return;}
+  $('scanner').hidden=false;$('scanMsg').textContent='Apunta al código QR del ticket';
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(s){stream=s;var v=$('video');v.srcObject=s;return v.play();})
+   .then(function(){return getDetector();}).then(loop)
+   .catch(function(){closeScanner();toast('No se pudo abrir la cámara. Revisa el permiso o escribe el código.');});
+}
+function getDetector(){
+  if(detector)return Promise.resolve(detector);
+  if('BarcodeDetector' in window){try{var bd=new window.BarcodeDetector({formats:['qr_code']});detector=function(v){return bd.detect(v).then(function(r){return r[0]&&r[0].rawValue;});};return Promise.resolve(detector);}catch(e){}}
+  return new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=function(){var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    detector=function(v){var w=v.videoWidth,h=v.videoHeight;if(!w)return Promise.resolve(null);var k=Math.min(1,720/Math.max(w,h));cv.width=w*k;cv.height=h*k;cx.drawImage(v,0,0,cv.width,cv.height);var r=window.jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);return Promise.resolve(r&&r.data);};res(detector);};s.onerror=rej;document.head.appendChild(s);});
+}
+function loop(){
+  if(!stream)return;
+  detector($('video')).then(function(txt){
+    if(txt){var d=C.parseDTE(txt);var tq=TICKET.parseQR(txt);if(tq.codigo){d.codigo=tq.codigo;d.fecha=tq.fecha||d.fecha;S.dteUrl=tq.url;}
+      if(d.codigo){$('fCod').value=d.codigo;$('fCod').dispatchEvent(new Event('input'));if(d.fecha&&d.fecha<=C.hoyISO())$('fFecha').value=d.fecha;closeScanner();toast('Código leído · '+d.codigo.slice(-4)+(d.fecha?' · '+C.fmtFecha(d.fecha):''));return;}
+      $('scanMsg').textContent='Ese QR no trae código de generación. Prueba con el QR del DTE.';}
+    scanTimer=setTimeout(loop,250);
+  }).catch(function(){scanTimer=setTimeout(loop,400);});
+}
+function closeScanner(){clearTimeout(scanTimer);if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}$('scanner').hidden=true;}
+
+/* navegación */
+$('btnNew').addEventListener('click',function(){newForm();});$('btnAgain').addEventListener('click',function(){newForm();});
+$('btnHome').addEventListener('click',function(){show('pHome');refresh();});
+$('btnBack').addEventListener('click',function(){show('pHome');});
+$('btnCancel').addEventListener('click',function(){S.edit=null;show('pHome');});
+$('btnOut').addEventListener('click',logout);
+function logout(){var cola=get(LS.cola,[]);if(cola.length&&!confirmOut())return;localStorage.removeItem(LS.ses);sessionStorage.removeItem(LS.ses);S.ses=null;startLogin();}
+function confirmOut(){toast('Tienes cargas sin enviar. Envíalas antes de cerrar sesión.');return false;}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S.ses){sync();refresh();}});
+
+/* arranque */
+$('logoA').src='logo.png';
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
+S.ses=get(LS.ses,null)||JSON.parse(sessionStorage.getItem(LS.ses)||'null');
+if(S.ses)enterApp(); else startLogin();
+})();
+</script>
+</body>
+</html>
