@@ -332,6 +332,36 @@ body{background:
 .lart{display:block;width:150px;height:auto;margin:0 auto 6px;opacity:.9}
 @media (prefers-reduced-transparency:reduce){.hchip{background:rgba(255,255,255,.16);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (max-width:360px){.hero .hx{max-width:70%}.hero .art{width:40%}}
+
+/* ===== Mis cargas: tarjetas claras por ciclo (UI/UX Pro Max) ===== */
+.tl{display:flex;flex-direction:column}
+.cyc{display:flex;align-items:center;gap:12px;margin:4px 0 8px;padding:12px 14px;border-radius:14px;color:#fff;
+  background:var(--topo-light) right -80px center/300px no-repeat,linear-gradient(140deg,#16406E,var(--navy) 60%,var(--navy-900));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 22px -16px rgba(8,27,51,.8)}
+.cyc .ct{flex:1;min-width:0}.cyc .ct b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 16px/1.25 var(--f-head)}.cyc .ct span{font-size:13px;color:#B9CFE2}
+.cyc .now{font:700 11.5px/1 var(--f-body);color:var(--navy-900);background:var(--cyan);padding:4px 8px;border-radius:999px}
+.cyc .cs{text-align:right;font-variant-numeric:tabular-nums}.cyc .cs b{display:block;font:600 16px/1.2 var(--f-head)}.cyc .cs span{font-size:12.5px;color:#A9DDF5}
+.lcs{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.lc{background:rgba(255,255,255,.9);border:1px solid rgba(13,42,78,.08);border-radius:16px;padding:12px 14px;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(13,42,78,.06),0 10px 22px -18px rgba(13,42,78,.45);-webkit-backdrop-filter:saturate(160%) blur(10px);backdrop-filter:saturate(160%) blur(10px)}
+.lc-top{display:flex;align-items:center;gap:12px}
+.lc-date{width:50px;flex:none;text-align:center;border-radius:12px;padding:7px 0 6px;background:var(--stbg,#F1F3F6);color:var(--navy)}
+.lc-date b{display:block;font:700 20px/1 var(--f-head);font-variant-numeric:tabular-nums}.lc-date small{display:block;font:700 11px/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--st,var(--muted))}
+.lc-id{flex:1;min-width:0}
+.lc-id b,.lc-id span{display:flex;align-items:center;gap:6px;min-width:0}
+.lc-id b{font:600 16px/1.3 var(--f-head);color:var(--navy)}.lc-id span{margin-top:3px;font-size:14px;color:var(--muted)}
+.lc-id .i{width:16px;height:16px;flex:none;color:var(--cyan-600)}.lc-id span .i{color:var(--muted);width:14px;height:14px}
+.lc-id em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-amt{text-align:right;flex:none;font-variant-numeric:tabular-nums}.lc-amt b{display:block;font:600 17px/1.2 var(--f-head);color:var(--navy)}.lc-amt span{display:block;margin-top:2px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.lc-foot{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(13,42,78,.12)}
+.pill{display:inline-flex;align-items:center;gap:5px;font:700 13px/1 var(--f-body);padding:7px 10px;border-radius:999px;color:var(--st,var(--muted));background:var(--stbg,#F1F3F6);white-space:nowrap}
+.pill .i{width:14px;height:14px}
+.lc-note{font-size:12.5px;color:var(--gold-700)}
+.lc-fix{margin-left:auto;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(0,174,239,.5);background:rgba(0,174,239,.08);color:var(--cyan-600);font:600 15px var(--f-body);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.lc-fix .i{width:16px;height:16px}.lc-fix:active{transform:scale(.97)}.lc-fix:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.lc.s-edit{--st:#00709A;--stbg:#E3F5FD}.lc.s-ver{--st:var(--ok);--stbg:var(--ok-50)}.lc.s-cer{--st:#5F7083;--stbg:#EEF2F5}
+.lc.s-pend{--st:var(--warn);--stbg:var(--warn-50)}.lc.s-err,.lc.s-anu{--st:var(--bad);--stbg:var(--bad-50)}
+.lc.s-anu .lc-amt b{text-decoration:line-through;color:var(--muted)}
+.tl .empty{padding:26px 16px;text-align:center;color:var(--muted);background:rgba(255,255,255,.75);border-radius:16px}
+@media (prefers-reduced-transparency:reduce){.lc{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -374,7 +404,7 @@ body{background:
     <button class="btn btn-pri btn-block btn-xl btn-new" id="btnNew"></button>
     <div>
       <div class="sec-h"><h2>Mis cargas recientes</h2><span id="misN"></span></div>
-      <div class="card list" id="mis"></div>
+      <div class="tl" id="mis"></div>
     </div>
   </main>
 
@@ -591,12 +621,7 @@ function paintHome(){
   } else q.hidden=true;
   var mis=(c.mis||[]), items=cola.map(function(x){return {fecha:x.fecha,placa:x.placa,estacion:x.estacion,monto:x.monto,galones:x.galones,_p:x._error?'err':'pend'};}).concat(mis);
   $('misN').textContent=mis.length?'últimas '+mis.length:'';
-  $('mis').innerHTML=items.length?items.slice(0,20).map(function(m){
-    var tag=m._p==='pend'?'<span class="tag">Por enviar</span>':m._p==='err'?'<span class="tag bad">Revisar</span>':m.anulada?'<span class="tag bad">Anulada</span>':m.ediciones>0?'<span class="tag ok">Corregida</span>':'';
-    var act=m.id&&m.editable?'<button class="act" data-edit="'+m.id+'">Corregir</button>':m.id&&!m.anulada?(m.verif==='verificada'?'<span class="tag ok" title="Verificada por el administrador contra el ticket original">'+ico('check')+'Verificada</span>':'<span class="tag neu" title="Ciclo cerrado: pide la corrección al administrador">Cerrada</span>'):'';
-    var dp=String(m.fecha||'').split('-'),cl=m._p?'p':m.anulada?'x':m.verif==='verificada'?'v':(m.id&&m.editable)?'':'x';
-    return '<div class="item"><span class="ic dt '+cl+'" aria-hidden="true"><b>'+(dp[2]||'')+'</b><small>'+(MES[Number(dp[1])-1]||'')+'</small></span><div class="t"><b>'+C.esc(m.placa)+' '+tag+'</b><span>'+C.esc(m.estacion||'—')+'</span></div><div class="m num">'+C.usd(Number(m.monto))+'<small>'+C.nf(Number(m.galones),3)+' gal</small></div>'+act+'</div>';
-  }).join(''):'<div class="empty">Aún no tienes cargas registradas.</div>';
+  S.misItems=items;renderMis();
 }
 $('mis').addEventListener('click',function(e){var b=e.target.closest('[data-edit]');if(!b)return;
   if(!navigator.onLine){toast('Para corregir una carga necesitas señal.');return;}
@@ -724,6 +749,32 @@ function renderHero(h){var c=S.cat||{},mis=(c.mis||[]).filter(function(m){return
   var dias=Math.max(0,C.diffDays(hoy,k.fin));var fd=new Date().toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long'});
   $('hello').innerHTML=ART+'<div class="hx"><div class="hd">'+C.esc(fd.charAt(0).toUpperCase()+fd.slice(1))+'</div><h2>'+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', '+C.esc(S.ses.nombre.split(' ')[0])+'</h2><p>Registra cada carga al llenar el tanque. Si te equivocas, toca <b>Corregir</b>.</p></div>'+
     '<div class="chips"><div class="hchip">'+ico('fuel')+'<div><b>'+enC.length+' · '+C.nf(gal,1)+' gal</b><small>Mis cargas del ciclo</small></div></div><div class="hchip gold">'+ico('cal')+'<div><b>'+(dias===0?'Hoy':dias+' día'+(dias===1?'':'s'))+'</b><small>Cierre del ciclo ('+C.fmtCorta(k.fin)+')</small></div></div></div>';}
+
+var MIS_F='all';
+function misEstado(m){if(m._p==='pend')return ['s-pend','clock','Por enviar'];if(m._p==='err')return ['s-err','alert','Revisar'];
+  if(m.anulada)return ['s-anu','x','Anulada'];if(m.verif==='verificada')return ['s-ver','check','Verificada'];
+  if(m.id&&m.editable)return ['s-edit','edit','Editable'];return ['s-cer','clock','Cerrada'];}
+function renderMis(){var items=S.misItems||[],hoyC=C.cicloInicio(C.hoyISO());
+  
+  var l=items.slice(0,20);
+  if(!l.length){$('mis').innerHTML='<div class="empty">Aún no tienes cargas registradas.</div>';return;}
+  var out=[], grp=null;
+  var groups=[];l.forEach(function(m){var k=C.cicloInicio(m.fecha);if(!grp||grp.k!==k){grp={k:k,c:C.ciclo(m.fecha),it:[]};groups.push(grp);}grp.it.push(m);});
+  groups.forEach(function(g){var act=g.it.filter(function(m){return !m.anulada;}),gal=act.reduce(function(a,m){return a+Number(m.galones);},0),mon=act.reduce(function(a,m){return a+Number(m.monto);},0);
+    out.push('<div class="cyc"><div class="ct"><b>'+C.esc(g.c.hoja)+(g.k===hoyC?' <span class="now">Ciclo actual</span>':'')+'</b><span>Del '+C.fmtCorta(g.c.inicio)+' al '+C.fmtCorta(g.c.fin)+'</span></div>'+
+      '<div class="cs"><b>'+C.nf(gal,1)+' gal</b><span>'+act.length+' carga'+(act.length===1?'':'s')+' · '+C.usd(mon)+'</span></div></div>');
+    out.push('<div class="lcs">');
+    g.it.forEach(function(m){var e=misEstado(m),dp=String(m.fecha||'').split('-'),g1=Number(m.galones)||0,eq=/EQUIPO/i.test(m.placa||'');
+      out.push('<article class="lc '+e[0]+'">'+
+        '<div class="lc-top"><div class="lc-date" aria-label="'+C.fmtFecha(m.fecha)+'"><b>'+(dp[2]||'')+'</b><small>'+(MES[Number(dp[1])-1]||'')+'</small></div>'+
+        '<div class="lc-id"><b>'+ico(eq?'fuel':'car')+'<em>'+C.esc(m.placa)+'</em></b><span>'+ico('pin')+'<em>'+C.esc(m.estacion||'Sin estación')+'</em></span></div>'+
+        '<div class="lc-amt"><b>'+C.usd(Number(m.monto))+'</b><span>'+C.nf(g1,3)+' gal</span></div></div>'+
+        '<div class="lc-foot">'+(e[0]==='s-edit'?'<span class="lc-note" style="color:var(--muted)">¿Algún dato mal? Puedes corregirla.</span>':'<span class="pill">'+ico(e[1])+e[2]+'</span>')+(m.ediciones>0&&!m._p?'<span class="lc-note">Corregida '+m.ediciones+(m.ediciones===1?' vez':' veces')+'</span>':'')+
+        (m.id&&m.editable?'<button class="lc-fix" data-edit="'+m.id+'">'+ico('edit')+'Corregir</button>':'')+'</div>'+
+      '</article>');});
+    out.push('</div>');});
+  $('mis').innerHTML=out.join('');}
+
 /* firmas */
 function SigPad(box){
   var cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),drawing=false,dirty=false,last=null,ph=box.querySelector('.ph');
