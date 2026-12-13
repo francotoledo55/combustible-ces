@@ -378,7 +378,7 @@ body{background:
         <div class="geo-h"><span class="geo-ic" id="geoIc"></span><div class="geo-t"><b id="geoT">Ubicación GPS</b><span id="geoS">Se captura automáticamente</span></div><button type="button" class="btn btn-line btn-sm2" id="geoBtn">Reintentar</button></div>
         <div class="geo-map" id="geoMap" hidden></div>
       </div>
-      <div class="field"><label for="fEst">Estación de servicio</label><input id="fEst" list="dlEst" autocomplete="off" autocapitalize="characters" placeholder="Ej. TEXACO LOURDES"><datalist id="dlEst"></datalist></div>
+      <div class="field"><label for="fEst">Estación de servicio</label><input id="fEst" list="dlEst" autocomplete="off" autocapitalize="characters" placeholder="Ej. TEXACO LOURDES" aria-describedby="estHint"><datalist id="dlEst"></datalist><div class="hint" id="estHint">Elige de la lista o escribe el nombre si es una estación nueva.</div></div>
       <div class="field"><label for="fAct">Actividad</label><input id="fAct" list="dlAct" autocomplete="off" placeholder="Ej. Visita a proyecto Hospital Rosales"><datalist id="dlAct"></datalist></div>
       <div class="field"><label for="fDesp">Nombre del que entrega (despachador)</label><input id="fDesp" list="dlDesp" autocomplete="off" autocapitalize="words" placeholder="Nombre del despachador"><datalist id="dlDesp"></datalist></div>
     </section>
@@ -401,7 +401,7 @@ body{background:
       <div style="margin-top:8px">
         <span class="lab" id="lbSigE">Firma del despachador (opcional)</span>
         <div class="sig" data-sig="entrega"><canvas aria-labelledby="lbSigE"></canvas><div class="base"></div><div class="ph">Firme aquí con el dedo</div></div>
-        <div class="sig-acts"><span class="hint">Si el despachador puede firmar</span><button class="btn btn-ghost" type="button" data-clear="entrega">Borrar</button></div>
+        <div class="sig-acts"><span class="hint">Si el despachador no puede firmar, deja este espacio vacío</span><button class="btn btn-ghost" type="button" data-clear="entrega">Borrar</button></div>
       </div>
       <div class="field" style="margin-top:10px"><label for="fObs">Observaciones (opcional)</label><input id="fObs" autocomplete="off"></div>
     </section>
@@ -538,7 +538,7 @@ function paintHome(){
   $('misN').textContent=mis.length?'últimas '+mis.length:'';
   $('mis').innerHTML=items.length?items.slice(0,20).map(function(m){
     var tag=m._p==='pend'?'<span class="tag">Por enviar</span>':m._p==='err'?'<span class="tag bad">Revisar</span>':m.anulada?'<span class="tag bad">Anulada</span>':m.ediciones>0?'<span class="tag ok">Corregida</span>':'';
-    var act=m.id&&m.editable?'<button class="act" data-edit="'+m.id+'">Corregir</button>':m.id&&!m.anulada?'<span class="tag neu" title="Ciclo cerrado: pide la corrección al administrador">Cerrada</span>':'';
+    var act=m.id&&m.editable?'<button class="act" data-edit="'+m.id+'">Corregir</button>':m.id&&!m.anulada?(m.verif==='verificada'?'<span class="tag ok" title="Verificada por el administrador contra el ticket original">Verificada</span>':'<span class="tag neu" title="Ciclo cerrado: pide la corrección al administrador">Cerrada</span>'):'';
     return '<div class="item"><span class="ic">'+ico('fuel')+'</span><div class="t"><b>'+C.esc(m.placa)+' '+tag+'</b><span>'+C.fmtFecha(m.fecha)+' · '+C.esc(m.estacion||'—')+'</span></div><div class="m num">'+C.usd(Number(m.monto))+'<small>'+C.nf(Number(m.galones),3)+' gal</small></div>'+act+'</div>';
   }).join(''):'<div class="empty">Aún no tienes cargas registradas.</div>';
 }
@@ -597,7 +597,7 @@ function newForm(edit){
   $('fFecha').value=C.hoyISO();$('fFecha').max=C.hoyISO();$('phPrev').hidden=true;$('eVeh').hidden=true;$('hPpg').hidden=true;$('ppg').textContent='—';
   $('hKm').className='hint';$('hKm').textContent='Escribe el km que marca el tablero al cargar.';$('hCod').className='hint';$('hCod').textContent='36 caracteres con guiones, como aparece en el ticket.';
   $('vehs').innerHTML=(c.vehiculos||[]).map(function(v){return '<button type="button" class="vchip" aria-pressed="false" data-p="'+C.esc(v.placa)+'"><b>'+C.esc(v.placa)+'</b><span>'+C.esc(v.equipo||v.combustible)+'</span></button>';}).join('')||'<div class="empty">No hay vehículos. Conéctate a internet.</div>';
-  $('dlEst').innerHTML=(c.estaciones||[]).map(function(e){return '<option value="'+C.esc(e.nombre)+'">';}).join('');
+  $('dlEst').innerHTML=(c.estaciones||[]).map(function(e){return '<option value="'+C.esc(e.nombre)+'">';}).join('');estHint();
   $('dlAct').innerHTML=(c.actividades||[]).map(function(e){return '<option value="'+C.esc(e)+'">';}).join('');
   $('dlDesp').innerHTML=(c.despachadores||[]).map(function(e){return '<option value="'+C.esc(e)+'">';}).join('');
   $('nmSigR').textContent=S.ses.nombre;
@@ -608,7 +608,7 @@ function newForm(edit){
     var x=S.edit.carga;
     $('fFecha').value=x.fecha;$('fKm').value=x.km===null?'':Math.round(x.km);$('fCod').value=x.codigo_generacion||'';$('fSello').value=x.sello_recepcion||'';
     $('fMonto').value=x.monto;$('fGal').value=g3(x.galones);
-    $('fEst').value=x.estacion||'';$('fAct').value=x.actividad||'';$('fDesp').value=x.despachador||'';$('fObs').value=x.observaciones||'';$('fCombustible').value=x.combustible;
+    $('fEst').value=x.estacion||'';estHint();$('fAct').value=x.actividad||'';$('fDesp').value=x.despachador||'';$('fObs').value=x.observaciones||'';$('fCombustible').value=x.combustible;
     var b=$('vehs').querySelector('.vchip[data-p="'+CSS.escape(x.placa)+'"]');if(b){b.setAttribute('aria-pressed','true');S.veh=(c.vehiculos||[]).find(function(v){return v.placa===x.placa;});}
     if(S.edit.adj.foto){$('phPrev').src=S.edit.adj.foto;$('phPrev').hidden=false;$('lbFoto').innerHTML=ico('cam')+'Reemplazar foto';}
     eb.hidden=false;eb.innerHTML=ico('edit')+'<div><b>Corrigiendo la carga del '+C.fmtFecha(x.fecha)+' · '+C.esc(x.placa)+'</b><br>Cambia solo lo que esté mal. Las firmas y la foto se conservan si no las vuelves a capturar.'+(S.edit.hist.length>1?'<br><small>Correcciones anteriores: '+(S.edit.hist.length-1)+'</small>':'')+'</div>';
@@ -653,6 +653,13 @@ $('fFoto').addEventListener('change',function(){var f=this.files[0];if(!f)return
   C.comprimir(f,1280,.6).then(function(d){S.foto=d;$('phPrev').src=d;$('phPrev').hidden=false;$('lbFoto').innerHTML=ico('cam')+'Cambiar foto';})
    .catch(function(){toast('No se pudo leer la foto');$('lbFoto').innerHTML=ico('cam')+'Tomar foto del ticket';});});
 
+function estHint(){var v=$('fEst').value.toUpperCase().replace(/\s+/g,' ').trim(),h=$('estHint'),l=((S.cat&&S.cat.estaciones)||[]);
+  var e=l.find(function(x){return x.nombre===v;});
+  if(!v){h.textContent='Elige de la lista o escribe el nombre si es una estación nueva.';h.style.color='';}
+  else if(!e){h.textContent='Estación nueva: se guardará y el administrador la revisará.';h.style.color='var(--warn)';}
+  else if(e.nueva){h.textContent='Estación agregada recientemente, pendiente de revisión.';h.style.color='var(--muted)';}
+  else{h.textContent='Estación del catálogo.';h.style.color='var(--ok)';}}
+$('fEst').addEventListener('input',estHint);$('fEst').addEventListener('change',estHint);
 /* firmas */
 function SigPad(box){
   var cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),drawing=false,dirty=false,last=null,ph=box.querySelector('.ph');
@@ -806,7 +813,7 @@ function aplicarLectura(r,qr,text){
   if(c.galones){setF('fGal',c.galones.v.toFixed(3),c.galones.estado);row('Galones',c.galones.v.toFixed(3),c.galones.estado==='ok'?'ok':'rev',c.galones.nota);}
   if(c.precio)row('Precio','$'+c.precio.v.toFixed(3)+' / gal','ok','');
   if(c.sello_recepcion){setF('fSello',c.sello_recepcion.v,'rev');document.querySelector('details.more').open=true;row('Sello','…'+c.sello_recepcion.v.slice(-12),'rev',c.sello_recepcion.nota);}
-  if(c.estacion){setF('fEst',c.estacion.v,c.estacion.estado);row('Estación',c.estacion.v,c.estacion.estado,c.estacion.nota);}
+  if(c.estacion){setF('fEst',c.estacion.v,c.estacion.estado);estHint();row('Estación',c.estacion.v,c.estacion.estado,c.estacion.nota);}
   if(c.combustible&&(!S.veh||S.veh.combustible===c.combustible.v)){$('fCombustible').value=c.combustible.v;}
   else if(c.combustible&&S.veh)r.avisos.push('El ticket dice '+c.combustible.v+' y la placa usa '+S.veh.combustible+'.');
   S.lect={qr:!!qr.codigo,campos:Object.keys(c).reduce(function(o,k){o[k]={v:c[k].v,estado:c[k].estado};return o;},{}),avisos:r.avisos,at:new Date().toISOString()};
