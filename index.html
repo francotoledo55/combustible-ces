@@ -37,7 +37,7 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:6px}
 .i{width:20px;height:20px;flex-shrink:0}
 .num{font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+
 
 /* botones */
 .btn{appearance:none;border:none;cursor:pointer;font:600 16px/1.2 var(--f-body);min-height:48px;padding:12px 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px;
@@ -372,6 +372,48 @@ body{background:
 /* contraste AA en etiquetas de estado */
 .tag{color:var(--warn-ink)}.tag.ok{color:var(--ok-ink)}.lc.s-ver{--st:var(--ok-ink)}.lc.s-pend{--st:var(--warn-ink)}.lc-date small{color:var(--st,var(--muted))}
 .btn-adm{display:flex;align-items:center;gap:10px;min-height:56px;margin-top:10px;text-decoration:none;justify-content:flex-start;padding:0 18px;font-size:16px}
+
+/* ===== Movimiento (sutil, funcional) ===== */
+:root{--ease-out:var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(5px)}50%{transform:translateX(-5px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* cambio de pantalla: entra con un leve desplazamiento */
+#pForm:not([hidden]),#pDone:not([hidden]){animation:viewIn 240ms var(--ease-out) both}
+#pHome:not([hidden]){animation:fadeOnly 200ms var(--ease-out) both}
+.lpanel:not([hidden]){animation:viewIn 220ms var(--ease-out) both}
+/* inicio: los bloques llegan en cascada (solo al abrir, no en cada actualización) */
+#pHome.enter>*{animation:viewIn 300ms var(--ease-out) both}
+#pHome.enter>*:nth-child(2){animation-delay:50ms}#pHome.enter>*:nth-child(3){animation-delay:100ms}#pHome.enter>*:nth-child(4){animation-delay:150ms}#pHome.enter>*:nth-child(n+5){animation-delay:200ms}
+.tl.enter .lc,.tl.enter .cyc{animation:viewIn 280ms var(--ease-out) both}
+.tl.enter>*:nth-child(1){animation-delay:180ms}.tl.enter>*:nth-child(2){animation-delay:220ms}.tl.enter>*:nth-child(3){animation-delay:260ms}.tl.enter>*:nth-child(n+4){animation-delay:300ms}
+.tl.enter .lcs .lc:nth-child(2){animation-delay:40ms}.tl.enter .lcs .lc:nth-child(3){animation-delay:80ms}.tl.enter .lcs .lc:nth-child(n+4){animation-delay:120ms}
+/* PIN: cada dígito responde al toque; PIN incorrecto sacude los puntos */
+.dots span{transition:background-color 120ms var(--ease-out),transform 140ms var(--ease-out)}
+.dots span.on{transform:scale(1.15)}
+.dots.shake{animation:shake 320ms var(--ease-out)}
+/* chips de vehículo: el cambio de selección se nota */
+.vchip{transition:transform 120ms var(--ease-out),background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),box-shadow 160ms var(--ease-out)}
+.lc-fix{transition:transform 140ms var(--ease-out),background-color 160ms ease}
+/* registro exitoso: la palomita se dibuja */
+.done .ok svg polyline{stroke-dasharray:24;stroke-dashoffset:24;animation:draw 360ms var(--ease-out) 180ms forwards}
+.done .ok svg{width:40px;height:40px}
+/* escritorio con mouse: elevación leve al pasar */
+@media (hover:hover) and (pointer:fine){
+  .btn-new,.btn-adm,.lc,.person{transition:transform 160ms ease,box-shadow 160ms ease,background-color 160ms ease}
+  .btn-new:hover,.btn-adm:hover{transform:translateY(-1px)}
+  .lc:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 14px 28px -18px rgba(13,42,78,.5)}
+}
+/* movimiento reducido: solo fundidos, sin desplazamientos ni rebotes */
+@media (prefers-reduced-motion:reduce){
+  #pHome:not([hidden]),#pForm:not([hidden]),#pDone:not([hidden]),.lpanel:not([hidden]),#pHome.enter>*,.tl.enter .lc,.tl.enter .cyc,.done .ok{animation-name:fadeOnly}
+  .dots.shake{animation:none}.dots span.on{transform:none}
+  .btn:active,.pad button:active,.vchip:active,.person:active,.icon-btn:active,.lc-fix:active{transform:none}
+  .done .ok svg polyline{animation:none;stroke-dashoffset:0}
+  .sheet{transition:none}.sheet-bg .sheet{transform:none}
+  @media (hover:hover) and (pointer:fine){.btn-new:hover,.btn-adm:hover,.lc:hover{transform:none}}
+}
 </style>
 </head>
 <body>
@@ -559,7 +601,7 @@ var S={ses:null,cat:null,veh:null,foto:null,pin:'',person:null,sigs:{}};
 function get(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('El teléfono no tiene espacio para guardar datos sin conexión');}}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3400);}
-function show(id){if(id!=='pForm'&&typeof stopGeo==='function'&&GEO.watch!==null){GEO.state='ok';stopGeo();}['pHome','pForm','pDone'].forEach(function(p){$(p).hidden=p!==id;});$('foot').hidden=id!=='pForm';$('btnBack').hidden=id==='pHome';window.scrollTo(0,0);}
+function show(id){if(id==='pHome'){var ph=$('pHome'),tl=$('mis');ph.classList.add('enter');tl.classList.add('enter');clearTimeout(show._t);show._t=setTimeout(function(){ph.classList.remove('enter');tl.classList.remove('enter');},900);}if(id!=='pForm'&&typeof stopGeo==='function'&&GEO.watch!==null){GEO.state='ok';stopGeo();}['pHome','pForm','pDone'].forEach(function(p){$(p).hidden=p!==id;});$('foot').hidden=id!=='pForm';$('btnBack').hidden=id==='pHome';window.scrollTo(0,0);}
 function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function initials(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();}
 function num(v){v=String(v||'').replace(/,/g,'.').replace(/[^\d.]/g,'');return v===''?null:Number(v);}
@@ -598,7 +640,7 @@ function doLogin(pw){
   if(!adm&&S.pin.length!==6){$('pinErr').hidden=false;$('pinErr').innerHTML=ico('alert')+'<span>El PIN tiene 6 dígitos.</span>';return;}
   var okB=adm?$('pwBtn'):$('pad').querySelector('[data-k=ok]');okB.disabled=true;okB.innerHTML='<span class="spin" style="border-color:rgba(8,27,51,.25);border-top-color:var(--navy-900)"></span>';
   C.rpc('campo_inicio',{p_id:S.person.id,p_pin:sec}).then(function(r){
-    if(!r.ok){S.pin='';$('pwIn').value='';if(!adm)paintDots();$('pinErr').hidden=false;$('pinErr').innerHTML=ico('alert')+'<span>'+C.esc(r.error)+'</span>';return;}
+    if(!r.ok){S.pin='';$('pwIn').value='';if(!adm){paintDots();var d=$('dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}$('pinErr').hidden=false;$('pinErr').innerHTML=ico('alert')+'<span>'+C.esc(r.error)+'</span>';return;}
     S.ses={id:r.id,nombre:r.nombre,rol:r.rol,pin:sec};set(LS.last,r.id);
     if($('keep').checked&&!adm) set(LS.ses,S.ses); else sessionStorage.setItem(LS.ses,JSON.stringify(S.ses));
     saveCat(r);enterApp();
