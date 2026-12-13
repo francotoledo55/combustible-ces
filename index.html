@@ -415,6 +415,28 @@ body{background:
   .sheet{transition:none}.sheet-bg .sheet{transform:none}
   @media (hover:hover) and (pointer:fine){.btn-new:hover,.btn-adm:hover,.lc:hover{transform:none}}
 }
+
+/* ===== Movimiento, segunda pasada: aparecer sin saltos y mostrar qué cambió ===== */
+@keyframes errIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes fillOk{from{box-shadow:0 0 0 4px rgba(30,138,95,.35)}to{box-shadow:0 0 0 0 rgba(30,138,95,0)}}
+@keyframes fillRev{from{box-shadow:0 0 0 4px rgba(168,102,7,.35)}to{box-shadow:0 0 0 0 rgba(168,102,7,0)}}
+/* resultado de "Leer ticket": entra en vez de aparecer de golpe */
+.ocrbox:not([hidden]){animation:viewIn 220ms var(--ease-out) both}
+/* campos llenados por la foto: un destello breve indica cuáles cambió la app */
+.field input.flash.ocr-ok{animation:fillOk 700ms var(--ease-out)}
+.field input.flash.ocr-rev,.field select.flash.ocr-rev{animation:fillRev 900ms var(--ease-out)}
+/* mensajes de error y aviso de envíos pendientes */
+.err:not([hidden]){animation:errIn 180ms var(--ease-out)}
+.queue{animation:viewIn 240ms var(--ease-out) both}
+/* mapa de ubicación y miniatura de la foto */
+#geoMap:not([hidden]){animation:fadeOnly 260ms var(--ease-out) both}
+.photo img{animation:popIn 200ms var(--ease-out) both}
+/* estado de conexión: el cambio en línea / sin señal es suave */
+.net{transition:background-color 200ms ease,color 200ms ease}
+@media (prefers-reduced-motion:reduce){
+  .ocrbox:not([hidden]),.err:not([hidden]),.queue,.photo img{animation-name:fadeOnly}
+}
 </style>
 </head>
 <body>
@@ -972,7 +994,7 @@ function leerTicket(file){
   img.onerror=function(){ocrPaint('<h3>'+ico('alert')+'No se pudo abrir la foto</h3>');};
   img.src=url;
 }
-function setF(id,val,estado){var el=$(id);if(val===null||val===undefined||val==='')return;el.value=val;el.classList.remove('ocr-ok','ocr-rev','bad');el.classList.add(estado==='ok'||estado==='qr'?'ocr-ok':'ocr-rev');el.dispatchEvent(new Event('input'));}
+function setF(id,val,estado){var el=$(id);if(val===null||val===undefined||val==='')return;el.value=val;el.classList.remove('ocr-ok','ocr-rev','bad');el.classList.add(estado==='ok'||estado==='qr'?'ocr-ok':'ocr-rev');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');el.dispatchEvent(new Event('input'));}
 function aplicarLectura(r,qr,text){
   var c=r.campos, rows=[];
   function row(k,v,st,nota){rows.push('<div class="ocr-r"><span class="k">'+k+'</span><span class="v">'+C.esc(v)+(nota?'<small>'+C.esc(nota)+'</small>':'')+'</span><span class="st '+(st==='ok'||st==='qr'?'ok':'rev')+'">'+(st==='qr'?'QR':st==='ok'?'Verificado':'Revisar')+'</span></div>');}

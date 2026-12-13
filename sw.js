@@ -1,6 +1,6 @@
 /* Service worker — Combustible CES
    La app abre al instante desde el teléfono (caché) y se actualiza en segundo plano. */
-const CACHE = 'ces-combustible-v16';
+const CACHE = 'ces-combustible-v17';
 const SHELL = ['./', 'index.html', 'common.js', 'ticket.js', 'logo.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'topo-dark.svg', 'topo-light.svg',
   'fonts/lexend-latin-600-normal.woff2', 'fonts/lexend-latin-700-normal.woff2', 'fonts/source-sans-3-latin-400-normal.woff2', 'fonts/source-sans-3-latin-600-normal.woff2', 'fonts/source-sans-3-latin-700-normal.woff2'];
 /* librerías con versión fija en la URL: nunca cambian, se guardan para siempre */
