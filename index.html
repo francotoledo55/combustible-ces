@@ -371,6 +371,7 @@ body{background:
 
 /* contraste AA en etiquetas de estado */
 .tag{color:var(--warn-ink)}.tag.ok{color:var(--ok-ink)}.lc.s-ver{--st:var(--ok-ink)}.lc.s-pend{--st:var(--warn-ink)}.lc-date small{color:var(--st,var(--muted))}
+.btn-adm{display:flex;align-items:center;gap:10px;min-height:56px;margin-top:10px;text-decoration:none;justify-content:flex-start;padding:0 18px;font-size:16px}
 </style>
 </head>
 <body>
@@ -411,6 +412,7 @@ body{background:
     <div class="hero" id="hello"></div>
     <div class="queue" id="queueBox" hidden></div>
     <button class="btn btn-pri btn-block btn-xl btn-new" id="btnNew"></button>
+    <a class="btn btn-navy btn-block btn-adm" id="btnPanel" href="panel.html" hidden></a>
     <div>
       <div class="sec-h"><h2>Mis cargas recientes</h2><span id="misN"></span></div>
       <div class="tl" id="mis"></div>
@@ -622,7 +624,7 @@ function refresh(){
 }
 function paintHome(){
   var c=S.cat||{}, cola=get(LS.cola,[]), h=new Date().getHours();
-  renderHero(h);
+  renderHero(h);var ia=S.ses&&S.ses.rol==='admin';$('btnPanel').hidden=!ia;
   var q=$('queueBox');
   if(cola.length){q.hidden=false;var errs=cola.filter(function(x){return x._error;}).length;
     q.innerHTML=ico(errs?'alert':'cloudOff')+'<div><b>'+cola.length+' carga'+(cola.length>1?'s':'')+' por enviar</b><br>'+(errs?errs+' con error: '+C.esc(cola.find(function(x){return x._error;})._error):'Se enviarán solas al tener señal.')+'</div><button class="btn btn-line" id="btnSync">Enviar</button>';
@@ -784,6 +786,8 @@ function renderMis(){var items=S.misItems||[],hoyC=C.cicloInicio(C.hoyISO());
     out.push('</div>');});
   $('mis').innerHTML=out.join('');}
 
+$('btnPanel').innerHTML=ico('grid')+'<span>Abrir panel de administración</span>'+'<span style="margin-left:auto;opacity:.8">'+ico('next')+'</span>';
+$('btnPanel').addEventListener('click',function(){if(S.ses&&S.ses.rol==='admin'){try{sessionStorage.setItem('ces_admin',JSON.stringify({id:S.ses.id,pin:S.ses.pin,nombre:S.ses.nombre}));}catch(e){}}});
 /* firmas */
 function SigPad(box){
   var cv=box.querySelector('canvas'),ctx=cv.getContext('2d'),drawing=false,dirty=false,last=null,ph=box.querySelector('.ph');
