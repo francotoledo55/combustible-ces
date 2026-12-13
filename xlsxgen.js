@@ -1,0 +1,322 @@
+/* =====================================================================
+   XGen — llenado fiel de las plantillas Excel de combustible (CES)
+   Edita directamente el XML de las plantillas originales: conserva
+   estilos, logos, celdas combinadas, formatos condicionales, validaciones,
+   área de impresión y fórmulas. Solo escribe valores en las celdas.
+   Requiere JSZip (navegador: window.JSZip · Node: require('jszip')).
+   ===================================================================== */
+(function (root) {
+  'use strict';
+  var JSZipLib = root.JSZip || (typeof require === 'function' ? require('jszip') : null);
+
+  /* ---------- utilidades XML ---------- */
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function serial(iso) { var p = String(iso).slice(0, 10).split('-').map(Number); return (Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(1899, 11, 30)) / 86400000; }
+  function colNum(c) { var n = 0; for (var i = 0; i < c.length; i++) n = n * 26 + (c.charCodeAt(i) - 64); return n; }
+  function blank(v) { return v === null || v === undefined || v === ''; }
+  function cStr(ref, s, v) { return blank(v) ? '<c r="' + ref + '" s="' + s + '"/>' : '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>'; }
+  function cNum(ref, s, v) { return blank(v) || isNaN(Number(v)) ? '<c r="' + ref + '" s="' + s + '"/>' : '<c r="' + ref + '" s="' + s + '"><v>' + Number(v) + '</v></c>'; }
+  function cF(ref, s, f, t) { return '<c r="' + ref + '" s="' + s + '"' + (t ? ' t="' + t + '"' : '') + '><f>' + esc(f) + '</f></c>'; }
+  function cArr(ref, s, f) { return '<c r="' + ref + '" s="' + s + '" t="str" cm="1"><f t="array" ref="' + ref + '">' + esc(f) + '</f></c>'; }
+
+  /* Divide una hoja en: cabecera (hasta <sheetData>), filas y cola */
+  function splitSheet(xml) {
+    var a = xml.indexOf('<sheetData>'), b = xml.indexOf('</sheetData>');
+    var body = xml.slice(a + 11, b), rows = {}, order = [];
+    var re = /<row [^>]*?(?:\/>|>[\s\S]*?<\/row>)/g, m;
+    while ((m = re.exec(body))) { var r = +/ r="(\d+)"/.exec(m[0])[1]; rows[r] = m[0]; order.push(r); }
+    return { head: xml.slice(0, a), rows: rows, order: order, tail: xml.slice(b + 12) };
+  }
+  /* Estilos (s) por columna de una fila de plantilla */
+  function rowStyles(rowXml) {
+    var st = {}, re = /<c r="([A-Z]+)\d+"(?: s="(\d+)")?/g, m;
+    while ((m = re.exec(rowXml))) st[m[1]] = m[2] || '0';
+    return st;
+  }
+  function rowOpen(rowXml, r) { return /^<row [^>]*?>/.exec(rowXml)[0].replace(/\/>$/, '>').replace(/ r="\d+"/, ' r="' + r + '"'); }
+  /* Mueve una fila completa (atributo r y referencias de celdas) */
+  function moveRow(rowXml, from, to) {
+    return rowXml.replace(/^(<row\b[^>]*? r=")\d+"/, '$1' + to + '"').replace(/(<c r="[A-Z]+)(\d+)"/g, function (_, a, n) { return a + (+n - from + to) + '"'; });
+  }
+  /* Reemplaza el contenido de una celda existente conservando su estilo */
+  function setCell(rowXml, col, maker) {
+    var re = new RegExp('<c r="(' + col + '\\d+)"(?: s="(\\d+)")?[^>]*?(?:/>|>[\\s\\S]*?</c>)');
+    var m = re.exec(rowXml); if (!m) return rowXml;
+    return rowXml.replace(m[0], maker(m[1], m[2] || '0'));
+  }
+  function shiftRange(ref, d, minRow) {
+    return ref.replace(/(\$?[A-Z]+\$?)(\d+)/g, function (_, c, n) { n = +n; return c + (n >= minRow ? n + d : n); });
+  }
+  function rmCalcChain(zip, ct, wbRels) {
+    zip.remove('xl/calcChain.xml');
+    ct = ct.replace(/<Override PartName="\/xl\/calcChain\.xml"[^>]*\/>/, '');
+    wbRels = wbRels.replace(/<Relationship [^>]*Target="calcChain\.xml"\/>/, '');
+    return { ct: ct, wbRels: wbRels };
+  }
+  function fullCalc(wb) { return wb.replace(/<calcPr ([^>]*?)\/>/, function (m, a) { return '<calcPr ' + a.replace(/ fullCalcOnLoad="\d"/, '') + ' fullCalcOnLoad="1"/>'; }); }
+  function stripProps(app) { return app.replace(/<HeadingPairs>[\s\S]*?<\/HeadingPairs>/, '').replace(/<TitlesOfParts>[\s\S]*?<\/TitlesOfParts>/, ''); }
+  function load(bytes) { return JSZipLib.loadAsync(bytes); }
+  function out(zip) {
+    var type = (typeof Uint8Array !== 'undefined' && root.document) ? 'uint8array' : 'nodebuffer';
+    return zip.generateAsync({ type: type, compression: 'DEFLATE', compressionOptions: { level: 6 }, mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function sheetPathByName(wbXml, relsXml, name) {
+    var m = new RegExp('<sheet name="' + esc(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*r:id="(rId\\d+)"').exec(wbXml);
+    if (!m) return null;
+    var t = new RegExp('<Relationship Id="' + m[1] + '"[^>]*Target="([^"]+)"').exec(relsXml) || new RegExp('<Relationship [^>]*Target="([^"]+)"[^>]*Id="' + m[1] + '"').exec(relsXml);
+    return 'xl/' + t[1].replace(/^\/?xl\//, '');
+  }
+
+  /* =================================================================
+     SCP-FOR-013 — Control de créditos fiscales (una hoja por ciclo)
+     ciclos: [{hoja, saldoInicial, encargado, proyecto, tarjeta,
+               filas:[{nRecarga, fechaRecarga, montoRecarga, fechaUso, estacion,
+                       codigo, sello, galones, valor, placa}]}]
+     Agrega las hojas al libro acumulado (después de la última hoja).
+     ================================================================= */
+  async function scp013(baseBytes, ciclos, opt) {
+    opt = opt || {};
+    var zip = await load(baseBytes);
+    var wb = await zip.file('xl/workbook.xml').async('string');
+    var rels = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    var ct = await zip.file('[Content_Types].xml').async('string');
+    var tplName = opt.plantilla || 'Noviembre 2026';
+    var tplPath = sheetPathByName(wb, rels, tplName);
+    if (!tplPath) throw new Error('No se encontró la hoja plantilla "' + tplName + '"');
+    var tplXml = await zip.file(tplPath).async('string');
+    var tplRelsPath = tplPath.replace('worksheets/', 'worksheets/_rels/') + '.rels';
+    var tplRels = await zip.file(tplRelsPath).async('string');
+    var drawTarget = /Target="\.\.\/drawings\/(drawing\d+\.xml)"/.exec(tplRels)[1];
+    var printTarget = (/Target="\.\.\/printerSettings\/(printerSettings\d+\.bin)"/.exec(tplRels) || [])[1];
+    var drawXml = await zip.file('xl/drawings/' + drawTarget).async('string');
+    var drawRels = await zip.file('xl/drawings/_rels/' + drawTarget + '.rels').async('string');
+    var printBin = printTarget ? await zip.file('xl/printerSettings/' + printTarget).async('uint8array') : null;
+
+    var sheetFiles = Object.keys(zip.files).filter(function (f) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(f); });
+    var nextSheet = Math.max.apply(null, sheetFiles.map(function (f) { return +/(\d+)\.xml$/.exec(f)[1]; })) + 1;
+    var drawFiles = Object.keys(zip.files).filter(function (f) { return /^xl\/drawings\/drawing\d+\.xml$/.test(f); });
+    var nextDraw = Math.max.apply(null, drawFiles.map(function (f) { return +/(\d+)\.xml$/.exec(f)[1]; })) + 1;
+    var printFiles = Object.keys(zip.files).filter(function (f) { return /^xl\/printerSettings\/printerSettings\d+\.bin$/.test(f); });
+    var nextPrint = printFiles.length ? Math.max.apply(null, printFiles.map(function (f) { return +/(\d+)\.bin$/.exec(f)[1]; })) + 1 : 1;
+    var nextRid = Math.max.apply(null, (rels.match(/Id="rId(\d+)"/g) || []).map(function (s) { return +/\d+/.exec(s)[0]; })) + 1;
+    var nextSheetId = Math.max.apply(null, (wb.match(/sheetId="(\d+)"/g) || []).map(function (s) { return +/\d+/.exec(s)[0]; })) + 1;
+
+    // quitar selección de pestañas existentes
+    for (var i = 0; i < sheetFiles.length; i++) {
+      var sx = await zip.file(sheetFiles[i]).async('string');
+      if (sx.indexOf('tabSelected="1"') >= 0) zip.file(sheetFiles[i], sx.replace(/ tabSelected="1"/, ''));
+    }
+    tplXml = tplXml.replace(/ tabSelected="1"/, '');
+    var existingNames = []; wb.replace(/<sheet name="([^"]*)"/g, function (_, n) { existingNames.push(n); });
+
+    for (var k = 0; k < ciclos.length; k++) {
+      var cy = ciclos[k], name = cy.hoja, base = name, dup = 2;
+      while (existingNames.indexOf(esc(name)) >= 0) name = base + ' (' + (dup++) + ')';
+      existingNames.push(esc(name));
+      var xml = buildScpSheet(tplXml, cy, k === ciclos.length - 1);
+      var sp = 'xl/worksheets/sheet' + nextSheet + '.xml';
+      zip.file(sp, xml);
+      var dn = 'drawing' + nextDraw + '.xml';
+      zip.file('xl/drawings/' + dn, drawXml);
+      zip.file('xl/drawings/_rels/' + dn + '.rels', drawRels);
+      var srels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/' + dn + '"/>' +
+        (printBin ? '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/printerSettings" Target="../printerSettings/printerSettings' + nextPrint + '.bin"/>' : '') + '</Relationships>';
+      if (!printBin) xml = xml.replace(/ r:id="rId1"/, '');
+      zip.file('xl/worksheets/_rels/sheet' + nextSheet + '.xml.rels', srels);
+      if (printBin) zip.file('xl/printerSettings/printerSettings' + nextPrint + '.bin', printBin);
+      ct = ct.replace('</Types>', '<Override PartName="/' + sp + '" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/' + dn + '" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>');
+      rels = rels.replace('</Relationships>', '<Relationship Id="rId' + nextRid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + nextSheet + '.xml"/></Relationships>');
+      wb = wb.replace('</sheets>', '<sheet name="' + esc(name).replace(/&amp;/g, '&amp;') + '" sheetId="' + nextSheetId + '" r:id="rId' + nextRid + '"/></sheets>');
+      var idx = (wb.match(/<sheet name=/g) || []).length - 1;
+      var q = "'" + name.replace(/'/g, "''") + "'";
+      var lastRow = 30 + Math.max(0, cy.filas.length - 18);
+      var dnames = '<definedName name="_xlnm.Print_Area" localSheetId="' + idx + '">' + esc(q) + '!$A$1:$Q$' + lastRow + '</definedName>' +
+                   '<definedName name="_xlnm.Print_Titles" localSheetId="' + idx + '">' + esc(q) + '!$1:$6</definedName>';
+      if (wb.indexOf('</definedNames>') >= 0) wb = wb.replace('</definedNames>', dnames + '</definedNames>');
+      else wb = wb.replace('</sheets>', '</sheets><definedNames>' + dnames + '</definedNames>');
+      nextSheet++; nextDraw++; nextPrint++; nextRid++; nextSheetId++;
+    }
+    var total = (wb.match(/<sheet name=/g) || []).length;
+    wb = wb.replace(/activeTab="\d+"/, 'activeTab="' + (total - 1) + '"');
+    var r2 = rmCalcChain(zip, ct, rels); ct = r2.ct; rels = r2.wbRels;
+    wb = fullCalc(wb);
+    zip.file('xl/workbook.xml', wb); zip.file('xl/_rels/workbook.xml.rels', rels); zip.file('[Content_Types].xml', ct);
+    if (zip.file('docProps/app.xml')) zip.file('docProps/app.xml', stripProps(await zip.file('docProps/app.xml').async('string')));
+    return out(zip);
+  }
+
+  function buildScpSheet(tpl, cy, selected) {
+    var S = splitSheet(tpl), filas = cy.filas || [];
+    var N = Math.max(18, filas.length), ex = N - 18, last = 6 + N, T0 = 25 + ex, T1 = 26 + ex;
+    var head = S.head.replace(/<dimension ref="[^"]*"\/>/, '<dimension ref="A1:R' + (34 + ex) + '"/>')
+      .replace(/<sheetView /, '<sheetView ' + (selected ? 'tabSelected="1" ' : ''))
+      .replace(/ topLeftCell="[^"]*"/, '')
+      .replace(/<selection [^>]*\/>/, '<selection activeCell="A7" sqref="A7"/>');
+    var rows = [];
+    for (var r = 1; r <= 6; r++) {
+      var x = S.rows[r];
+      if (r === 3) { x = setCell(x, 'C', function (ref, s) { return cStr(ref, s, cy.encargado); }); x = setCell(x, 'Q', function (ref, s) { return cStr(ref, s, cy.tarjeta); }); }
+      if (r === 4) x = setCell(x, 'C', function (ref, s) { return cStr(ref, s, cy.proyecto); });
+      rows.push(x);
+    }
+    for (var i = 0; i < N; i++) {
+      r = 7 + i; var tr = Math.min(7 + i, 24), st = rowStyles(S.rows[tr]), f = filas[i] || {};
+      var L = tr <= 17 ? '+M' + r + '*0.13' : '+I' + r + '*0.13';
+      var M = tr <= 18 ? '+(I' + r + '-J' + r + '-K' + r + ')/1.13' : '+I' + r + '-(SUM(J' + r + ':L' + r + '))';
+      var Q = r === 7 ? 'G' + T1 + '+C7-I7' : '+C' + r + '+Q' + (r - 1) + '-I' + r;
+      rows.push(rowOpen(S.rows[tr], r) +
+        cNum('A' + r, st.A, f.nRecarga) + cNum('B' + r, st.B, f.fechaRecarga ? serial(f.fechaRecarga) : null) + cNum('C' + r, st.C, f.montoRecarga) +
+        cNum('D' + r, st.D, f.fechaUso ? serial(f.fechaUso) : null) + cStr('E' + r, st.E, f.estacion) + cStr('F' + r, st.F, f.codigo) + cStr('G' + r, st.G, f.sello) +
+        cNum('H' + r, st.H, f.galones) + cNum('I' + r, st.I, f.valor) +
+        cF('J' + r, st.J, '0.2*H' + r) + cF('K' + r, st.K, '0.1*H' + r) + cF('L' + r, st.L, L) + cF('M' + r, st.M, M) +
+        cF('N' + r, st.N, 'IFERROR(I' + r + '/H' + r + '," ")') + cStr('O' + r, st.O, f.placa) + cF('P' + r, st.P, 'H' + r) + cF('Q' + r, st.Q, Q) +
+        (st.R ? '<c r="R' + r + '" s="' + st.R + '"/>' : '') + '</row>');
+    }
+    // totales
+    var t25 = moveRow(S.rows[25], 25, T0), t26 = moveRow(S.rows[26], 26, T1);
+    t26 = setCell(t26, 'C', function (ref, s) { return cF(ref, s, 'SUM(C7:C' + T0 + ')'); });
+    t26 = setCell(t26, 'G', function (ref, s) { return cNum(ref, s, Math.round(Number(cy.saldoInicial || 0) * 100) / 100); });
+    t26 = setCell(t26, 'H', function (ref, s) { return cF(ref, s, 'SUM(H7:H' + last + ')'); });
+    t26 = setCell(t26, 'I', function (ref, s) { return cF(ref, s, 'SUM(I7:I' + last + ')'); });
+    t26 = setCell(t26, 'N', function (ref, s) { return cF(ref, s, 'G' + T1 + '+C' + T1 + '-I' + T1); });
+    t26 = setCell(t26, 'P', function (ref, s) { return cF(ref, s, 'SUM(P7:P' + T0 + ')'); });
+    t26 = setCell(t26, 'Q', function (ref, s) { return cF(ref, s, '+Q' + last); });
+    rows.push(t25, t26);
+    S.order.filter(function (n) { return n > 26; }).forEach(function (n) { rows.push(moveRow(S.rows[n], n, n + ex)); });
+    var tail = S.tail.replace(/<mergeCell ref="([^"]+)"\/>/g, function (m, ref) { return '<mergeCell ref="' + shiftRange(ref, ex, 25) + '"/>'; })
+      .replace(/<brk id="24"/, '<brk id="' + last + '"');
+    return head + '<sheetData>' + rows.join('') + '</sheetData>' + tail;
+  }
+
+  /* =================================================================
+     SCP-FOR-008 — Bitácora de control (una por ciclo, páginas de 6 filas)
+     b: {proyecto, ubicacion, encargado, numero,
+         filas:[{last4, fecha, tipo, placa, equipo, galones, actividad, entrega, recibe}]}
+     ================================================================= */
+  var BLOCK = 27, PAGE_ROWS = 6;
+  async function bitacora(baseBytes, b) {
+    var zip = await load(baseBytes);
+    var wb = await zip.file('xl/workbook.xml').async('string');
+    var rels = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    var ct = await zip.file('[Content_Types].xml').async('string');
+    var path = sheetPathByName(wb, rels, 'Bitácora de control');
+    var xml = await zip.file(path).async('string');
+    var S = splitSheet(xml), filas = b.filas || [], P = Math.max(1, Math.ceil(filas.length / PAGE_ROWS));
+    var rows = [];
+    for (var p = 0; p < P; p++) {
+      var o = p * BLOCK;
+      for (var r = 1; r <= BLOCK; r++) {
+        if (!S.rows[r]) continue;
+        var x = S.rows[r];
+        if (r === 4) x = setCell(x, 'D', function (ref, s) { return cStr(ref, s, b.proyecto); });
+        if (r === 5) x = setCell(x, 'D', function (ref, s) { return cStr(ref, s, b.ubicacion); });
+        if (r === 6) { x = setCell(x, 'D', function (ref, s) { return cStr(ref, s, b.encargado); }); x = setCell(x, 'K', function (ref, s) { return cNum(ref, s, b.numero); }); }
+        if (r >= 10 && r <= 15) {
+          var f = filas[p * PAGE_ROWS + (r - 10)];
+          if (f) {
+            var st = rowStyles(x);
+            x = rowOpen(x, r) + cStr('A' + r, st.A, f.last4) + cNum('B' + r, st.B, f.fecha ? serial(f.fecha) : null) + cStr('C' + r, st.C, f.tipo) +
+              cStr('D' + r, st.D, f.placa) + cStr('E' + r, st.E, f.equipo) + cNum('F' + r, st.F, f.galones) + cStr('G' + r, st.G, f.actividad) +
+              cStr('H' + r, st.H, f.entrega) + '<c r="I' + r + '" s="' + st.I + '"/>' + cStr('J' + r, st.J, f.recibe) + '<c r="K' + r + '" s="' + st.K + '"/></row>';
+          }
+        }
+        rows.push(o ? moveRow(x, r, r + o) : x);
+      }
+    }
+    var lastRow = P * BLOCK;
+    var head = S.head.replace(/<dimension ref="[^"]*"\/>/, '<dimension ref="A1:P' + lastRow + '"/>')
+      .replace(/<selection [^>]*\/>/, '<selection activeCell="A10" sqref="A10"/>').replace(/ topLeftCell="[^"]*"/, '');
+    var tail = S.tail;
+    // celdas combinadas del bloque 1 repetidas por página
+    var merges = []; tail.replace(/<mergeCell ref="([^"]+)"\/>/g, function (_, ref) { var r1 = +/\d+/.exec(ref)[0]; if (r1 <= BLOCK) merges.push(ref); });
+    var mAll = []; for (p = 0; p < P; p++) merges.forEach(function (ref) { mAll.push('<mergeCell ref="' + shiftRange(ref, p * BLOCK, 1) + '"/>'); });
+    tail = tail.replace(/<mergeCells count="\d+">[\s\S]*?<\/mergeCells>/, '<mergeCells count="' + mAll.length + '">' + mAll.join('') + '</mergeCells>');
+    // formato condicional: solo bloque 1, extendido a cada página
+    tail = tail.replace(/<conditionalFormatting sqref="([^"]+)">([\s\S]*?)<\/conditionalFormatting>/g, function (m, sq, inner) {
+      var r1 = +/\d+/.exec(sq)[0]; if (r1 > BLOCK) return '';
+      var all = []; for (var q = 0; q < P; q++) all.push(sq.split(' ').map(function (s) { return shiftRange(s, q * BLOCK, 1); }).join(' '));
+      return '<conditionalFormatting sqref="' + all.join(' ') + '">' + inner + '</conditionalFormatting>';
+    });
+    // validaciones de datos
+    tail = tail.replace(/<xm:sqref>([^<]+)<\/xm:sqref>/g, function (m, sq) {
+      var base = sq.split(' ').filter(function (s) { return +/\d+/.exec(s)[0] <= BLOCK; }), all = [];
+      for (var q = 0; q < P; q++) base.forEach(function (s) { all.push(shiftRange(s, q * BLOCK, 1)); });
+      return '<xm:sqref>' + all.join(' ') + '</xm:sqref>';
+    });
+    // saltos de página por bitácora
+    if (P > 1) {
+      var brks = []; for (p = 1; p < P; p++) brks.push('<brk id="' + (p * BLOCK) + '" max="16383" man="1"/>');
+      tail = tail.replace(/(<\/headerFooter>|<headerFooter\/>)/, '$1<rowBreaks count="' + (P - 1) + '" manualBreakCount="' + (P - 1) + '">' + brks.join('') + '</rowBreaks>');
+    }
+    zip.file(path, head + '<sheetData>' + rows.join('') + '</sheetData>' + tail);
+    // logo en cada página
+    var sRels = await zip.file(path.replace('worksheets/', 'worksheets/_rels/') + '.rels').async('string');
+    var dn = /Target="\.\.\/drawings\/(drawing\d+\.xml)"/.exec(sRels)[1];
+    var dx = await zip.file('xl/drawings/' + dn).async('string');
+    var anchors = dx.match(/<xdr:twoCellAnchor[\s\S]*?<\/xdr:twoCellAnchor>/g) || [];
+    if (anchors.length) {
+      var a0 = anchors[0], na = [];
+      for (p = 0; p < P; p++) {
+        na.push(a0.replace(/<xdr:row>(\d+)<\/xdr:row>/g, function (_, n) { return '<xdr:row>' + (+n + p * BLOCK) + '</xdr:row>'; })
+          .replace(/<xdr:cNvPr id="\d+" name="[^"]*"/, '<xdr:cNvPr id="' + (2 + p) + '" name="Imagen ' + (1 + p) + '"')
+          .replace(/<a16:creationId [^>]*\/>/, ''));
+      }
+      dx = dx.replace(/<xdr:twoCellAnchor[\s\S]*<\/xdr:twoCellAnchor>/, na.join(''));
+      zip.file('xl/drawings/' + dn, dx);
+    }
+    var r2 = rmCalcChain(zip, ct, rels);
+    zip.file('[Content_Types].xml', r2.ct); zip.file('xl/_rels/workbook.xml.rels', r2.wbRels); zip.file('xl/workbook.xml', fullCalc(wb));
+    return out(zip);
+  }
+
+  /* =================================================================
+     CONTROL COMBUSTIBLE — agrega filas nuevas a TablaCombustible
+     filas: [{bit, fecha, tarjeta, personal, placa, asignado, gastado, galones,
+              km, tipo, estacion, codigo, sello}]
+     ================================================================= */
+  async function control(baseBytes, filas) {
+    var zip = await load(baseBytes);
+    var wb = await zip.file('xl/workbook.xml').async('string');
+    var rels = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    var ct = await zip.file('[Content_Types].xml').async('string');
+    var path = sheetPathByName(wb, rels, 'CONTROL COMBUSTIBLE');
+    var xml = await zip.file(path).async('string');
+    var tblFile = null, tbl = null, files = Object.keys(zip.files).filter(function (f) { return /^xl\/tables\/table\d+\.xml$/.test(f); });
+    for (var i = 0; i < files.length; i++) { var t = await zip.file(files[i]).async('string'); if (/name="TablaCombustible"/.test(t)) { tblFile = files[i]; tbl = t; } }
+    var ref = /ref="A2:U(\d+)"/.exec(tbl), lastOld = +ref[1];
+    var S = splitSheet(xml), st = rowStyles(S.rows[lastOld]), tplOpen = S.rows[lastOld];
+    var newRows = {};
+    filas.forEach(function (f, k) {
+      var r = lastOld + 1 + k, p = r - 1;
+      newRows[r] = rowOpen(tplOpen, r) +
+        cF('A' + r, st.A, 'ROW()-2') + cNum('B' + r, st.B, f.bit) + cNum('C' + r, st.C, f.fecha ? serial(f.fecha) : null) + cStr('D' + r, st.D, f.tarjeta) +
+        cStr('E' + r, st.E, f.personal) + cStr('F' + r, st.F, f.placa) + cNum('G' + r, st.G, f.asignado) + cNum('H' + r, st.H, f.gastado) +
+        cF('I' + r, st.I, 'IF(H' + r + '=0,"",SUMIFS($G$3:G' + r + ',$D$3:D' + r + ',D' + r + ')-SUMIFS($H$3:H' + r + ',$D$3:D' + r + ',D' + r + '))') +
+        cF('J' + r, st.J, 'IFERROR(H' + r + '/K' + r + ',"")') + cNum('K' + r, st.K, f.galones) +
+        (blank(f.km) ? cStr('L' + r, st.L, '-') : cNum('L' + r, st.L, f.km)) + cStr('M' + r, st.M, f.tipo) + cStr('N' + r, st.N, f.estacion) +
+        cArr('O' + r, st.O, 'IFERROR(_xlfn.XLOOKUP(TRIM(TablaCombustible[[#This Row],[Estación de combustible ]]),TRIM(TablaEstaciones[Estación de combustible]),TablaEstaciones[Propietario]),"")') +
+        cF('P' + r, st.P, 'IF(H' + r + '=0,"",P' + p + '+H' + r + ')') +
+        cF('Q' + r, st.Q, 'IF(TRIM(TablaCombustible[[#This Row],[CODIGO DE GENERACION ]])="","",RIGHT(TRIM(TablaCombustible[[#This Row],[CODIGO DE GENERACION ]]),4))', 'str') +
+        cStr('R' + r, st.R, f.codigo) + cStr('S' + r, st.S, f.sello) +
+        cF('T' + r, st.T, 'IF(ROW()=3,"",IFERROR(IF(OR($L' + r + '="-",$L' + r + '="",COUNTIF($F$3:F' + p + ',$F' + r + ')=0),"",($L' + r + '-_xlfn.MAXIFS($L$3:L' + p + ',$F$3:F' + p + ',$F' + r + '))/$K' + r + '),""))') +
+        cF('U' + r, st.U, 'IF($T' + r + '="","",IF($T' + r + '<0,"⚠ KM MENOR AL HISTÓRICO",IF($T' + r + '>100,"⚠ RENDIMIENTO ATÍPICO","OK")))', 'str') + '</row>';
+    });
+    var lastNew = lastOld + filas.length;
+    var allRows = Object.keys(S.rows).map(Number).concat(Object.keys(newRows).map(Number)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+    var body = allRows.map(function (r) { return newRows[r] || S.rows[r]; }).join('');
+    var dimMax = Math.max(lastNew, +(/<dimension ref="A1:[A-Z]+(\d+)"/.exec(S.head) || [0, 0])[1]);
+    var head = S.head.replace(/<dimension ref="A1:([A-Z]+)\d+"\/>/, '<dimension ref="A1:$1' + dimMax + '"/>').replace(/ topLeftCell="[^"]*"/, '')
+      .replace(/<selection [^>]*\/>/, '<selection activeCell="E' + (lastNew + 1) + '" sqref="E' + (lastNew + 1) + '"/>');
+    var reOld = new RegExp('(\\$?[A-Z]{1,2}\\$?[23]:\\$?[A-Z]{1,2}\\$?)' + lastOld + '(?![0-9])', 'g');
+    var tail = S.tail.replace(reOld, '$1' + lastNew);
+    zip.file(path, head + '<sheetData>' + body + '</sheetData>' + tail);
+    zip.file(tblFile, tbl.replace(/ref="A2:U\d+"/g, 'ref="A2:U' + lastNew + '"'));
+    var r2 = rmCalcChain(zip, ct, rels);
+    zip.file('[Content_Types].xml', r2.ct); zip.file('xl/_rels/workbook.xml.rels', r2.wbRels); zip.file('xl/workbook.xml', fullCalc(wb));
+    return out(zip);
+  }
+
+  var api = { scp013: scp013, bitacora: bitacora, control: control, serial: serial };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.XGen = api;
+})(typeof window !== 'undefined' ? window : globalThis);
