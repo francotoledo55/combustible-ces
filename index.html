@@ -226,6 +226,58 @@ details.more summary::-webkit-details-marker{display:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 700ms linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ===== Capa "vidrio" (glassmorphism sutil) ===== */
+:root{
+  --glass:rgba(255,255,255,.72);--glass-strong:rgba(255,255,255,.86);
+  --glass-brd:rgba(255,255,255,.75);--glass-hl:inset 0 1px 0 rgba(255,255,255,.9);
+  --glass-sh:0 1px 2px rgba(13,42,78,.05),0 10px 30px -14px rgba(13,42,78,.28);
+  --blur:saturate(160%) blur(14px);
+}
+body{background:
+  radial-gradient(620px 420px at 105% -5%,rgba(0,174,239,.16),transparent 62%),
+  radial-gradient(560px 420px at -10% 38%,rgba(201,162,39,.10),transparent 62%),
+  radial-gradient(700px 520px at 110% 105%,rgba(13,42,78,.10),transparent 60%),
+  var(--paper);background-attachment:fixed}
+/* barra superior translúcida: el contenido se ve pasar por debajo */
+.top{background:linear-gradient(160deg,rgba(8,27,51,.93),rgba(13,42,78,.90));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),0 8px 24px -16px rgba(8,27,51,.6)}
+.icon-btn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+/* tarjetas esmeriladas */
+.card,.hello,.geo,.ocrbox{background:var(--glass);border:1px solid var(--glass-brd);box-shadow:var(--glass-hl),var(--glass-sh);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.geo.ok{border-color:rgba(124,198,163,.8)}.geo.err{border-color:rgba(233,167,158,.9)}
+.field input,.field select,.mot,.pwf input,.search{background-color:rgba(255,255,255,.82)}
+.vchip,.person,.item .act,.btn-line{background:rgba(255,255,255,.78);box-shadow:var(--glass-hl)}
+.vchip[aria-pressed="true"]{background:linear-gradient(160deg,var(--navy-700),var(--navy));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 16px -10px rgba(13,42,78,.8)}
+.scan,.calc{background:rgba(238,243,248,.72)}
+.btn-pri{background:linear-gradient(180deg,#2BC0F5,var(--cyan));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px -8px rgba(0,174,239,.75)}
+.btn-navy{background:linear-gradient(180deg,var(--navy-700),var(--navy));box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.step .n{background:linear-gradient(160deg,var(--navy-700),var(--navy));box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+/* ingreso: panel de vidrio sobre el fondo navy */
+.login::before,.login::after{content:"";position:fixed;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
+.login::before{width:280px;height:280px;right:-80px;top:8%;background:rgba(0,174,239,.35)}
+.login::after{width:240px;height:240px;left:-90px;bottom:6%;background:rgba(70,140,205,.30)}
+.login>*{position:relative;z-index:1}
+.brand{background:rgba(255,255,255,.96);box-shadow:inset 0 1px 0 #fff,0 10px 28px -14px rgba(0,0,0,.5)}
+.lpanel{background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:saturate(170%) blur(22px);backdrop-filter:saturate(170%) blur(22px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 30px 60px -24px rgba(0,0,0,.55)}
+.pad button{background:rgba(238,243,248,.75);border-color:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(13,42,78,.08)}
+.pad .fn{background:rgba(255,255,255,.7)}
+/* barra inferior, hojas y avisos */
+.foot{background:rgba(255,255,255,.68);-webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);border-top:1px solid rgba(255,255,255,.8);box-shadow:0 -10px 30px -18px rgba(13,42,78,.35)}
+.sheet-bg{background:rgba(8,27,51,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet{background:rgba(255,255,255,.9);-webkit-backdrop-filter:saturate(170%) blur(24px);backdrop-filter:saturate(170%) blur(24px);box-shadow:inset 0 1px 0 #fff,0 -20px 50px -20px rgba(8,27,51,.45)}
+.toast{background:rgba(13,42,78,.86);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 12px 28px -12px rgba(8,27,51,.6)}
+.queue,.editbar{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+/* respaldo: sin soporte de desenfoque o con transparencia reducida → superficies sólidas */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.hello,.geo,.ocrbox{background:#fff}.lpanel{background:#fff}.sheet{background:#fff}.foot{background:rgba(255,255,255,.97)}
+  .top{background:linear-gradient(160deg,var(--navy-900),var(--navy))}.toast{background:var(--navy)}}
+@media (prefers-reduced-transparency:reduce){
+  .card,.hello,.geo,.ocrbox,.lpanel,.sheet{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .top{background:linear-gradient(160deg,var(--navy-900),var(--navy));-webkit-backdrop-filter:none;backdrop-filter:none}
+  .foot{background:#fff}.toast{background:var(--navy)}.login::before,.login::after{display:none}}
 </style>
 </head>
 <body>
