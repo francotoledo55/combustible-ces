@@ -758,7 +758,7 @@ var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'
 function renderHero(h){var c=S.cat||{},mis=(c.mis||[]).filter(function(m){return !m.anulada;}),hoy=C.hoyISO(),ini=C.cicloInicio(hoy),k=C.ciclo(hoy);
   var enC=mis.filter(function(m){return C.cicloInicio(m.fecha)===ini;}),gal=enC.reduce(function(a,m){return a+Number(m.galones);},0);
   var dias=Math.max(0,C.diffDays(hoy,k.fin));var fd=new Date().toLocaleDateString('es-SV',{weekday:'long',day:'numeric',month:'long'});
-  $('hello').innerHTML=ART+'<div class="hx"><div class="hd">'+C.esc(fd.charAt(0).toUpperCase()+fd.slice(1))+'</div><h2>'+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', '+C.esc(S.ses.nombre.split(' ')[0])+'</h2><p>Registra cada carga al llenar el tanque. Si te equivocas, toca <b>Corregir</b>.</p></div>'+
+  $('hello').innerHTML=ART+'<div class="hx"><div class="hd">'+C.esc(fd.charAt(0).toUpperCase()+fd.slice(1))+'</div><h2>'+(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', '+C.esc(S.ses.nombre.split(' ')[0])+'</h2><p>Registro de consumo de la tarjeta de flota: DTE, galonaje, kilometraje y ubicación GPS de cada carga.</p></div>'+
     '<div class="chips"><div class="hchip">'+ico('fuel')+'<div><b>'+enC.length+' · '+C.nf(gal,1)+' gal</b><small>Mis cargas del ciclo</small></div></div><div class="hchip gold">'+ico('cal')+'<div><b>'+(dias===0?'Hoy':dias+' día'+(dias===1?'':'s'))+'</b><small>Cierre del ciclo ('+C.fmtCorta(k.fin)+')</small></div></div></div>';}
 
 var MIS_F='all';
