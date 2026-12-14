@@ -74,6 +74,32 @@
                        codigo, sello, galones, valor, placa}]}]
      Agrega las hojas al libro acumulado (después de la última hoja).
      ================================================================= */
+
+  /* Algunas celdas de fecha de la plantilla tienen formato "General" (p. ej. SCP-FOR-013, columna B, filas 18, 19 y 24).
+     Cuando se escribe una fecha en una de ellas se usa una copia de su mismo estilo (bordes, relleno, fuente) con formato de fecha. */
+  function dateStyler(styles) {
+    var m = /<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/.exec(styles);
+    if (!m) return { fix: function (s) { return s; }, xml: function () { return styles; }, changed: false };
+    var xfs = m[2].match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g) || [], custom = {}, memo = {}, changed = false;
+    styles.replace(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g, function (_, id, code) { custom[id] = code; });
+    function isDate(id) {
+      id = +id; if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true;
+      var c = custom[id]; if (!c) return false;
+      c = c.replace(/&quot;[^&]*&quot;/g, '').replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '');
+      return /[dy]/i.test(c) || /m{1,4}.*[dy]|[dy].*m{1,4}/i.test(c);
+    }
+    return {
+      fix: function (sId) {
+        var i = +(sId || 0), xf = xfs[i]; if (!xf) return sId;
+        var nf = (/ numFmtId="(\d+)"/.exec(xf) || [0, 0])[1];
+        if (isDate(nf)) return sId;
+        if (memo[i] !== undefined) return memo[i];
+        var c = xf.replace(/^<xf\b/, '<xf').replace(/ numFmtId="\d+"/, '').replace(/ applyNumberFormat="\d"/, '').replace(/^<xf/, '<xf numFmtId="14" applyNumberFormat="1"');
+        xfs.push(c); memo[i] = xfs.length - 1; changed = true; return memo[i];
+      },
+      xml: function () { return changed ? styles.replace(m[0], '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>') : styles; }
+    };
+  }
   async function scp013(baseBytes, ciclos, opt) {
     opt = opt || {};
     var zip = await load(baseBytes);
@@ -108,12 +134,13 @@
     }
     tplXml = tplXml.replace(/ tabSelected="1"/, '');
     var existingNames = []; wb.replace(/<sheet name="([^"]*)"/g, function (_, n) { existingNames.push(n); });
+    var stylesXml = zip.file('xl/styles.xml') ? await zip.file('xl/styles.xml').async('string') : null, DS = stylesXml ? dateStyler(stylesXml) : null;
 
     for (var k = 0; k < ciclos.length; k++) {
       var cy = ciclos[k], name = cy.hoja, base = name, dup = 2;
       while (existingNames.indexOf(esc(name)) >= 0) name = base + ' (' + (dup++) + ')';
       existingNames.push(esc(name));
-      var xml = buildScpSheet(tplXml, cy, k === ciclos.length - 1);
+      var xml = buildScpSheet(tplXml, cy, k === ciclos.length - 1, DS ? DS.fix : null);
       var sp = 'xl/worksheets/sheet' + nextSheet + '.xml';
       zip.file(sp, xml);
       var dn = 'drawing' + nextDraw + '.xml';
@@ -139,6 +166,7 @@
     }
     var total = (wb.match(/<sheet name=/g) || []).length;
     wb = wb.replace(/activeTab="\d+"/, 'activeTab="' + (total - 1) + '"');
+    if (DS) zip.file('xl/styles.xml', DS.xml());
     var r2 = rmCalcChain(zip, ct, rels); ct = r2.ct; rels = r2.wbRels;
     wb = fullCalc(wb);
     zip.file('xl/workbook.xml', wb); zip.file('xl/_rels/workbook.xml.rels', rels); zip.file('[Content_Types].xml', ct);
@@ -146,7 +174,7 @@
     return out(zip);
   }
 
-  function buildScpSheet(tpl, cy, selected) {
+  function buildScpSheet(tpl, cy, selected, fixDate) {
     var S = splitSheet(tpl), filas = cy.filas || [];
     var N = Math.max(18, filas.length), ex = N - 18, last = 6 + N, T0 = 25 + ex, T1 = 26 + ex;
     var head = S.head.replace(/<dimension ref="[^"]*"\/>/, '<dimension ref="A1:R' + (34 + ex) + '"/>')
@@ -166,8 +194,8 @@
       var M = tr <= 18 ? '+(I' + r + '-J' + r + '-K' + r + ')/1.13' : '+I' + r + '-(SUM(J' + r + ':L' + r + '))';
       var Q = r === 7 ? 'G' + T1 + '+C7-I7' : '+C' + r + '+Q' + (r - 1) + '-I' + r;
       rows.push(rowOpen(S.rows[tr], r) +
-        cNum('A' + r, st.A, f.nRecarga) + cNum('B' + r, st.B, f.fechaRecarga ? serial(f.fechaRecarga) : null) + cNum('C' + r, st.C, f.montoRecarga) +
-        cNum('D' + r, st.D, f.fechaUso ? serial(f.fechaUso) : null) + cStr('E' + r, st.E, f.estacion) + cStr('F' + r, st.F, f.codigo) + cStr('G' + r, st.G, f.sello) +
+        cNum('A' + r, st.A, f.nRecarga) + cNum('B' + r, f.fechaRecarga && fixDate ? fixDate(st.B) : st.B, f.fechaRecarga ? serial(f.fechaRecarga) : null) + cNum('C' + r, st.C, f.montoRecarga) +
+        cNum('D' + r, f.fechaUso && fixDate ? fixDate(st.D) : st.D, f.fechaUso ? serial(f.fechaUso) : null) + cStr('E' + r, st.E, f.estacion) + cStr('F' + r, st.F, f.codigo) + cStr('G' + r, st.G, f.sello) +
         cNum('H' + r, st.H, f.galones) + cNum('I' + r, st.I, f.valor) +
         cF('J' + r, st.J, '0.2*H' + r) + cF('K' + r, st.K, '0.1*H' + r) + cF('L' + r, st.L, L) + cF('M' + r, st.M, M) +
         cF('N' + r, st.N, 'IFERROR(I' + r + '/H' + r + '," ")') + cStr('O' + r, st.O, f.placa) + cF('P' + r, st.P, 'H' + r) + cF('Q' + r, st.Q, Q) +
