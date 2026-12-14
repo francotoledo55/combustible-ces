@@ -36,7 +36,8 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 :focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:4px}
 .i{width:18px;height:18px;flex-shrink:0}
 .num{font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+/* reducir movimiento: sin desplazamientos ni escalas; los desvanecidos cortos se conservan */
+@media (prefers-reduced-motion:reduce){.modal,.mbg.open .modal{transform:none!important}.toast,.toast.show{transform:translateX(-50%)!important}.btn:active{transform:none!important}.pvw.enter-from,.pvw.closing{transform:none!important}.tank-fill.reveal{animation:none!important}}
 .btn{appearance:none;border:none;cursor:pointer;border-radius:9px;min-height:40px;padding:8px 14px;font:600 14px var(--f-body);display:inline-flex;align-items:center;justify-content:center;gap:8px;
   transition:transform 120ms var(--ease),background-color 120ms var(--ease),border-color 120ms var(--ease),color 120ms var(--ease)}
 .btn:active{transform:scale(.97)}
@@ -126,7 +127,7 @@ main{padding:22px 30px 48px;max-width:1480px}
 .tank-top{display:flex;justify-content:space-between;font-size:13.5px;color:#C9D8E6;margin-bottom:8px;gap:10px;flex-wrap:wrap}
 .tank-top b{color:#fff}
 .tank-bar{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.1)}
-.tank-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#F2CF63,var(--gold));transition:width 600ms var(--ease)}
+.tank-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#F2CF63,var(--gold));}
 .tank-fill.low{background:linear-gradient(90deg,#FF8C7D,#D9574A)}
 .tank-tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff}
 .tank-scale{display:flex;justify-content:space-between;font-size:12px;color:#93AAC1;margin-top:6px}
@@ -289,7 +290,9 @@ body{background:
 /* ---------- vista previa de las plantillas ---------- */
 .xcard .pvb{margin-top:0}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.pvw{position:fixed;inset:0;z-index:150;background:#F3F6F9;display:flex;flex-direction:column;animation:fadeOnly 180ms var(--ease)}
+.pvw{position:fixed;inset:0;z-index:150;background:#F3F6F9;display:flex;flex-direction:column;transition:opacity 220ms var(--ease),transform 220ms var(--ease)}
+.pvw.enter-from{opacity:0;transform:translateY(12px)}
+.pvw.closing{opacity:0;transform:translateY(8px);transition-duration:160ms}
 .pvw[hidden]{display:none}
 .pvh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;background:var(--navy);color:#fff;box-shadow:0 6px 18px -10px rgba(8,27,51,.6)}
 .pvh .xi{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(140deg,#2EA36B,#16714D);flex:none}
@@ -328,7 +331,20 @@ body{background:
 .pvt .vb{display:inline-block;margin-left:6px;font:700 10.5px/1 var(--f-body);color:var(--warn-ink);background:var(--warn-50);padding:3px 6px;border-radius:999px}
 .pvempty{padding:30px;text-align:center;color:var(--muted)}
 @media (max-width:640px){.pvh{padding:12px}.pvb2{padding:12px}}
-@media (prefers-reduced-motion:reduce){.pvw{animation:none}}
+
+
+/* ---------- movimiento del panel ---------- */
+@keyframes viewFade{from{opacity:.6}}
+@keyframes tankIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rowFlash{from{background-color:#BDE9FB}}
+/* cambio de sección: solo desvanecido (se usa decenas de veces al día) */
+.view.show{animation:viewFade 140ms var(--ease)}
+/* saldo de la tarjeta: la barra se llena una vez al entrar */
+.tank-fill.reveal{animation:tankIn 600ms var(--ease) 120ms both}
+/* menú lateral: el color acompaña el cambio de sección */
+.tab{transition:background-color 150ms ease,color 150ms ease,box-shadow 150ms ease}
+/* fila corregida desde la vista previa: se ilumina y vuelve a su color */
+.pvt tr.flash td{animation:rowFlash 1200ms ease-out}
 </style>
 </head>
 <body>
@@ -548,7 +564,7 @@ function renderResumen(){renderBkWarn();
       '<div class="fig gold"><div class="fl">Recarga sugerida</div><div class="fv">'+C.usd(A.sugerida,0)+'</div><div class="fs">Cubre hasta el '+C.fmtFecha(C.addDays(A.ciclo.fin,30))+' + '+Math.round(A.reserva*100)+'% de reserva, menos el saldo</div></div>'+
       '<div class="fig"><div class="fl">Fecha límite para recargar</div><div class="fv">'+(A.agota?C.fmtCorta(C.addDays(A.agota,-Number(c.alerta_dias_rojo||5))):'—')+'</div><div class="fs">'+(c.alerta_dias_rojo||5)+' días antes de agotar el saldo</div></div>'+
       '<div class="tank"><div class="tank-top"><span>El saldo cubre <b>'+C.nf(Math.min(cover,9.99)*100,0)+'%</b> de lo necesario hasta el cierre del ciclo</span><span><b>'+C.usd(A.saldo)+'</b> de '+C.usd(A.necesarioCiclo,0)+'</span></div>'+
-      '<div class="tank-bar" role="meter" aria-label="Cobertura del saldo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="tank-fill'+(cover<.6?' low':'')+'" style="width:'+pct+'%"></div><div class="tank-tick" style="left:calc(100% - 2px)"></div></div><div class="tank-scale"><span>$0</span><span>Necesario al día 19</span></div></div>'+
+      '<div class="tank-bar" role="meter" aria-label="Cobertura del saldo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="tank-fill'+(cover<.6?' low':'')+(S._tankShown?'':' reveal')+'" style="width:'+pct+'%"></div><div class="tank-tick" style="left:calc(100% - 2px)"></div></div><div class="tank-scale"><span>$0</span><span>Necesario al día 19</span></div></div>'+
     '</div>';
   $('hRec').onclick=function(){recModal();};
   // KPIs ciclo actual vs anterior
@@ -569,6 +585,7 @@ function renderResumen(){renderBkWarn();
   var at=audit().filter(function(x){return x.t!=='info';}).slice(0,6);
   $('atN').textContent=at.length?at.length+' de '+audit().filter(function(x){return x.t!=='info';}).length:'';
   $('atList').innerHTML=at.length?at.map(auditItem).join(''):'<div class="card empty">Sin pendientes. Todo listo para entregar.</div>';
+  if(!S._tankT)S._tankT=setTimeout(function(){S._tankShown=true;},800);
 }
 function chartSaldo(A){
   var d=S.d, hoy=C.hoyISO(), desde=C.addDays(hoy,-90), ev={};
@@ -822,8 +839,10 @@ function pvN(v,d){return v===''||v===null||v===undefined||isNaN(v)?'':C.nf(Numbe
 function pvCols(n,extra){var h='<tr class="col"><th class="rn"><span class="sr">Fila del Excel</span></th>';for(var i=0;i<n;i++)h+='<th>'+String.fromCharCode(65+i)+'</th>';return h+(extra?'<th class="acc"><span class="sr">Corregir</span></th>':'')+'</tr>';}
 function pvRow(r,x,cells){var ed=!!x.id;return '<tr'+(ed?' class="ed'+(x.verif==='pendiente'?' pend':'')+'" tabindex="0" data-cid="'+x.id+'" aria-label="Fila '+r+': abrir la carga para corregirla"':'')+'><td class="rn">'+r+'</td>'+cells+'<td class="acc">'+(ed?'<button class="ibtn" data-cid="'+x.id+'" tabindex="-1" aria-hidden="true">'+ico('edit')+'</button>':'')+'</td></tr>';}
 function td(v,cls){return '<td'+(cls?' class="'+cls+'"':'')+'>'+(v===''||v===null||v===undefined?'':esc(String(v)))+'</td>';}
-function openPV(k,btn){PV.k=k;PV.ret=btn||null;var w=$('pvw');w.hidden=false;document.body.style.overflow='hidden';renderPV();setTimeout(function(){var x=$('pvX');if(x)x.focus();},30);}
-function closePV(){PV.k=null;$('pvw').hidden=true;$('pvw').innerHTML='';document.body.style.overflow='';if(PV.ret&&document.body.contains(PV.ret))PV.ret.focus();}
+function openPV(k,btn){PV.k=k;PV.ret=btn||null;var w=$('pvw');clearTimeout(PV._t);w.classList.remove('closing');w.classList.add('enter-from');w.hidden=false;document.body.style.overflow='hidden';renderPV();void w.offsetWidth;w.classList.remove('enter-from');setTimeout(function(){var x=$('pvX');if(x)x.focus();},30);}
+function closePV(){if(!PV.k)return;PV.k=null;PV.flash=null;var w=$('pvw');w.classList.add('closing');document.body.style.overflow='';if(PV.ret&&document.body.contains(PV.ret))PV.ret.focus();
+  var done=function(e){if(e&&(e.target!==w||e.propertyName!=='opacity'))return;w.removeEventListener('transitionend',done);clearTimeout(PV._t);if(PV.k)return;w.hidden=true;w.classList.remove('closing');w.innerHTML='';};
+  clearTimeout(PV._t);w.addEventListener('transitionend',done);PV._t=setTimeout(done,400);}
 function pvShell(sub,body,cyc){
   var opts=cyc?Array.prototype.map.call($('xCiclo').options,function(o){return '<option value="'+esc(o.value)+'"'+(o.selected?' selected':'')+'>'+esc(o.textContent)+'</option>';}).join(''):'';
   $('pvw').innerHTML='<div class="pvh"><span class="xi">'+ico('excel')+'</span><div class="tt"><h2 id="pvT">Vista previa · '+PV_T[PV.k]+'</h2><p>'+sub+'</p></div>'+
@@ -840,7 +859,9 @@ function renderPV(){
   var sc=$('pvB')?$('pvB').scrollTop:0, c=cfg();
   if(PV.k==='x013')pv013(c);else if(PV.k==='x008')pv008(c);else pvCtl(c);
   if($('pvB'))$('pvB').scrollTop=sc;
+  pvApplyFlash();
 }
+function pvApplyFlash(){if(!PV.flash)return;var cx=S.d.cargas.find(function(y){return y.id===PV.flash.id;});if(!cx||JSON.stringify(cx)===PV.flash.snap)return;var tr=$('pvw').querySelector('tr[data-cid="'+PV.flash.id+'"]');if(tr){tr.classList.add('flash');PV.flash=null;}}
 function pv013(c){
   var cd=cycleData($('xCiclo').value), f=rowsSCP(cd), N=Math.max(18,f.length), sIni=Number(cd.saldoIni||0), body=[], prevQ=null, tC=0,tH=0,tI=0,tP=0;
   for(var i=0;i<N;i++){var r=7+i,tr=Math.min(r,24),x=f[i]||{},H=x.galones===undefined||x.galones===null||x.galones===''?0:Number(x.galones),I=x.valor===undefined||x.valor===null?0:Number(x.valor),Cm=x.montoRecarga?Number(x.montoRecarga):0;
@@ -918,10 +939,12 @@ function pvCtl(c){
     var meta='<div class="pvmeta"><div><span>Hoja</span><b>CONTROL COMBUSTIBLE · TablaCombustible</b></div><div><span>Filas históricas (sin cambios)</span><b>'+(H.last-2)+' filas, de la 3 a la '+H.last+'</b></div><div><span>Filas nuevas de la app</span><b>'+rows.length+(rows.length?', de la '+(H.last+1)+' a la '+(H.last+rows.length):'')+'</b></div><div><span>Propietario</span><b>Lo busca Excel en TablaEstaciones al abrir</b></div></div>';
     pvShell(rows.length+' fila'+(rows.length===1?'':'s')+' nueva'+(rows.length===1?'':'s')+' se agregan al final de TablaCombustible',meta+pend+PV_LEG+'<div class="pvsheet"><table class="pvt"><thead>'+pvCols(21,1)+hd+'</thead><tbody>'+(rows.length?body.join(''):'<tr><td colspan="23" class="pvempty">Todavía no hay cargas nuevas de la app.</td></tr>')+'</tbody></table></div>',false);
     var ae=document.activeElement;if(!ae||ae===document.body||!$('pvw').contains(ae))$('pvX').focus();
+    pvApplyFlash();
   }).catch(function(e){console.error(e);pvShell('No se pudo preparar la vista','<div class="pvempty">'+esc(e.message)+'</div>',false);});
 }
-$('pvw').addEventListener('click',function(e){var t=e.target.closest('[data-cid]');if(!t)return;var x=S.d.cargas.find(function(y){return y.id===t.dataset.cid;});if(x)cargaModal(x);});
-$('pvw').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-cid]')){e.preventDefault();var x=S.d.cargas.find(function(y){return y.id===e.target.dataset.cid;});if(x)cargaModal(x);}});
+function pvEdit(id){var x=S.d.cargas.find(function(y){return y.id===id;});if(!x)return;PV.flash={id:id,snap:JSON.stringify(x)};cargaModal(x);}
+$('pvw').addEventListener('click',function(e){var t=e.target.closest('[data-cid]');if(!t)return;pvEdit(t.dataset.cid);});
+$('pvw').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-cid]')){e.preventDefault();pvEdit(e.target.dataset.cid);}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PV.k&&!$('mbg').classList.contains('open'))closePV();},true);
 /* ---------- respaldo completo de los datos (el plan gratuito no guarda copias) ---------- */
 var BK_KEY='ces_ultimo_respaldo';
