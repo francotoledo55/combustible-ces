@@ -636,7 +636,8 @@ function renderVer(){var l=verLista();VER.l=l;
       '<span class="vflags">'+(x.verif==='verificada'?'<span class="badge b-ok">'+ico('verify')+'Verificada</span>':y.f.map(function(z){return '<span class="badge '+z[0]+'">'+z[1]+'</span>';}).join('')||'<span class="badge b-ok">Sin alertas</span>')+'</span></span><span class="vm">'+C.usd(x.monto)+'<br><span style="font-weight:500;color:var(--muted)">'+C.nf(x.galones,3)+' gal</span></span></button>';}).join('')
     :'<div class="empty" style="padding:28px 12px">'+($('vFil').value==='pendiente'?'No hay cargas por verificar. ¡Todo al día!':'Sin cargas para este filtro')+'</div>';
   renderVerDet();}
-function haciendaURL(x){return 'https://admin.factura.gob.sv/consultaPublica?ambiente=01&codGen='+encodeURIComponent(x.codigo_generacion||'')+'&fechaEmi='+encodeURIComponent(x.fecha||'');}
+function haciendaURL(x){if(x.dte_url&&/^https:\/\/admin\.factura\.gob\.sv\/consultaPublica\?/i.test(x.dte_url))return x.dte_url;/* enlace exacto del QR del ticket */
+  return 'https://admin.factura.gob.sv/consultaPublica?ambiente=01&codGen='+encodeURIComponent(x.codigo_generacion||'')+'&fechaEmi='+encodeURIComponent(x.fecha||'');}
 function copiar(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast(msg);},function(){toast('Copia manual: '+t);});else toast('Copia manual: '+t);}
 function renderVerDet(){var y=(VER.l||[]).find(function(z){return z.x.id===VER.sel;});
   if(!y){$('vDet').innerHTML='<div class="empty" style="padding:40px">Selecciona una carga de la lista.</div>';return;}
