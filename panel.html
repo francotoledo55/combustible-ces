@@ -345,6 +345,15 @@ body{background:
 .tab{transition:background-color 150ms ease,color 150ms ease,box-shadow 150ms ease}
 /* fila corregida desde la vista previa: se ilumina y vuelve a su color */
 .pvt tr.flash td{animation:rowFlash 1200ms ease-out}
+
+/* ---------- Indicadores dentro del panel ---------- */
+.indw{position:relative;background:#F2F5F8;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:420px}
+.indw iframe{display:block;width:100%;border:0;height:var(--indH,calc(100vh - 170px))}
+.indl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--muted);font:600 15px var(--f-body);background:#F2F5F8;transition:opacity 160ms var(--ease)}
+.indw.ready .indl{opacity:0;pointer-events:none}
+.indl i{width:22px;height:22px;border-radius:50%;border:3px solid rgba(13,42,78,.15);border-top-color:var(--cyan);animation:indSpin .8s linear infinite}
+@keyframes indSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.indl i{animation-duration:2.4s}}
 </style>
 </head>
 <body>
@@ -465,7 +474,8 @@ body{background:
     </section>
 
     <!-- CONFIG -->
-    <section class="view" id="v-config">
+    <section class="view" id="v-indicadores" aria-label="Indicadores"><div class="indw" id="indW"><div class="indl" id="indL" role="status"><i aria-hidden="true"></i>Preparando indicadores…</div></div></section>
+<section class="view" id="v-config">
       <div class="grid g2">
         <form class="card" id="fCfg1"><h3 style="margin-bottom:12px">Encabezados de las plantillas</h3>
           <label class="fld"><span>Nombre del encargado (SCP-FOR-013, C3)</span><input name="encargado_013"></label>
@@ -502,7 +512,7 @@ body{background:
 var $=function(id){return document.getElementById(id);}, C=window.CES, ico=C.ico, esc=C.esc;
 var S={ses:null,d:null,view:'resumen',charts:{},timer:null};
 var PAGES={resumen:['Resumen y anticipación','Saldo de la tarjeta en tiempo real y cuándo recargar','grid'],cargas:['Cargas de combustible','Todas las cargas registradas por el personal','list'],verificacion:['Verificación de tickets','Compara cada carga con el ticket físico y márcala como verificada','verify'],mapa:['Mapa de cargas','Dónde se colocó el combustible, según el GPS del teléfono','map'],recargas:['Recargas de la tarjeta','Dinero acreditado a la tarjeta de flota','card'],
-  excel:['Plantillas Excel','SCP-FOR-013, SCP-FOR-008 y CONTROL COMBUSTIBLE, fieles al formato original','excel'],auditoria:['Auditoría de datos','Inconsistencias que conviene corregir antes de entregar','shield'],cambios:['Historial de cambios','Quién registró, corrigió o anuló cada carga, cuándo y por qué','clock'],catalogos:['Catálogos','Vehículos, personal y estaciones','users'],config:['Configuración','Encabezados de las plantillas y umbrales de alerta','gear']};
+  excel:['Plantillas Excel','SCP-FOR-013, SCP-FOR-008 y CONTROL COMBUSTIBLE, fieles al formato original','excel'],auditoria:['Auditoría de datos','Inconsistencias que conviene corregir antes de entregar','shield'],cambios:['Historial de cambios','Quién registró, corrigió o anuló cada carga, cuándo y por qué','clock'],catalogos:['Catálogos','Vehículos, personal y estaciones','users'],config:['Configuración','Encabezados de las plantillas y umbrales de alerta','gear'],indicadores:['Indicadores','Gráficos de consumo, rendimiento, estaciones y alertas, con los datos del panel','trend']};
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show');},3600);}
 function cfg(){return (S.d&&S.d.config)||{};}
 function vehOf(p){return (S.d.vehiculos||[]).find(function(v){return v.placa===p;})||{};}
@@ -523,14 +533,15 @@ function reload(silent){return C.rpc('admin_datos',{p_id:S.ses.id,p_pin:S.ses.pi
 function boot(){
   $('vLogin').hidden=true;$('vApp').hidden=false;
   var cap={resumen:'Panel',excel:'Entregables',catalogos:'Administración'};
-  $('nav').innerHTML=Object.keys(PAGES).map(function(k){return (cap[k]?'<div class="s-cap">'+cap[k]+'</div>':'')+'<button class="tab" data-v="'+k+'">'+ico(PAGES[k][2])+PAGES[k][0].split(' y ')[0].replace('Cargas de combustible','Cargas').replace('Recargas de la tarjeta','Recargas').replace('Auditoría de datos','Auditoría').replace('Mapa de cargas','Mapa').replace('Verificación de tickets','Verificación')+(k==='auditoria'?'<span class="cnt" id="audCnt">0</span>':k==='cambios'?'<span class="cnt" id="chgCnt">0</span>':k==='verificacion'?'<span class="cnt" id="verCnt">0</span>':k==='catalogos'?'<span class="cnt" id="estCnt" hidden>0</span>':'')+'</button>';}).join('');
-  var rb=$('nav').querySelector('.tab[data-v="resumen"]');if(rb)rb.insertAdjacentHTML('afterend','<a class="tab" href="indicadores.html" style="text-decoration:none">'+ico('trend')+'Indicadores<span class="cnt" style="background:rgba(0,174,239,.25);color:#fff">17</span></a>');
+  $('nav').innerHTML=Object.keys(PAGES).filter(function(k){return k!=='indicadores';}).map(function(k){return (cap[k]?'<div class="s-cap">'+cap[k]+'</div>':'')+'<button class="tab" data-v="'+k+'">'+ico(PAGES[k][2])+PAGES[k][0].split(' y ')[0].replace('Cargas de combustible','Cargas').replace('Recargas de la tarjeta','Recargas').replace('Auditoría de datos','Auditoría').replace('Mapa de cargas','Mapa').replace('Verificación de tickets','Verificación')+(k==='auditoria'?'<span class="cnt" id="audCnt">0</span>':k==='cambios'?'<span class="cnt" id="chgCnt">0</span>':k==='verificacion'?'<span class="cnt" id="verCnt">0</span>':k==='catalogos'?'<span class="cnt" id="estCnt" hidden>0</span>':'')+'</button>';}).join('');
+  var rb=$('nav').querySelector('.tab[data-v="resumen"]');if(rb)rb.insertAdjacentHTML('afterend','<button class="tab" data-v="indicadores">'+ico('trend')+'Indicadores<span class="cnt" style="background:rgba(0,174,239,.25);color:#fff">17</span></button>');
   $('nav').addEventListener('click',function(e){var b=e.target.closest('.tab');if(b&&b.dataset.v)go(b.dataset.v);});
   $('btnRef').innerHTML=ico('refresh')+'Actualizar';$('btnRef').onclick=function(){reload();};
   $('btnNewRec').innerHTML=ico('plus')+'Registrar recarga';$('btnNewRec').onclick=function(){recModal();};
   ['btnNewVeh','btnNewPer','btnNewEst'].forEach(function(b){$(b).innerHTML=ico('plus')+'Agregar';});
   $('btnNewVeh').onclick=function(){vehModal({});};$('btnNewPer').onclick=function(){perModal({});};$('btnNewEst').onclick=function(){estModal({});};
   var h=(location.hash||'').slice(1);go(PAGES[h]?h:'resumen');renderAll();
+  setTimeout(indFrame,30);
   clearInterval(S.timer);S.timer=setInterval(function(){if(document.visibilityState==='visible')reload(true);},60000);
   S.live=true;foot();
 }
@@ -538,11 +549,11 @@ function foot(){$('sFoot').innerHTML='<div class="row"><span class="live'+(S.liv
 function go(v){S.view=v;location.hash=v;document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===v);t.setAttribute('aria-current',t.dataset.v===v?'page':'false');});
   document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('show',x.id==='v-'+v);});
   $('phT').textContent=PAGES[v][0];$('phP').textContent=PAGES[v][1];$('phIco').innerHTML=ico(PAGES[v][2]);renderView();}
-function renderAll(){fillCycleSelects();renderView();if(typeof PV!=='undefined'&&PV.k)renderPV();var a=audit();var n=a.filter(function(x){return x.t==='bad';}).length;var el=$('audCnt');if(el){el.textContent=a.length;el.classList.toggle('hot',n>0);}
+function renderAll(){fillCycleSelects();if(typeof IND!=='undefined'){IND.dirty=true;}renderView();if(typeof PV!=='undefined'&&PV.k)renderPV();var a=audit();var n=a.filter(function(x){return x.t==='bad';}).length;var el=$('audCnt');if(el){el.textContent=a.length;el.classList.toggle('hot',n>0);}
   var vp=S.d.cargas.filter(function(x){return x.verif==='pendiente'&&!x.anulada;}).length,vc=$('verCnt');if(vc){vc.textContent=vp;vc.classList.toggle('hot',vp>0);}
   var en=S.d.estaciones.filter(function(e){return e.estado==='nueva';}).length,ecn=$('estCnt');if(ecn){ecn.textContent=en;ecn.hidden=!en;ecn.classList.toggle('hot',en>0);}
   var rc=recientes(7);var ec=$('chgCnt');if(ec){ec.textContent=rc.length;ec.classList.toggle('hot',rc.some(function(x){return x.origen==='campo';}));}}
-function renderView(){if(!S.d)return;({resumen:renderResumen,cargas:renderCargas,verificacion:renderVer,mapa:renderMapa,recargas:renderRec,excel:renderExcel,auditoria:renderAudit,cambios:renderHist,catalogos:renderCat,config:renderCfg})[S.view]();}
+function renderView(){if(!S.d)return;({indicadores:renderInd,resumen:renderResumen,cargas:renderCargas,verificacion:renderVer,mapa:renderMapa,recargas:renderRec,excel:renderExcel,auditoria:renderAudit,cambios:renderHist,catalogos:renderCat,config:renderCfg})[S.view]();}
 
 /* ---------- RESUMEN ---------- */
 function renderResumen(){renderBkWarn();
@@ -946,6 +957,21 @@ function pvEdit(id){var x=S.d.cargas.find(function(y){return y.id===id;});if(!x)
 $('pvw').addEventListener('click',function(e){var t=e.target.closest('[data-cid]');if(!t)return;pvEdit(t.dataset.cid);});
 $('pvw').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-cid]')){e.preventDefault();pvEdit(e.target.dataset.cid);}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PV.k&&!$('mbg').classList.contains('open'))closePV();},true);
+/* ---------- Indicadores incrustados: reciben los datos que el panel ya cargó ---------- */
+var IND={f:null,ready:false,dirty:true};
+function indFrame(){
+  if(IND.f||!S.d)return IND.f;
+  var f=document.createElement('iframe');f.src='indicadores.html?embed=1';f.title='Indicadores de consumo de combustible';f.setAttribute('loading','eager');
+  IND.f=f;$('indW').appendChild(f);indSize();return f;
+}
+function indPush(){
+  if(!IND.f||!IND.ready||!S.d)return;
+  try{IND.f.contentWindow.postMessage({type:'ces-datos',d:S.d},location.origin);IND.dirty=false;setTimeout(function(){$('indW').classList.add('ready');},60);}catch(e){console.error(e);}
+}
+function indSize(){var w=$('indW');if(!w||!w.offsetParent)return;var top=w.getBoundingClientRect().top;w.style.setProperty('--indH',Math.max(420,window.innerHeight-top-16)+'px');}
+window.addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;if(e.data.type==='ces-ind-ready'&&IND.f&&e.source===IND.f.contentWindow){IND.ready=true;indPush();}});
+window.addEventListener('resize',function(){if(S.view==='indicadores')indSize();});
+function renderInd(){indFrame();indSize();if(IND.dirty)indPush();}
 /* ---------- respaldo completo de los datos (el plan gratuito no guarda copias) ---------- */
 var BK_KEY='ces_ultimo_respaldo';
 function bkLast(){try{return localStorage.getItem(BK_KEY);}catch(e){return null;}}
