@@ -1,0 +1,28 @@
+# Evita que Supabase (plan gratuito) pause la base de datos por inactividad.
+# Hace una consulta mínima cada 3 días. No imprime datos: solo el código HTTP.
+name: Mantener activa la base de datos
+on:
+  schedule:
+    - cron: "17 14 */3 * *"   # cada 3 días, 8:17 a. m. hora de El Salvador
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consulta mínima a Supabase
+        run: |
+          URL=$(grep -o 'https://[a-z]*\.supabase\.co' common.js | head -1)
+          KEY=$(grep -o 'eyJ[A-Za-z0-9_.-]*' common.js | head -1)
+          for i in 1 2 3; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$URL/rest/v1/rpc/campo_personal" \
+              -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}')
+            echo "Intento $i: HTTP $CODE"
+            [ "$CODE" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "La base de datos no respondió. Revisa si el proyecto está pausado en supabase.com."
+          exit 1
