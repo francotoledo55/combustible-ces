@@ -1478,7 +1478,15 @@ $('btnReadNow').addEventListener('click',function(ev){ if(CLOUD.timer){ ev.stopI
 /* Arranque: si hay un Excel enlazado y el permiso sigue vigente, se lee directo; si no, se muestran los datos incluidos y se ofrece reconectar. */
 /* modo incrustado: el panel entrega los mismos datos que ya cargó (sin contraseña ni segunda lectura al servidor) */
 var EMB=document.documentElement.classList.contains('embed');
-function cesEmbedData(d){ try{ var first=!all.length; if(!load(cloudWB(d),'Datos del panel',{keep:!first,live:!first})) return; live.read=new Date(); $('liveFile').textContent='Datos del panel'; document.documentElement.classList.add('ready'); }catch(e){ console.error(e); } }
+/* las dos librerías vienen de internet; si fallaron (sin señal la primera vez) se reintentan al recibir datos de nuevo */
+var LIBS={xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',chart:'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js'};
+function needLib(ok,url){ return ok()?Promise.resolve():new Promise(function(res,rej){ var sc=document.createElement('script'); sc.src=url; sc.onload=function(){ ok()?res():rej(new Error('lib')); }; sc.onerror=function(){ sc.remove(); rej(new Error('lib')); }; document.head.appendChild(sc); }); }
+function embMsg(t){ var el=$('embLoad'); if(el) el.innerHTML=t; }
+function cesEmbedData(d){
+  needLib(function(){ return typeof XLSX!=='undefined'; },LIBS.xlsx).then(function(){ return needLib(function(){ return typeof Chart!=='undefined'; },LIBS.chart); }).then(function(){
+    var first=!all.length; if(!load(cloudWB(d),'Datos del panel',{keep:!first,live:!first})) return; live.read=new Date(); $('liveFile').textContent='Datos del panel'; document.documentElement.classList.add('ready');
+  }).catch(function(e){ console.warn('Indicadores sin librerías:',e); if(!all.length) embMsg('<span style="max-width:420px;text-align:center;line-height:1.5">No se pudieron preparar los indicadores porque falta conexión a internet.<br>Revisa la señal y toca <b>Actualizar</b> en el panel para reintentar.</span>'); });
+}
 window.cesEmbedData=cesEmbedData;
 if(EMB){ window.addEventListener('message',function(e){ if(e.origin!==location.origin||!e.data||e.data.type!=='ces-datos') return; cesEmbedData(e.data.d); });
   try{ if(window.parent&&window.parent!==window) window.parent.postMessage({type:'ces-ind-ready'},location.origin); }catch(e){} }
