@@ -55,7 +55,7 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 85% -10%,rgba(0,174,239,.18),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(201,162,39,.16),transparent 60%),linear-gradient(160deg,var(--navy-900),var(--navy) 60%,#123A66)}
 .lcard{width:min(440px,100%);background:#fff;border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);overflow:hidden}
 .lcard .top{padding:22px 24px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
-.lcard .top img{height:38px}
+.lcard .top img{height:46px;width:auto}
 .lcard .top h1{font-size:18px}.lcard .top p{margin:0;color:var(--muted);font-size:13.5px}
 .lcard form{padding:20px 24px 24px}
 .fld{display:block;margin-bottom:12px}
@@ -212,7 +212,7 @@ td.wrap{white-space:normal;min-width:180px}
 @media (max-width:1024px){
   :root{--side:0px}
   .side{position:sticky;top:0;width:100%;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 10px;gap:8px;height:auto}
-  .s-brand{padding:0;flex:0 0 auto}.s-title,.s-cap,.s-foot{display:none}.s-logo img{height:26px}
+  .s-brand{padding:0;flex:0 0 auto}.s-title,.s-cap,.s-foot{display:none}.s-logo img{height:auto;width:100%;max-height:52px;object-fit:contain}
   .s-nav{flex-direction:row;padding:0}.tab{white-space:nowrap}
   .g2{grid-template-columns:1fr}
 }
@@ -291,7 +291,7 @@ body{background:
 
 <section class="login" id="vLogin">
   <div class="lcard">
-    <div class="top"><img src="logo.png" alt="Constructora El Salvador"><div><h1>Panel de combustible</h1><p>Saldo, anticipación y plantillas Excel</p></div></div>
+    <div class="top"><img src="logo-lab.png" alt="Laboratorio de Suelos y Materiales · Constructora El Salvador"><div><h1>Panel de combustible</h1><p>Saldo, anticipación y plantillas Excel</p></div></div>
     <form id="fLogin" autocomplete="off">
       <label class="fld"><span>Usuario administrador</span><select id="lUser" required></select></label>
       <label class="fld"><span>Contraseña</span><input id="lPin" type="password" maxlength="64" required autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
@@ -303,7 +303,7 @@ body{background:
 
 <div id="vApp" hidden>
   <aside class="side" aria-label="Navegación">
-    <div class="s-brand"><div class="s-logo"><img src="logo.png" alt="Constructora El Salvador"></div><div class="s-title"><h1>Combustible CES</h1><p>Tarjeta de flota · Calidad</p></div></div>
+    <div class="s-brand"><div class="s-logo"><img src="logo-lab.png" alt="Laboratorio de Suelos y Materiales · Constructora El Salvador"></div><div class="s-title"><h1>Combustible CES</h1><p>Tarjeta de flota · Calidad</p></div></div>
     <nav class="s-nav" id="nav"></nav>
     <div class="s-foot" id="sFoot"></div>
   </aside>
