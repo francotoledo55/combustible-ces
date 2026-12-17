@@ -842,7 +842,7 @@ function renderResumen(){renderBkWarn();
   var ppg=cur.galones?cur.gasto/cur.galones:0, pppg=prev.galones?prev.gasto/prev.galones:0;
   $('kpis').innerHTML=[
     ['money','n','Gasto del ciclo actual',C.usd(cur.gasto),'Proyección al cierre <b>'+C.usd(proy,0)+'</b> '+dl(proy,prev.gasto)],
-    ['drop','','Galones del ciclo',C.nf(cur.galones,1)+'<small>gal</small>',cur.n+' cargas · anterior '+C.nf(prev.galones,1)+' gal'],
+    ['drop','','Galones del ciclo',C.nf(cur.galones,3)+'<small>gal</small>',cur.n+' cargas · anterior '+C.nf(prev.galones,3)+' gal'],
     ['tag','g','Precio promedio',C.usd(ppg,3)+'<small>/gal</small>','Ciclo anterior '+C.usd(pppg,3)+' '+dl(ppg,pppg)],
     ['alert','r','Hallazgos de auditoría',audit().filter(function(x){return x.t!=='info'&&auditCiclo(x,C.cicloInicio(C.hoyISO()));}).length+'<small>en este ciclo</small>','<a href="#auditoria" class="tlink">Ver auditoría</a>']
   ].map(function(k){return '<div class="card kpi"><div class="kt"><span class="ki '+k[1]+'">'+ico(k[0]==='money'?'card':k[0])+'</span>'+k[2]+'</div><div class="kv num">'+k[3]+'</div><div class="ks">'+k[4]+'</div></div>';}).join('');
@@ -1138,7 +1138,7 @@ function fechaHora(t){var d=new Date(t);return C.fmtFecha(d.getFullYear()+'-'+('
 function renderExcel(){
   var clave=$('xCiclo').value; if(!clave)return; var I=cicloInfo(clave), cd=I.cd, k=cd.k;
   var gal=cd.cargas.reduce(function(a,x){return a+Number(x.galones);},0), mon=cd.cargas.reduce(function(a,x){return a+Number(x.monto);},0);
-  $('xInfo').textContent=cd.cargas.length+' cargas · '+C.nf(gal,1)+' gal · '+C.usd(mon)+' · saldo inicial '+C.usd(cd.saldoIni);
+  $('xInfo').textContent=cd.cargas.length+' cargas · '+C.nf(gal,3)+' gal · '+C.usd(mon)+' · saldo inicial '+C.usd(cd.saldoIni);
   /* estado del ciclo */
   var st,stc,stx;
   if(I.hist){st='Histórico';stc='hist';stx='Ciclo anterior a la app: sus hojas ya están en tus plantillas originales.';}
@@ -1199,7 +1199,7 @@ function zipCiclo(clave,fs){var cd=cycleData(clave),z=new JSZip();fs.forEach(fun
   return z.generateAsync({type:'uint8array',compression:'DEFLATE'}).then(function(u){dl(u,'Ciclo_N'+cd.k.numero+'_'+fileName(cd.k.hoja)+'_Combustible_CES.zip','application/zip');try{localStorage.setItem(ZIP_KEY+clave,cicloHash(cd));}catch(e){}return fs;});}
 function entregarModal(clave){var I=cicloInfo(clave),cd=I.cd,k=cd.k,gal=cd.cargas.reduce(function(a,x){return a+Number(x.galones);},0),mon=cd.cargas.reduce(function(a,x){return a+Number(x.monto);},0);
   openM('<h3 id="mT">Marcar como entregado: '+esc(k.hoja)+'</h3><p class="sub">Bitácora N° '+k.numero+' · del '+C.fmtFecha(k.inicio)+' al '+C.fmtFecha(k.fin)+'</p>'+
-    '<div class="ent-sum"><div><span>Cargas</span><b>'+cd.cargas.length+'</b></div><div><span>Galones</span><b>'+C.nf(gal,1)+'</b></div><div><span>Monto</span><b>'+C.usd(mon)+'</b></div></div>'+
+    '<div class="ent-sum"><div><span>Cargas</span><b>'+cd.cargas.length+'</b></div><div><span>Galones</span><b>'+C.nf(gal,3)+'</b></div><div><span>Monto</span><b>'+C.usd(mon)+'</b></div></div>'+
     (I.pend.length?'<div class="msg warn">'+ico('alert')+'<span><b>'+I.pend.length+' carga(s) sin verificar.</b> Puedes entregar igual; quedará anotado en el registro.</span></div>':'')+
     (I.neg?'<div class="msg warn">'+ico('alert')+'<span><b>El saldo queda negativo el '+C.fmtFecha(I.neg)+'.</b> Revisa si falta una recarga antes de entregar.</span></div>':'')+
     (I.bad?'<div class="msg warn">'+ico('alert')+'<span><b>'+I.bad+' error(es) en la auditoría del ciclo.</b></span></div>':'')+
