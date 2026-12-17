@@ -273,6 +273,9 @@ td.wrap{white-space:normal;min-width:180px}
 .mrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.mrow b{font-variant-numeric:tabular-nums}
 .leaflet-popup-content{font:13.5px/1.45 'Source Sans 3',system-ui,sans-serif;color:#13202F}.leaflet-popup-content b{color:#0D2A4E}
 .b-chg{background:var(--gold-50);color:var(--gold-700)}
+.b-loc{background:#E7ECF3;color:var(--navy)}
+.vdist{grid-column:1/-1;margin:-6px 0 10px;display:flex;gap:6px;align-items:flex-start;font-size:13.5px;line-height:1.4}.vdist svg{width:16px;height:16px;flex-shrink:0;margin-top:1px}
+.vdist.ok{color:var(--ok)}.vdist.far{color:var(--warn);font-weight:600}.vdist.neu{color:var(--muted)}.vdist.learn{color:var(--navy)}
 .tl{list-style:none;margin:10px 0 0;padding:0;border-left:2px solid var(--line)}.tl li{position:relative;padding:0 0 14px 16px}.tl li::before{content:'';position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--cyan)}.tl li.anul::before{background:var(--bad)}.tl li.reg::before{background:var(--ok)}.tl .h{font-size:13px;color:var(--muted)}
 .empty{color:var(--faint);text-align:center;padding:22px;font-size:14px}
 .method{font-size:13px;color:var(--muted);background:#FAFBFC;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.55}
@@ -619,7 +622,7 @@ body{background:
         <div class="card"><div class="ch-h"><div><h3>Vehículos y equipos</h3><p>"Equipo" llena la columna E de la bitácora</p></div><button class="btn btn-sm btn-navy" id="btnNewVeh"></button></div><div class="tscroll" style="max-height:52vh"><table><thead><tr><th>Placa</th><th>Equipo / vehículo</th><th>Combustible</th><th>Proyecto</th><th>Estado</th><th></th></tr></thead><tbody id="tVeh"></tbody></table></div></div>
         <div class="card"><div class="ch-h"><div><h3>Personal</h3><p>Usuarios de la app y su PIN</p></div><button class="btn btn-sm btn-navy" id="btnNewPer"></button></div><div class="tscroll" style="max-height:52vh"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody id="tPer"></tbody></table></div></div>
       </div>
-      <div class="card" style="margin-top:16px"><div class="ch-h"><div><h3>Estaciones de servicio</h3><p>El propietario llena la columna PROPIETARIO del control</p></div><button class="btn btn-sm btn-navy" id="btnNewEst"></button></div><div class="tscroll" style="max-height:44vh"><table><thead><tr><th>Estación</th><th>Propietario (razón social)</th><th>Estado</th><th></th></tr></thead><tbody id="tEst"></tbody></table></div></div>
+      <div class="card" style="margin-top:16px"><div class="ch-h"><div><h3>Estaciones de servicio</h3><p>El propietario llena la columna PROPIETARIO del control</p></div><button class="btn btn-sm btn-navy" id="btnNewEst"></button></div><div class="tscroll" style="max-height:44vh"><table><thead><tr><th>Estación</th><th>Propietario (razón social)</th><th>Ubicación</th><th>Estado</th><th></th></tr></thead><tbody id="tEst"></tbody></table></div></div>
     </section>
 
     <!-- CONFIG -->
@@ -993,7 +996,7 @@ function renderVerDet(){var y=(VER.l||[]).find(function(z){return z.x.id===VER.s
     '</div><div class="mgrid">'+vf('fecha','Fecha','date')+'<label class="fld"><span>Placa</span><select name="placa">'+veh+'</select></label>'+
       vf('monto','Valor total ($)','num2')+vf('galones','Galones','num3')+
       '<p class="vnote full" style="grid-column:1/-1;margin:-4px 0 10px">Precio resultante: <b>'+C.usd(ppg,3)+'/gal</b>'+(leido(x,'precio')?' · precio leído del ticket: '+C.usd(Number(leido(x,'precio').v),3):'')+'</p>'+
-      vf('codigo_generacion','Código de generación','mono')+vf('sello_recepcion','Sello de recepción','mono')+vf('estacion','Estación','txt')+
+      vf('codigo_generacion','Código de generación','mono')+vf('sello_recepcion','Sello de recepción','mono')+vf('estacion','Estación','txt')+vDist(x)+
       (estNueva(x.estacion)?'<p class="vnote" style="grid-column:1/-1;margin:-6px 0 10px;color:var(--gold-700)">Estación nueva registrada desde campo. Apruébala, renómbrala o únela con una existente en <a href="#catalogos" data-goest="1">Catálogos</a>.</p>':'')+
       '<label class="fld full"><span>Motivo si corriges algo (queda en el historial)</span><input name="_motivo" value="Corregido contra ticket original"></label>'+
     '</div><div class="vfoot">'+(ver?'<button type="button" class="btn btn-line" id="vUn">Retirar verificación</button><span class="sp"></span><button class="btn btn-navy" id="vSave">'+ico('check')+'Guardar corrección</button>':
@@ -1015,7 +1018,7 @@ function renderVerDet(){var y=(VER.l||[]).find(function(z){return z.x.id===VER.s
   }).catch(function(e){ph.innerHTML='<span class="vnote">'+esc(e.message)+'</span>';delete VER.adj[x.id];});
 }
 function verEstado(x,estado){return C.rpc('admin_verificar',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:x.id,p_estado:estado}).then(function(r){if(!r.ok){toast(r.error);return false;}
-  x.verif=r.verif;x.verif_por=r.verif_por;x.verif_at=r.verif_at;return reload(true).then(function(){return true;});}).catch(function(e){toast(e.message);return false;});}
+  x.verif=r.verif;x.verif_por=r.verif_por;x.verif_at=r.verif_at;if(r.estacion_ubicada)toast('Se guardó la ubicación de '+x.estacion+' con el GPS de esta carga');return reload(true).then(function(){return true;});}).catch(function(e){toast(e.message);return false;});}
 function verGuardar(x,form){var o=formObj(form),mot=(o._motivo||'').trim();delete o._motivo;
   Object.keys(o).forEach(function(k){var a=String(o[k]===null?'':o[k]).trim(),b=String(x[k]===null||x[k]===undefined?'':x[k]).trim();
     if(k==='monto'||k==='galones'){if(a!==''&&Math.abs(Number(a)-Number(b))<1e-9)delete o[k];}else if(a.toUpperCase()===b.toUpperCase())delete o[k];});
@@ -1028,7 +1031,7 @@ function verGuardar(x,form){var o=formObj(form),mot=(o._motivo||'').trim();delet
   var p=cambia?C.rpc('admin_guardar',{p_id:S.ses.id,p_pin:S.ses.pin,p_tabla:'cargas',f:Object.assign({id:x.id,_motivo:mot},o)}).then(function(r){if(!r.ok)throw new Error(r.error);}):Promise.resolve();
   p.then(function(){if(ver)return reload(true).then(function(){toast('Corrección guardada');});
       return C.rpc('admin_verificar',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:x.id,p_estado:'verificada'}).then(function(r){if(!r.ok)throw new Error(r.error);
-        if(sig&&$('vFil').value==='pendiente')VER.sel=sig.x.id;return reload(true).then(function(){toast(cambia?'Corregida y verificada':'Verificada');});});})
+        if(sig&&$('vFil').value==='pendiente')VER.sel=sig.x.id;return reload(true).then(function(){toast((cambia?'Corregida y verificada':'Verificada')+(r.estacion_ubicada?' · se guardó la ubicación de '+(o.estacion||x.estacion):''));});});})
    .catch(function(e){toast(e.message);}).then(function(){if($('vSave'))$('vSave').disabled=false;});}
 $('vList').addEventListener('click',function(e){var b=e.target.closest('[data-vs]');if(!b)return;VER.sel=b.dataset.vs;document.querySelectorAll('.vit').forEach(function(z){z.classList.toggle('on',z===b);});renderVerDet();});
 $('vDet').addEventListener('click',function(e){var b=e.target.closest('[data-vh]');if(b){histModal(S.d.cargas.find(function(c){return c.id===b.dataset.vh;}));return;}if(e.target.closest('[data-goest]')){e.preventDefault();go('catalogos');}});
@@ -1598,7 +1601,9 @@ function audit(){
   });
   var porEst={};all.forEach(function(x){if(x.lat!==null&&x.lat!==undefined&&x.estacion)(porEst[x.estacion]=porEst[x.estacion]||[]).push(x);});
   function med(a){a=a.slice().sort(function(p,q){return p-q;});return a[Math.floor(a.length/2)];}
-  Object.keys(porEst).forEach(function(k){var a=porEst[k];if(a.length<2)return;var cl=med(a.map(function(x){return x.lat;})),cg=med(a.map(function(x){return x.lng;}));
+  Object.keys(porEst).forEach(function(k){var a=porEst[k],es=estPorNombre(k);
+    if(es&&es.lat!=null){a.forEach(function(x){var d=km(Number(es.lat),Number(es.lng),x.lat,x.lng);if(d>2)out.push({t:'warn',x:x,h:'Ubicación lejos de la estación declarada',d:C.fmtFecha(x.fecha)+' · '+x.placa+' · '+x.personal+' · a '+C.nf(d,1)+' km de '+k});});return;}
+    if(a.length<2)return;var cl=med(a.map(function(x){return x.lat;})),cg=med(a.map(function(x){return x.lng;}));
     a.forEach(function(x){var d=km(cl,cg,x.lat,x.lng);if(d>2)out.push({t:'warn',x:x,h:'Ubicación lejos de la estación declarada',d:C.fmtFecha(x.fecha)+' · '+x.placa+' · '+x.personal+' · a '+C.nf(d,1)+' km del punto habitual de '+k});});});
   all.forEach(function(x){if(x.origen==='app'&&(x.lat===null||x.lat===undefined))out.push({t:'warn',x:x,h:'Carga de la app sin ubicación GPS',d:C.fmtFecha(x.fecha)+' · '+x.placa+' · '+x.personal});
     else if(x.gps_precision_m&&x.gps_precision_m>150)out.push({t:'info',x:x,h:'Ubicación GPS con poca precisión',d:C.fmtFecha(x.fecha)+' · '+x.placa+' · ±'+Math.round(x.gps_precision_m)+' m'});});
@@ -1676,12 +1681,39 @@ function histModal(x){
 }
 
 /* ---------- CATALOGOS ---------- */
+/* ---------- ubicación de estaciones ---------- */
+function estPorNombre(n){return (S.d.estaciones||[]).find(function(e){return e.nombre===n;})||null;}
+function fmtDistKm(k){return k<1?Math.round(k*100)*10+' m':C.nf(k,k<10?1:0)+' km';}
+function estLocBadge(e){if(e.lat==null)return '<span class="badge b-neu">Sin ubicación</span>';
+  return '<a class="badge '+(e.coord_origen==='manual'?'b-loc':'b-app')+'" href="https://www.google.com/maps?q='+e.lat+','+e.lng+'" target="_blank" rel="noopener" title="Abrir en Google Maps">'+(e.coord_origen==='manual'?'Fijada a mano':'Tomada de una carga')+'</a>';}
+function estLocModal(e){if(!e)return;var tiene=e.lat!=null;
+  openM('<h3 id="mT">Ubicación · '+esc(e.nombre)+'</h3><p class="sub">'+(tiene?'Actual: <a href="https://www.google.com/maps?q='+e.lat+','+e.lng+'" target="_blank" rel="noopener">'+Number(e.lat).toFixed(5)+', '+Number(e.lng).toFixed(5)+'</a> · '+(e.coord_origen==='manual'?'fijada a mano':'tomada del GPS de una carga verificada'):'Esta estación aún no tiene ubicación. Se guardará sola con la primera carga verificada que tenga buen GPS, o puedes fijarla aquí.')+'</p>'+
+    '<form id="mf"><div class="mgrid"><label class="fld full"><span>Coordenadas o enlace de Google Maps</span><input name="loc" id="eLoc" placeholder="Ej. 13.69290, -89.21820" autocomplete="off"></label>'+
+    '<p class="vnote" style="grid-column:1/-1;margin:-4px 0 6px">En Google Maps mantén presionado el punto de la gasolinera y copia los números que aparecen arriba. También sirve el enlace largo que tiene "@13.69…,-89.21…". El enlace corto (maps.app.goo.gl) no trae coordenadas.</p></div>'+
+    '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><span style="flex:1"></span>'+(tiene?'<button type="button" class="btn btn-line" id="eLocDel">Quitar ubicación</button>':'')+
+    '<button type="button" class="btn btn-line" id="eLocGps">'+ico('pin')+'Usar mi ubicación actual</button><button class="btn btn-pri">'+ico('check')+'Guardar</button></div></form>');
+  $('mC').onclick=closeM;
+  function run(v,msg){return C.rpc('admin_estacion',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'ubicar',p_nombre:e.nombre,p_nuevo:v}).then(function(r){if(!r.ok)return toast(r.error);toast(msg);closeM();reload(true);}).catch(function(x){toast(x.message);});}
+  $('mf').onsubmit=function(ev){ev.preventDefault();var v=$('eLoc').value.trim();if(!v)return toast('Pega las coordenadas o usa tu ubicación actual');run(v,'Ubicación guardada');};
+  if($('eLocDel'))$('eLocDel').onclick=function(){run('','Ubicación quitada');};
+  $('eLocGps').onclick=function(){var b=this;if(!navigator.geolocation)return toast('Este navegador no permite obtener la ubicación');b.disabled=true;
+    navigator.geolocation.getCurrentPosition(function(p){b.disabled=false;var acc=Math.round(p.coords.accuracy);$('eLoc').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
+      toast(acc>60?'Precisión baja (±'+acc+' m): úsala solo si estás en la gasolinera y a cielo abierto':'Ubicación lista (±'+acc+' m). Toca Guardar.');},
+      function(){b.disabled=false;toast('No se pudo obtener tu ubicación. Revisa el permiso del navegador.');},{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
+}
+function vDist(x){if(x.lat==null||!x.estacion)return '';var e=estPorNombre(x.estacion);if(!e)return '';
+  if(e.lat==null){return (x.verif!=='verificada'&&(x.gps_precision_m==null||x.gps_precision_m<=60))?'<p class="vdist learn">'+ico('pin')+'<span>Esta estación aún no tiene ubicación: al verificar, se guardará la del GPS de esta carga.</span></p>':'';}
+  var d=km(Number(e.lat),Number(e.lng),x.lat,x.lng);
+  if(d<=0.3)return '<p class="vdist ok">'+ico('check')+'<span>El GPS de la carga coincide con la estación (a '+fmtDistKm(d)+').</span></p>';
+  if(d<=2)return '<p class="vdist neu">'+ico('pin')+'<span>El GPS de la carga quedó a '+fmtDistKm(d)+' de la estación.</span></p>';
+  return '<p class="vdist far">'+ico('alert')+'<span>El GPS de la carga quedó a '+fmtDistKm(d)+' de esta estación. Revisa que la estación sea la correcta.</span></p>';}
 function renderCat(){
   $('tVeh').innerHTML=S.d.vehiculos.map(function(v){return '<tr><td><b>'+esc(v.placa)+'</b></td><td>'+(v.equipo?esc(v.equipo):'<span class="badge b-warn">Completar</span>')+'</td><td>'+esc(v.combustible)+'</td><td>'+esc(v.proyecto||'')+'</td><td>'+(v.activo?'<span class="badge b-ok">Activo</span>':'<span class="badge b-neu">Inactivo</span>')+'</td><td><button class="ibtn" data-veh="'+esc(v.placa)+'" aria-label="Editar vehículo">'+ico('edit')+'</button></td></tr>';}).join('');
   $('tPer').innerHTML=S.d.personal.map(function(p){return '<tr><td>'+esc(p.nombre)+'</td><td>'+(p.rol==='admin'?'<span class="badge b-warn">Administrador</span>':p.rol==='coordinador'?'<span class="badge b-app">Coordinador</span>':'<span class="badge b-neu">Campo</span>')+'</td><td>'+(p.activo?'<span class="badge b-ok">Activo</span>':'<span class="badge b-neu">Inactivo</span>')+(p.tiene_pin?'':' <span class="badge b-bad">Sin PIN</span>')+'</td><td><button class="ibtn" data-per="'+p.id+'" aria-label="Editar persona">'+ico('edit')+'</button></td></tr>';}).join('');
-  $('tEst').innerHTML=S.d.estaciones.slice().sort(function(a,b){return (a.estado==='nueva'?0:1)-(b.estado==='nueva'?0:1)||(a.nombre<b.nombre?-1:1);}).map(function(e){return '<tr'+(e.estado==='nueva'?' class="estnew"':'')+'><td><b>'+esc(e.nombre)+'</b>'+(e.estado==='nueva'?' <span class="badge b-chg">Nueva · '+esc(e.creada_por||'campo')+'</span> <button class="btn btn-sm btn-line" data-enew="'+esc(e.nombre)+'" style="margin-left:6px">Revisar</button>':'')+'</td><td>'+(e.propietario?esc(e.propietario):'<span class="badge b-warn">Completar</span>')+'</td><td>'+(e.activo?'<span class="badge b-ok">Activa</span>':'<span class="badge b-neu">Inactiva</span>')+'</td><td><button class="ibtn" data-est="'+esc(e.nombre)+'" aria-label="Editar estación">'+ico('edit')+'</button></td></tr>';}).join('');
+  $('tEst').innerHTML=S.d.estaciones.slice().sort(function(a,b){return (a.estado==='nueva'?0:1)-(b.estado==='nueva'?0:1)||(a.nombre<b.nombre?-1:1);}).map(function(e){return '<tr'+(e.estado==='nueva'?' class="estnew"':'')+'><td><b>'+esc(e.nombre)+'</b>'+(e.estado==='nueva'?' <span class="badge b-chg">Nueva · '+esc(e.creada_por||'campo')+'</span> <button class="btn btn-sm btn-line" data-enew="'+esc(e.nombre)+'" style="margin-left:6px">Revisar</button>':'')+'</td><td>'+(e.propietario?esc(e.propietario):'<span class="badge b-warn">Completar</span>')+'</td><td>'+estLocBadge(e)+'</td><td>'+(e.activo?'<span class="badge b-ok">Activa</span>':'<span class="badge b-neu">Inactiva</span>')+'</td><td><button class="ibtn" data-eloc="'+esc(e.nombre)+'" aria-label="Ubicación de la estación">'+ico('pin')+'</button><button class="ibtn" data-est="'+esc(e.nombre)+'" aria-label="Editar estación">'+ico('edit')+'</button></td></tr>';}).join('');
 }
-document.addEventListener('click',function(e){var b=e.target.closest('[data-veh],[data-per],[data-est],[data-enew]');if(!b)return;
+document.addEventListener('click',function(e){var b=e.target.closest('[data-veh],[data-per],[data-est],[data-enew],[data-eloc]');if(!b)return;
+  if(b.dataset.eloc){estLocModal(S.d.estaciones.find(function(v){return v.nombre===b.dataset.eloc;}));return;}
   if(b.dataset.enew){estNuevaModal(S.d.estaciones.find(function(v){return v.nombre===b.dataset.enew;}));return;}
   if(b.dataset.veh)vehModal(S.d.vehiculos.find(function(v){return v.placa===b.dataset.veh;}));
   if(b.dataset.per)perModal(S.d.personal.find(function(v){return String(v.id)===b.dataset.per;}));
