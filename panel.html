@@ -73,8 +73,8 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 .side::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px 260px at 0% 0%,rgba(0,174,239,.2),transparent 70%)}
 .side>*{position:relative}
 .s-brand{padding:18px 16px 12px}
-.s-logo{background:#fff;border-radius:10px;padding:8px 10px;display:flex;justify-content:center}
-.s-logo img{height:34px}
+.s-logo{display:flex;justify-content:flex-start;padding:2px 0}
+.s-logo img{height:34px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
 .s-title{margin-top:12px}.s-title h1{color:#fff;font-size:16.5px}.s-title p{margin:2px 0 0;font-size:12.5px;color:#A9BED2}
 .s-nav{padding:6px 10px;display:flex;flex-direction:column;gap:2px}
 .modal:has(#impDrop){width:min(920px,100%)}
@@ -514,7 +514,7 @@ body{background:
 
 <div id="vApp" hidden>
   <aside class="side" aria-label="Navegación">
-    <div class="s-brand"><div class="s-logo"><img src="logo-lab.png" alt="Laboratorio de Suelos y Materiales · Constructora El Salvador"></div><div class="s-title"><h1>Combustible CES</h1><p>Tarjeta de flota · Calidad</p></div></div>
+    <div class="s-brand"><div class="s-logo"><img src="logo-lab-claro.png" alt="Laboratorio de Suelos y Materiales · Constructora El Salvador"></div><div class="s-title"><h1>Combustible CES</h1><p>Tarjeta de flota · Calidad</p></div></div>
     <nav class="s-nav" id="nav"></nav>
     <div class="s-foot" id="sFoot"></div>
   </aside>
