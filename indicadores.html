@@ -6,11 +6,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Control de Combustible — Flota CES</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
+/* letras propias de la app (mismos archivos que el panel: no se descargan dos veces) */
+@font-face{font-family:'Lexend';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/lexend-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:700 800;font-display:swap;src:url(fonts/lexend-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}
 /* =========================================================
    Tokens — paleta institucional + semánticos
    Guía: UI/UX Pro Max (Executive Dashboard + Bento + Data-dense)
@@ -31,6 +35,8 @@
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
 }
 *,*::before,*::after{box-sizing:border-box}
+/* las gráficas nunca más anchas que su tarjeta (al achicar la pantalla Chart.js tarda un instante en ajustarse) */
+canvas{max-width:100%}.card,.card>*{min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -767,7 +773,7 @@ function readFile(f){
   $('uerr').classList.remove('show');
   if(!/\.(xlsx|xls)$/i.test(f.name)){ uerr('Formato no soportado. Sube un archivo .xlsx o .xls.'); return; }
   var rd=new FileReader();
-  rd.onload=function(e){ try{ load(XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true}), f.name); }catch(err){ console.error(err); uerr('No se pudo leer el archivo. Verifica que sea un Excel válido.'); } };
+  rd.onload=function(e){ var b=new Uint8Array(e.target.result); needXLSX().then(function(){ load(XLSX.read(b,{type:'array',cellDates:true}), f.name); }).catch(function(err){ console.error(err); uerr('No se pudo leer el archivo. Verifica que sea un Excel válido y que haya conexión a internet.'); }); };
   rd.readAsArrayBuffer(f);
 }
 function loadEmbedded(){
@@ -776,10 +782,12 @@ function loadEmbedded(){
   if($('cloudForm').hidden) $('btnCloud').click(); setTimeout(function(){ try{$('cloudPin').focus();}catch(e){} },300); return;
 }
 
+/* filas de una hoja: de un Excel subido (librería XLSX) o directo de los datos de la app (sin convertir a Excel) */
+function filasDe(wb,sn){ return wb.filas ? wb.filas[sn] : XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true}); }
 function load(wb, name, opts){ opts=opts||{}; var fail=opts.live?function(m){ setLive('error',m); }:uerr;
   var sn = wb.SheetNames.find(function(n){ return n.trim().toUpperCase()==='CONTROL COMBUSTIBLE'; }) || wb.SheetNames.find(function(n){ return /COMBUSTIBLE/i.test(n) && !/RESUMEN/i.test(n); });
   if(!sn){ fail('No se encontró la hoja "CONTROL COMBUSTIBLE" en el archivo.'); return false; }
-  var raw = XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true}), rows=[];
+  var raw = filasDe(wb,sn), rows=[];
   for(var i=2;i<raw.length;i++){ var r=raw[i]; if(!r) continue; var pers=norm(r[4]); if(!pers) continue;
     var kmS = r[11]==null?'':String(r[11]).trim();
     rows.push({ n:r[0], bitacora:toNum(r[1]), fecha:(r[2] instanceof Date)?utc(r[2].getFullYear(),r[2].getMonth(),r[2].getDate()):null,
@@ -789,7 +797,7 @@ function load(wb, name, opts){ opts=opts||{}; var fail=opts.live?function(m){ se
   if(!rows.length){ fail('No se encontraron cargas: la columna "Nombre del Personal" está vacía.'); return false; }
   projects={};
   var ps = wb.SheetNames.find(function(n){ return n.trim().toUpperCase()==='PROYECTOS'; });
-  if(ps){ XLSX.utils.sheet_to_json(wb.Sheets[ps],{header:1,defval:null,raw:true}).forEach(function(r,i){ if(i===0||!r) return; var v=norm(r[10]).toUpperCase(); if(v) projects[v]={code:norm(r[1]), name:norm(r[2])}; }); }
+  if(ps){ filasDe(wb,ps).forEach(function(r,i){ if(i===0||!r) return; var v=norm(r[10]).toUpperCase(); if(v) projects[v]={code:norm(r[1]), name:norm(r[2])}; }); }
   derive(rows); all=rows; refCache=null;
   lastDate = new Date(Math.max.apply(null, all.filter(function(r){return r.fecha;}).map(function(r){return r.fecha;})));
   $('dataStamp').innerHTML = '<b>'+all.length+'</b> cargas · al '+fdate(lastDate); $('dataFile').textContent=name;
@@ -1395,7 +1403,7 @@ function readLive(first){
   live.busy=true;
   return live.handle.getFile().then(function(f){
     if(!first&&f.lastModified===live.last&&f.size===live.size){ live.read=new Date(); setLive('on'); return; }
-    return f.arrayBuffer().then(function(buf){
+    return f.arrayBuffer().then(function(buf){ return needXLSX().then(function(){ return buf; }); }).then(function(buf){
       var wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true}), prev=all.length, had=all.length>0&&!first;
       if(!load(wb,f.name,{keep:had||(!first&&all.length>0),live:true})) return;
       live.last=f.lastModified; live.size=f.size; live.name=f.name; live.read=new Date(); setLive('on');
@@ -1454,7 +1462,7 @@ function cloudWB(d){
     aoa.push([i+1,bit(c.fecha),dt(c.fecha),(d.config&&d.config.tarjeta)||'',c.personal,c.placa,asig,Number(c.monto),null,null,Number(c.galones),c.km===null?'-':Number(c.km),c.combustible,c.estacion,null,null,null,c.codigo_generacion,c.sello_recepcion]); });
   var est={}; (d.estaciones||[]).forEach(function(e){ est[e.nombre]=e.propietario; }); aoa.forEach(function(r,i){ if(i>1) r[14]=est[r[13]]||''; });
   var pr=[['N°','CODIGO','NOMBRE','UBICACION','','','','','','','VEHICULOS']].concat((d.vehiculos||[]).map(function(v,i){ return [i+1,v.proyecto||'',v.proyecto||'','','','','','','','',v.placa]; }));
-  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa,{cellDates:true}),'CONTROL COMBUSTIBLE'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pr),'PROYECTOS');
+  var wb={SheetNames:['CONTROL COMBUSTIBLE','PROYECTOS'],filas:{'CONTROL COMBUSTIBLE':aoa,'PROYECTOS':pr}};
   return wb;
 }
 function cloudRead(first){
@@ -1481,11 +1489,12 @@ $('btnReadNow').addEventListener('click',function(ev){ if(CLOUD.timer){ ev.stopI
 /* modo incrustado: el panel entrega los mismos datos que ya cargó (sin contraseña ni segunda lectura al servidor) */
 var EMB=document.documentElement.classList.contains('embed');
 /* las dos librerías vienen de internet; si fallaron (sin señal la primera vez) se reintentan al recibir datos de nuevo */
-var LIBS={xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',chart:'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js'};
+var LIBS={xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',chart:'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'};
+function needXLSX(){ return needLib(function(){ return typeof XLSX!=='undefined'; },LIBS.xlsx); }
 function needLib(ok,url){ return ok()?Promise.resolve():new Promise(function(res,rej){ var sc=document.createElement('script'); sc.src=url; sc.onload=function(){ ok()?res():rej(new Error('lib')); }; sc.onerror=function(){ sc.remove(); rej(new Error('lib')); }; document.head.appendChild(sc); }); }
 function embMsg(t){ var el=$('embLoad'); if(el) el.innerHTML=t; }
 function cesEmbedData(d){
-  needLib(function(){ return typeof XLSX!=='undefined'; },LIBS.xlsx).then(function(){ return needLib(function(){ return typeof Chart!=='undefined'; },LIBS.chart); }).then(function(){
+  needLib(function(){ return typeof Chart!=='undefined'; },LIBS.chart).then(function(){
     var first=!all.length; if(!load(cloudWB(d),'Datos del panel',{keep:!first,live:!first})) return; live.read=new Date(); $('liveFile').textContent='Datos del panel'; document.documentElement.classList.add('ready');
   }).catch(function(e){ console.warn('Indicadores sin librerías:',e); if(!all.length) embMsg('<span style="max-width:420px;text-align:center;line-height:1.5">No se pudieron preparar los indicadores porque falta conexión a internet.<br>Revisa la señal y toca <b>Actualizar</b> en el panel para reintentar.</span>'); });
 }

@@ -10,8 +10,6 @@
 <link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 @font-face{font-family:'Lexend';font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/lexend-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Lexend';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lexend-latin-700-normal.woff2) format('woff2')}
@@ -1631,6 +1629,11 @@ var PAL=['#0D2A4E','#00AEEF','#C9A227','#1E8A5F','#B33A2E','#7B4FB8','#E07B24','
 function km(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
 function gmaps(x){return 'https://www.google.com/maps?q='+x.lat+','+x.lng;}
 ['mCiclo','mPlaca','mPers'].forEach(function(i){$(i).addEventListener('change',renderMapa);});
+/* el mapa (Leaflet, ~150 KB) se descarga solo la primera vez que se abre la pestaña Mapa */
+function cargarMapa(){if(window.L)return Promise.resolve();if(cargarMapa.p)return cargarMapa.p;
+  cargarMapa.p=new Promise(function(res,rej){var b='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/',l=document.createElement('link');l.rel='stylesheet';l.href=b+'leaflet.min.css';document.head.appendChild(l);
+    var sc=document.createElement('script');sc.src=b+'leaflet.min.js';sc.onload=res;sc.onerror=function(){cargarMapa.p=null;sc.remove();rej(new Error('mapa'));};document.head.appendChild(sc);});
+  return cargarMapa.p;}
 function renderMapa(){
   var conGps=activas().filter(function(x){return x.lat!==null&&x.lat!==undefined;});
   var cv=$('mCiclo').value;$('mCiclo').innerHTML='<option value="">Todos los ciclos</option>'+$('xCiclo').innerHTML;$('mCiclo').value=cv;
@@ -1639,7 +1642,9 @@ function renderMapa(){
   opts('mPlaca',placas,'Todas las placas');opts('mPers',Array.from(new Set(conGps.map(function(x){return x.personal;}))).sort(),'Todo el personal');
   var l=conGps.filter(function(x){return (!$('mCiclo').value||C.cicloInicio(x.fecha)===$('mCiclo').value)&&(!$('mPlaca').value||x.placa===$('mPlaca').value)&&(!$('mPers').value||x.personal===$('mPers').value);});
   $('mN').textContent=l.length+' cargas con ubicación · '+(activas().filter(function(x){return x.origen==='app';}).length-conGps.length)+' de la app sin GPS';
-  if(!window.L){$('map').innerHTML='<div class="empty">No se pudo cargar el mapa (sin internet).</div>';return;}
+  if(!window.L){if(S.mapErr){$('map').innerHTML='<div class="empty">No se pudo cargar el mapa (sin internet).</div>';return;}
+    $('map').innerHTML='<div class="empty">Cargando el mapa…</div>';cargarMapa().then(renderMapa).catch(function(){S.mapErr=true;renderMapa();S.mapErr=false;});return;}
+  if($('map').querySelector('.empty'))$('map').innerHTML='';
   if(!S.map){S.map=L.map('map',{scrollWheelZoom:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(S.map);S.mLayer=L.layerGroup().addTo(S.map);S.map.setView([13.70,-89.20],9);}
   S.mLayer.clearLayers();
   var col={};placas.forEach(function(p,i){col[p]=PAL[i%PAL.length];});
