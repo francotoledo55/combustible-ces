@@ -531,6 +531,72 @@ body{background:
 #bkBox{margin:0}
 @media (max-width:1180px){.csteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.csteps{gap:8px}.csteps,.g2x{grid-template-columns:1fr}.ent-sum{grid-template-columns:1fr 1fr 1fr}}
+.pvfolio{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 2px rgba(13,42,78,.05)}
+.pvf-h{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.pvf-n{flex:none;width:58px;height:58px;border-radius:12px;background:linear-gradient(160deg,var(--navy-700,#1A4770),var(--navy));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.pvf-n span{font-size:11px;color:#BFD3E6;line-height:1}
+.pvf-n b{font:700 24px/1.05 var(--f-head)}
+.pvf-t{min-width:0}
+.pvf-t b{display:block;font:600 16px/1.3 var(--f-head);color:var(--navy)}
+.pvf-t span{font-size:14px;color:var(--muted)}
+.pvf-g{display:grid;grid-template-columns:repeat(3,1fr);margin:0}
+.pvf-g div{padding:10px 16px;border-right:1px solid var(--line);min-width:0}
+.pvf-g div:last-child{border-right:0}
+.pvf-g dt{font-size:12.5px;color:var(--muted)}
+.pvf-g dd{margin:0;font-weight:600;font-size:14.5px;line-height:1.3;color:var(--ink)}
+.pvf-k{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:#F7F9FC}
+.pvf-k div{padding:10px 8px;text-align:center}
+.pvf-k div+div{border-left:1px solid var(--line)}
+.pvf-k b{display:block;font:600 18px/1.2 var(--f-head);color:var(--navy)}
+.pvf-k span{font-size:12.5px;color:var(--muted)}
+.pvleg8{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.pvleg8 p{flex-basis:100%;margin:2px 0 0;display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.pvleg8 p svg{width:16px;height:16px;margin-top:3px;color:var(--cyan-600)}
+.pvchip{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px;border-radius:999px;font:600 13px var(--f-body);white-space:nowrap}
+.pvchip svg{width:15px;height:15px}
+.pvchip.ok{background:var(--ok-50);color:var(--ok-ink)}
+.pvchip.warn{background:var(--warn-50);color:var(--warn-ink)}
+.pvcards{display:none}
+.pvc-pg{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 2px 8px}
+.pvc-pg:first-child{margin-top:2px}
+.pvc-pg b{font:600 15px var(--f-head);color:var(--navy)}
+.pvc-pg span{font-size:13px;color:var(--muted)}
+.pvc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer;transition:border-color 150ms var(--ease),transform 120ms var(--ease)}
+.pvc:active{transform:scale(.985)}
+.pvc:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.pvc.pend{border-color:#E9C98A;background:#FFFCF5}
+.pvc-t{display:flex;align-items:center;gap:8px}
+.pvc-n{width:28px;height:28px;border-radius:8px;background:var(--navy-50,#EEF3F8);color:var(--navy);display:grid;place-items:center;font:600 13px var(--f-head)}
+.pvc-t>b{font-size:15.5px;color:var(--ink)}
+.pvc-cf{font-size:13px;color:var(--muted)}
+.pvc-cf .num{font-family:ui-monospace,Menlo,Consolas,monospace}
+.pvc-e{margin-left:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--navy)}
+.pvc-e svg{width:20px;height:20px}
+.pvc-m{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.pvc-m>b{font:600 18px var(--f-head);color:var(--navy)}
+.pvc-tag{font-size:12.5px;font-weight:600;color:var(--navy);background:var(--navy-50,#EEF3F8);border-radius:999px;padding:2px 9px}
+.pvc-m .pvchip{margin-left:auto}
+.pvc-q{font-size:13.5px;color:var(--muted);margin-bottom:4px}
+.pvc-v{display:grid;grid-template-columns:auto 1fr;background:#F5F8FB;border-radius:10px;margin-top:6px}
+.pvc-v div{padding:8px 12px;min-width:0}
+.pvc-v div+div{border-left:1px solid var(--line)}
+.pvc-v b{display:block;font-size:16px;color:var(--ink)}
+.pvc-v .act b{font-size:14.5px;font-weight:600;line-height:1.3}
+.pvc-v i{font-style:normal;color:var(--muted);font-weight:400}
+.pvc-v span{font-size:12px;color:var(--muted)}
+.pvc-p{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 0}
+.pvc-p dt{font-size:12px;color:var(--muted)}
+.pvc-p dd{margin:0;font-size:14px;font-weight:600;line-height:1.3;color:var(--ink)}
+.pvc-p div{display:flex;flex-direction:column;min-width:0}
+.pvc-p i{display:block;margin-top:auto;padding-top:26px;font-style:normal}
+.pvc-p i::before{content:"";display:block;border-top:1px solid #A9B6C6}
+.pvc-p i::after{content:"Firma";display:block;font-size:11.5px;color:#7A8899;margin-top:2px}
+.pvfolio,.pvleg8,.pvcards{flex:none}
+.pvc-v.solo{grid-template-columns:1fr}
+.pvc.flash{animation:cardFlash 1200ms ease-out}
+@keyframes cardFlash{from{box-shadow:0 0 0 4px rgba(0,174,239,.45)}to{box-shadow:0 0 0 0 rgba(0,174,239,0)}}
+@media (max-width:760px){.pvcards{display:block}.pvsheet.s008{display:none}.pvf-g{grid-template-columns:1fr 1fr}.pvf-g .full{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}.pvf-g div:nth-child(2){border-right:1px solid var(--line)}.pvb2{padding:12px 12px 28px}}
+@media (prefers-reduced-motion:reduce){.pvc,.pvc.flash{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -1323,7 +1389,7 @@ function renderPV(){
   if($('pvB'))$('pvB').scrollTop=sc;
   pvApplyFlash();
 }
-function pvApplyFlash(){if(!PV.flash)return;var cx=S.d.cargas.find(function(y){return y.id===PV.flash.id;});if(!cx||JSON.stringify(cx)===PV.flash.snap)return;var tr=$('pvw').querySelector('tr[data-cid="'+PV.flash.id+'"]');if(tr){tr.classList.add('flash');PV.flash=null;}}
+function pvApplyFlash(){if(!PV.flash)return;var cx=S.d.cargas.find(function(y){return y.id===PV.flash.id;});if(!cx||JSON.stringify(cx)===PV.flash.snap)return;var tr=$('pvw').querySelectorAll('tr[data-cid="'+PV.flash.id+'"],.pvc[data-cid="'+PV.flash.id+'"]');if(tr.length){Array.prototype.forEach.call(tr,function(el){el.classList.add('flash');});PV.flash=null;}}
 /* SCP-FOR-013: hojas originales de la plantilla (tal cual, con sus valores guardados) + hojas nuevas generadas */
 function scpSheets(){
   if(PV.s013)return PV.s013;
@@ -1405,8 +1471,23 @@ function pv008(c){
       body.push(pvRow(r,x,td(x.last4,'mono')+td(pvD(x.fecha))+td(x.tipo)+td(x.placa)+td(x.equipo)+td(pvN(x.galones,3),'n')+td(x.actividad,'w')+td(x.entrega)+td('')+td(x.recibe)+td('')));}
   }
   var hd='<tr class="hd"><th class="rn">8</th>'+['N° de Correlativo de Crédito Fiscal (últimos 4 dígitos)','Fecha','Tipo de Combustible','N° de Serie o placa','Equipo / Vehículo / Maquinaria','Combustible suministrado (galones)','Actividad','Nombre del que entrega','Firma','Nombre del que recibe','Firma'].map(function(h){return '<th>'+h+'</th>';}).join('')+'<th class="acc"><span class="sr">Corregir</span></th></tr>';
-  var meta='<div class="pvmeta"><div><span>Nombre de Proyecto / Área</span><b>'+esc(c.proyecto||'')+'</b></div><div><span>Ubicación</span><b>'+esc(c.ubicacion||'')+'</b></div><div><span>Nombre del encargado</span><b>'+esc(c.encargado_008||'')+'</b></div><div><span>Número de bitácora</span><b>'+cd.k.numero+' · '+esc(cd.k.hoja)+'</b></div></div>';
-  pvShell(f.length+' carga'+(f.length===1?'':'s')+' en '+P+' página'+(P===1?'':'s')+' de 6 filas · las firmas quedan en blanco para firmar a mano',meta+PV_LEG+'<div class="pvsheet" tabindex="0" role="region" aria-label="Hoja de Excel (desplazable)"><table class="pvt"><thead>'+pvCols(11,1)+hd+'</thead><tbody>'+(f.length?body.join(''):'<tr><td colspan="13" class="pvempty">Este ciclo no tiene cargas.</td></tr>')+'</tbody></table></div>',true);
+  var tG=0,nP=0;f.forEach(function(x){tG+=Number(x.galones)||0;if(x.verif==='pendiente')nP++;});
+  var tit=function(v){return esc(String(v||'').trim().toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase();}).replace(/\b(De|Y|Del|La|Las|Los)\b/g,function(w){return w.toLowerCase();}).replace(/\bCes\b/,'CES'));};
+  var meta='<section class="pvfolio" aria-label="Datos de la bitácora"><div class="pvf-h"><div class="pvf-n" aria-hidden="true"><span>N°</span><b class="num">'+cd.k.numero+'</b></div><div class="pvf-t"><b>Bitácora N° '+cd.k.numero+' · '+esc(cd.k.hoja)+'</b><span>Del '+C.fmtFecha(cd.k.inicio)+' al '+C.fmtFecha(cd.k.fin)+'</span></div></div>'+
+    '<dl class="pvf-g"><div class="full"><dt>Proyecto / área</dt><dd>'+tit(c.proyecto)+'</dd></div><div><dt>Ubicación</dt><dd>'+tit(c.ubicacion)+'</dd></div><div><dt>Encargado</dt><dd>'+tit(c.encargado_008)+'</dd></div></dl>'+
+    '<div class="pvf-k"><div><b class="num">'+f.length+'</b><span>carga'+(f.length===1?'':'s')+'</span></div><div><b class="num">'+C.nf(tG,2)+'</b><span>galones</span></div><div><b class="num">'+P+'</b><span>página'+(P===1?'':'s')+' de 6 filas</span></div></div></section>';
+  var leg='<div class="pvleg8"><span class="pvchip ok">'+ico('check')+'Verificadas '+(f.length-nP)+'</span><span class="pvchip warn">'+ico('clock')+'Sin verificar '+nP+'</span><p>'+ico('edit')+'Toca una carga para corregirla. El cambio se guarda con su motivo. Las firmas quedan en blanco para firmar a mano.</p></div>';
+  var cards=[];
+  for(var q=0;q<P;q++){var g=f.slice(q*6,q*6+6);if(!g.length)continue;
+    cards.push('<div class="pvc-pg"><b>Página '+(q+1)+' de '+P+'</b><span>filas '+(q*27+10)+' a '+(q*27+15)+' del Excel</span></div>');
+    g.forEach(function(x,j){var n=q*6+j+1,pend=x.verif==='pendiente';
+      cards.push('<article class="pvc'+(pend?' pend':'')+'"'+(x.id?' data-cid="'+x.id+'" tabindex="0" aria-label="Carga '+n+', '+pvD(x.fecha)+', '+esc(x.placa||'')+': abrir para corregir"':'')+'>'+
+        '<div class="pvc-t"><span class="pvc-n num">'+n+'</span><b class="num">'+pvD(x.fecha)+'</b><span class="pvc-cf">CF <span class="num">'+esc(x.last4||'—')+'</span></span>'+(x.id?'<span class="pvc-e" aria-hidden="true">'+ico('edit')+'</span>':'')+'</div>'+
+        '<div class="pvc-m"><b>'+esc(x.placa||'—')+'</b><span class="pvc-tag">'+esc(x.tipo||'')+'</span>'+(pend?'<span class="pvchip warn">'+ico('clock')+'Sin verificar</span>':'<span class="pvchip ok">'+ico('check')+'Verificada</span>')+'</div>'+
+        (x.equipo?'<div class="pvc-q">'+esc(x.equipo)+'</div>':'')+
+        '<div class="pvc-v'+(x.actividad?'':' solo')+'"><div><b class="num">'+pvN(x.galones,3)+'</b><span>galones suministrados</span></div>'+(x.actividad?'<div class="act"><b>'+esc(x.actividad)+'</b><span>actividad</span></div>':'')+'</div>'+
+        '<dl class="pvc-p"><div><dt>Entrega</dt><dd>'+esc(x.entrega||'')+'</dd><i></i></div><div><dt>Recibe</dt><dd>'+esc(x.recibe||'')+'</dd><i></i></div></dl></article>');});}
+  pvShell(f.length+' carga'+(f.length===1?'':'s')+' en '+P+' página'+(P===1?'':'s')+' de 6 filas · las firmas quedan en blanco para firmar a mano',meta+leg+(f.length?'<div class="pvcards">'+cards.join('')+'</div>':'')+'<div class="pvsheet s008" tabindex="0" role="region" aria-label="Hoja de Excel (desplazable)"><table class="pvt"><thead>'+pvCols(11,1)+hd+'</thead><tbody>'+(f.length?body.join(''):'<tr><td colspan="13" class="pvempty">Este ciclo no tiene cargas.</td></tr>')+'</tbody></table></div>',true);
 }
 /* datos de las filas históricas del CONTROL leídos de la propia plantilla, para calcular igual que Excel */
 function xdate(v){if(typeof v!=='number'||!isFinite(v))return v===null||v===undefined?'':String(v);return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);}
@@ -1499,7 +1580,7 @@ function pvCtl(c){
 $('pvw').addEventListener('click',function(e){var b=e.target.closest('[data-ctl]');if(!b)return;e.stopPropagation();var t=b.dataset.ctl==='todo';PV.ctlUser=true;PV.ctlAuto=false;if(t===!!PV.ctlTodo)return;PV.ctlTodo=t;PV.ctlBottom=t;pvCtl(cfg());setTimeout(function(){var x=$('pvw').querySelector('[data-ctl="'+b.dataset.ctl+'"]');if(x)x.focus({preventScroll:true});},0);},true);
 function pvEdit(id){var x=S.d.cargas.find(function(y){return y.id===id;});if(!x)return;PV.flash={id:id,snap:JSON.stringify(x)};cargaModal(x);}
 $('pvw').addEventListener('click',function(e){var t=e.target.closest('[data-cid]');if(!t)return;pvEdit(t.dataset.cid);});
-$('pvw').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-cid]')){e.preventDefault();pvEdit(e.target.dataset.cid);}});
+$('pvw').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-cid],.pvc[data-cid]')){e.preventDefault();pvEdit(e.target.dataset.cid);}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PV.k&&!$('mbg').classList.contains('open'))closePV();},true);
 /* ---------- Indicadores incrustados: reciben los datos que el panel ya cargó ---------- */
 var IND={f:null,ready:false,dirty:true};
