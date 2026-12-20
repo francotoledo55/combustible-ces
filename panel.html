@@ -160,6 +160,7 @@ main{padding:22px 30px 48px;max-width:1480px}
 .ph .ic .i{width:22px;height:22px}
 .ph h1{font-size:22px}.ph p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ph .acts a.btn{text-decoration:none}
 .view{display:none}.view.show{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-1);padding:18px 20px}
 .grid{display:grid;gap:16px}
@@ -525,7 +526,7 @@ body{background:
   </aside>
   <div class="main"><main>
     <div class="ph"><span class="ic" id="phIco"></span><div><h1 id="phT"></h1><p id="phP"></p></div>
-      <div class="acts"><button class="btn btn-line" id="btnRef"></button></div></div>
+      <div class="acts"><button class="btn btn-line" id="btnRef"></button><a class="btn btn-line" id="btnCampo" href="index.html"></a><button class="btn btn-line" id="btnSalir"></button></div></div>
     <div class="subt" id="subT" role="tablist" aria-label="Secciones" hidden></div>
 
     <!-- RESUMEN -->
@@ -687,8 +688,14 @@ function lUserCh(){var o=$('lUser').selectedOptions[0],co=o&&o.dataset.r==='coor
 $('lUser').addEventListener('change',lUserCh);
 $('fLogin').addEventListener('submit',function(e){e.preventDefault();var id=+$('lUser').value,pin=$('lPin').value;$('lBtn').disabled=true;
   C.rpc('admin_datos',{p_id:id,p_pin:pin}).then(function(r){if(!r.ok){$('lErr').hidden=false;$('lErr').textContent=r.error;return;}
-    S.ses={id:id,pin:pin,nombre:r.nombre,rol:r.rol};sessionStorage.setItem('ces_admin',JSON.stringify(S.ses));setData(r);boot();})
+    S.ses={id:id,pin:pin,nombre:r.nombre,rol:r.rol,exp:Date.now()+12*3600*1000};guardaSes();setData(r);boot();})
   .catch(function(e){$('lErr').hidden=false;$('lErr').textContent=e.message;}).then(function(){$('lBtn').disabled=false;});});
+/* sesión del panel: se mantiene 12 h en el dispositivo */
+function guardaSes(){try{var t=JSON.stringify(S.ses);sessionStorage.setItem('ces_admin',t);localStorage.setItem('ces_admin',t);}catch(e){}}
+function borraSes(){try{sessionStorage.removeItem('ces_admin');localStorage.removeItem('ces_admin');var f=JSON.parse(localStorage.getItem('ces_sesion')||'null');if(f&&S.ses&&f.id===S.ses.id)localStorage.removeItem('ces_sesion');sessionStorage.removeItem('ces_sesion');}catch(e){}}
+function leeSes(){var l=[];try{l=[sessionStorage.getItem('ces_admin'),localStorage.getItem('ces_admin'),localStorage.getItem('ces_sesion'),sessionStorage.getItem('ces_sesion')];}catch(e){}
+  for(var i=0;i<l.length;i++){var s=null;try{s=JSON.parse(l[i]||'null');}catch(e){}if(!s||!s.id||!s.pin)continue;if(s.rol&&s.rol!=='admin'&&s.rol!=='coordinador')continue;if(s.exp&&Date.now()>s.exp)continue;return s;}return null;}
+function salirPanel(){borraSes();location.replace('panel.html');}
 function setData(r){r.cargas.forEach(function(c){c.monto=Number(c.monto);c.galones=Number(c.galones);c.km=c.km===null?null:Number(c.km);});r.recargas.forEach(function(x){x.monto=Number(x.monto);});S.d=r;S.at=new Date();}
 function reload(silent){return C.rpc('admin_datos',{p_id:S.ses.id,p_pin:S.ses.pin}).then(function(r){if(!r.ok){toast(r.error);return;}setData(r);renderAll();if(!silent)toast('Datos actualizados');S.live=true;foot();})
   .catch(function(e){S.live=false;foot();if(!silent)toast(e.message);});}
@@ -704,6 +711,9 @@ function boot(){
   $('nav').addEventListener('click',function(e){var b=e.target.closest('.tab');if(b&&b.dataset.v)go(b.dataset.v);});
   $('subT').onclick=function(e){var b=e.target.closest('[data-v]');if(b)go(b.dataset.v);};
   $('btnRef').innerHTML=ico('refresh')+'Actualizar';$('btnRef').onclick=function(){reload();};
+  $('btnCampo').innerHTML=ico('back')+'App de campo';$('btnCampo').setAttribute('aria-label','Volver a la app de campo de los técnicos');
+  $('btnCampo').onclick=function(e){e.preventDefault();location.replace('index.html');};
+  $('btnSalir').innerHTML=ico('out')+'Salir';$('btnSalir').setAttribute('aria-label','Cerrar sesión');$('btnSalir').onclick=salirPanel;
   $('btnNewRec').innerHTML=ico('plus')+'Registrar recarga';$('btnNewRec').onclick=function(){recModal();};
   $('btnImp').innerHTML=ico('excel')+'Importar Excel';$('btnImp').onclick=function(){impModal();};
   $('btnSol').innerHTML=ico('send')+'Solicitar recarga';$('btnSol').onclick=function(){solModal();};
@@ -720,7 +730,7 @@ var PADRE={verificacion:'excel',mapa:'indicadores',cambios:'auditoria',catalogos
 var SUBT={excel:[['excel','Cierre'],['verificacion','Verificación','verCnt']],indicadores:[['indicadores','Gráficos'],['mapa','Mapa']],auditoria:[['auditoria','Hallazgos'],['cambios','Historial de cambios','chgCnt']],config:[['config','Ajustes'],['catalogos','Catálogos','estCntS'],['respaldo','Respaldo']]};
 function subtabs(v){var pa=esCoord()?null:(PADRE[v]||v),g=pa&&SUBT[pa],w=$('subT');if(!w)return;if(!g){w.hidden=true;w.innerHTML='';return;}
   w.hidden=false;w.innerHTML=g.map(function(x){var n=x[2]&&S.cnt?S.cnt[x[2]]:0;return '<button type="button" role="tab" data-v="'+x[0]+'" aria-selected="'+(x[0]===v)+'">'+x[1]+(n?'<span class="scnt">'+n+'</span>':'')+'</button>';}).join('');}
-function go(v){if(esCoord()&&v!=='verificacion')v='verificacion';S.view=v;location.hash=v;var pa=esCoord()?v:(PADRE[v]||v);document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===pa);t.setAttribute('aria-current',t.dataset.v===pa?'page':'false');});subtabs(v);
+function go(v){if(esCoord()&&v!=='verificacion')v='verificacion';S.view=v;if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}var pa=esCoord()?v:(PADRE[v]||v);document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===pa);t.setAttribute('aria-current',t.dataset.v===pa?'page':'false');});subtabs(v);
   document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('show',x.id==='v-'+v);});
   $('phT').textContent=PAGES[v][0];$('phP').textContent=PAGES[v][1];$('phIco').innerHTML=ico(PAGES[v][2]);renderView();}
 function renderAll(){fillCycleSelects();if(typeof IND!=='undefined'){IND.dirty=true;}renderView();if(typeof PV!=='undefined'&&PV.k)renderPV();
@@ -1767,8 +1777,9 @@ function renderCfg(){var c=cfg();['fCfg1','fCfg2','fCfg3'].forEach(function(f){A
   ks.reduce(function(p,k){var v=o[k];if(e.target.elements[k].type==='number')v=Number(v);return p.then(function(){return C.rpc('admin_guardar',{p_id:S.ses.id,p_pin:S.ses.pin,p_tabla:'config',f:{clave:k,valor:v}});});},Promise.resolve()).then(function(){toast('Configuración guardada');reload(true);}).catch(function(er){toast(er.message);});});});
 
 /* arranque: sesión de la pestaña */
-var ss=null;try{ss=JSON.parse(sessionStorage.getItem('ces_admin')||'null');}catch(e){}
-if(ss){S.ses=ss;C.rpc('admin_datos',{p_id:ss.id,p_pin:ss.pin}).then(function(r){if(r.ok){S.ses.rol=r.rol;setData(r);boot();}}).catch(function(){});}
+var ss=leeSes();
+if(ss){S.ses=ss;if(!S.ses.exp)S.ses.exp=Date.now()+12*3600*1000;C.rpc('admin_datos',{p_id:ss.id,p_pin:ss.pin}).then(function(r){if(r.ok){S.ses.rol=r.rol;S.ses.nombre=r.nombre||S.ses.nombre;guardaSes();setData(r);boot();}else borraSes();}).catch(function(){});}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S.ses&&S.ses.exp&&Date.now()>S.ses.exp){borraSes();location.replace('panel.html');}});
 })();
 </script>
 </body>
