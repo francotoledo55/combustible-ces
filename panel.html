@@ -360,6 +360,11 @@ body{background:
 /* ---------- vista previa de las plantillas ---------- */
 .xcard .pvb{margin-top:0}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.prnw{position:fixed;inset:0;z-index:160;background:#5c6670;display:flex;flex-direction:column}.prnw[hidden]{display:none}
+.prnh{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(13,42,78,.08)}.prnh .tt{flex:1;min-width:0}.prnh h2{font-size:18px;margin:0}.prnh p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.prnh .xi{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--navy);color:#fff;flex-shrink:0}.prnh .xi svg{width:20px;height:20px}
+.prnb{position:relative;flex:1;min-height:0}.prnb iframe{width:100%;height:100%;border:0;display:block;background:#5c6670}.prnl{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-weight:600;background:#5c6670}.prnl.on{display:grid}
+@media (max-width:640px){.prnh{flex-wrap:wrap}.prnh .tt{flex-basis:calc(100% - 100px)}#prnP{order:3;width:100%}}
 .pvw{position:fixed;inset:0;z-index:150;background:#F3F6F9;display:flex;flex-direction:column;transition:opacity 220ms var(--ease),transform 220ms var(--ease)}
 .pvw.enter-from{opacity:0;transform:translateY(12px)}
 .pvw.closing{opacity:0;transform:translateY(8px);transition-duration:160ms}
@@ -655,11 +660,13 @@ body{background:
 </div>
 
 <div class="pvw" id="pvw" role="dialog" aria-modal="true" aria-labelledby="pvT" hidden></div>
+<div class="prnw" id="prnW" role="dialog" aria-modal="true" aria-labelledby="prnT" hidden><div class="prnh"><span class="xi" id="prnI"></span><div class="tt"><h2 id="prnT">Vista de impresión</h2><p id="prnS"></p></div><button class="btn btn-pri" id="prnP"></button><button class="btn-x" id="prnX" aria-label="Cerrar vista de impresión"></button></div><div class="prnb"><iframe id="prnF" title="Páginas listas para imprimir"></iframe><div class="prnl" id="prnL" role="status"></div></div></div>
 <div class="mbg" id="mbg" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="common.js"></script>
 <script src="xlsxgen.js"></script>
+<script src="imprimir.js"></script>
 <script>if(location.protocol==='file:')document.write('<script src="plantillas.js"><\/script>');</script>
 <script>
 (function(){
@@ -1165,17 +1172,17 @@ function renderExcel(){
   else if(!cd.cargas.length)s3=step(3,'Revisar y descargar Excel','wait','Se activa con la primera carga del ciclo.','');
   else if((I.est&&!I.est.modificado)||I.zip)s3=step(3,'Revisar y descargar Excel','done','Paquete descargado con los datos actuales. Puedes volver a descargarlo cuando quieras.',zipBtn.replace('btn-pri','btn-line'));
   else s3=step(3,'Revisar y descargar Excel','todo','Revisa las vistas previas de abajo y descarga los Excel del ciclo en un solo archivo.',zipBtn);
-  var digBtn='<button class="btn btn-sm btn-line" data-act="dig"'+(I.apps.length?'':' disabled')+'>'+ico('print')+'Comprobante</button>';
+  var digBtn='<button class="btn btn-sm btn-line" data-imp="x008,x013"'+(cd.cargas.length&&!I.hist?'':' disabled')+'>'+ico('print')+'Imprimir 008 y 013</button><button class="btn btn-sm btn-line" data-act="dig"'+(I.apps.length?'':' disabled')+'>'+ico('print')+'Comprobante</button>';
   if(I.hist)s4=step(4,'Imprimir bitácora y entregar','skip','No aplica a ciclos históricos.','');
   else if(I.est&&I.est.modificado)s4=step(4,'Imprimir bitácora y entregar','warn','Cambió después de entregarse. Descarga de nuevo el paquete y vuelve a marcarlo como entregado.',digBtn+'<button class="btn btn-sm btn-pri" data-act="ent">'+ico('flag')+'Marcar de nuevo</button>');
   else if(I.est)s4=step(4,'Imprimir bitácora y entregar','done',fin('Entregado el '+fechaHora(I.est.entregado_at)),digBtn);
   else if(!cd.cargas.length)s4=step(4,'Imprimir bitácora y entregar','wait','Se activa con la primera carga del ciclo.','');
-  else s4=step(4,'Imprimir bitácora y entregar','todo','Imprime la bitácora SCP-FOR-008, fírmala y marca el ciclo como entregado.',digBtn+'<button class="btn btn-sm btn-pri" data-act="ent">'+ico('flag')+'Marcar como entregado</button>');
+  else s4=step(4,'Imprimir bitácora y entregar','todo','Imprime la bitácora SCP-FOR-008 y el control SCP-FOR-013, fírmalos y marca el ciclo como entregado.',digBtn+'<button class="btn btn-sm btn-pri" data-act="ent">'+ico('flag')+'Marcar como entregado</button>');
   $('cSteps').innerHTML=s1+s2+s3+s4;
   /* documentos */
   var c=I.c, hasta=I.hasta, nNew=activas().filter(function(x){return x.origen==='app'||x.origen==='excel';}).length;
   function card(x){var off=x[5];return '<div class="card xcard"><span class="xi">'+ico(x[3]==='xdig'?'print':'excel')+'</span><h3>'+x[0]+'</h3><p>'+x[1]+'</p><ul>'+x[2].map(function(l){return '<li>'+l+'</li>';}).join('')+'</ul>'+(!off&&x[7]?'<p class="xinfo" role="note">'+ico('eye')+'<span>'+x[7]+'</span></p>':'')+(off&&x[6]?'<p class="xwhy" role="note">'+ico('alert')+'<span>'+x[6]+'</span></p>':'')+
-    (x[3]!=='xdig'?'<button class="btn btn-line pvb" data-pv="'+x[3]+'"'+(off?' disabled':'')+'>'+ico('eye')+'Vista previa</button><button class="btn btn-line" data-x="'+x[3]+'"'+(off?' disabled':'')+'>'+ico('download')+x[4]+'</button>'
+    (x[3]!=='xdig'?'<button class="btn btn-line pvb" data-pv="'+x[3]+'"'+(off?' disabled':'')+'>'+ico('eye')+'Vista previa</button><button class="btn btn-line" data-x="'+x[3]+'"'+(off?' disabled':'')+'>'+ico('download')+x[4]+'</button>'+(x[3]==='x008'||x[3]==='x013'?'<button class="btn btn-line" data-imp="'+x[3]+'"'+(off?' disabled':'')+'>'+ico('print')+'Imprimir</button>':'')
       :'<button class="btn btn-line" data-x="xdig"'+(off?' disabled':'')+'>'+ico('print')+x[4]+'</button>')+'</div>';}
   var xo=$('xCiclo').options,xi=$('xCiclo').selectedIndex,prevK=null;for(var q=xi+1;q<xo.length;q++){if(cycleData(xo[q].value).cargas.length){prevK=C.ciclo(xo[q].value,cfg().ciclo_base);break;}}
   var prevBtn=prevK&&cd.cargas.length===0?'<br><button type="button" class="btn btn-sm btn-line" data-prev="'+prevK.clave+'">'+ico('eye')+'Ver la bitácora N° '+prevK.numero+' ('+esc(prevK.hoja)+')</button>':'';
@@ -1249,7 +1256,7 @@ function pvShell(sub,body,cyc){
   var opts=cyc?Array.prototype.map.call($('xCiclo').options,function(o){return '<option value="'+esc(o.value)+'"'+(o.selected?' selected':'')+'>'+esc(o.textContent)+'</option>';}).join(''):'';
   $('pvw').innerHTML='<div class="pvh"><span class="xi">'+ico('excel')+'</span><div class="tt"><h2 id="pvT">Vista previa · '+PV_T[PV.k]+'</h2><p>'+sub+' <span id="pvZoom" class="pvz"></span></p></div>'+
     (cyc?'<label class="sr" for="pvC">Ciclo</label><select id="pvC" aria-label="Ciclo">'+opts+'</select>':'')+
-    '<button class="btn btn-pri" id="pvDl">'+ico('excel')+'Descargar Excel</button><button class="btn-x" id="pvX" aria-label="Cerrar vista previa">'+ico('x')+'</button></div><div class="pvb2" id="pvB" tabindex="-1">'+body+'</div>'+(PV.k==='x013'?'<nav class="pvtabs" id="pvTabs" aria-label="Hojas del libro SCP-FOR-013"></nav>':'');
+    (PV.k==='x008'||PV.k==='x013'?'<button class="btn btn-line" data-imp="'+PV.k+'">'+ico('print')+'Imprimir</button>':'')+'<button class="btn btn-pri" id="pvDl">'+ico('excel')+'Descargar Excel</button><button class="btn-x" id="pvX" aria-label="Cerrar vista previa">'+ico('x')+'</button></div><div class="pvb2" id="pvB" tabindex="-1">'+body+'</div>'+(PV.k==='x013'?'<nav class="pvtabs" id="pvTabs" aria-label="Hojas del libro SCP-FOR-013"></nav>':'');
   $('pvX').onclick=closePV;
   if($('pvC'))$('pvC').onchange=function(){$('xCiclo').value=this.value;renderExcel();renderPV();};
   $('pvDl').onclick=function(){var b=this,old=b.innerHTML;b.disabled=true;b.innerHTML='Generando…';var f=PV.k==='x013'?gen013:PV.k==='x008'?gen008:genCtl;
@@ -1546,6 +1553,31 @@ function build008(){
   var c=cfg(), cd=cycleData($('xCiclo').value), filas=filas008(cd);
   return plantillas().then(function(P){return XGen.bitacora(b64(P.bit),{proyecto:c.proyecto,ubicacion:c.ubicacion,encargado:c.encargado_008,numero:cd.k.numero,filas:filas}).then(function(u){return {u:u,name:'SCP-FOR-008_VER006_Bitacora_de_control_de_combustible_N'+cd.k.numero+'_'+fileName(cd.k.hoja)+'.xlsx'};});});
 }
+/* ---------- vista de impresión fiel al Excel (SCP-FOR-008 y SCP-FOR-013) ---------- */
+function hojaSCP(clave){var c=cfg(),hasta=c.plantillas_hasta||'2026-11-19';clave=clave||$('xCiclo').value;if(clave<=hasta)clave=C.cicloInicio(C.hoyISO());return C.ciclo(clave,c.ciclo_base);}
+function imprimirFormatos(cuales){
+  var w=$('prnW'),k=C.ciclo($('xCiclo').value,cfg().ciclo_base),nom={x008:'SCP-FOR-008 · Bitácora N° '+k.numero,x013:'SCP-FOR-013 · Créditos fiscales'};
+  $('prnI').innerHTML=ico('print');$('prnX').innerHTML=ico('x');$('prnP').innerHTML=ico('print')+'Imprimir o guardar PDF';$('prnP').disabled=true;
+  $('prnT').textContent='Vista de impresión · '+cuales.map(function(x){return nom[x].split(' · ')[0];}).join(' y ')+' · '+k.hoja;
+  $('prnS').textContent='Preparando las páginas…';$('prnL').textContent='Preparando las páginas…';$('prnL').classList.add('on');
+  w.hidden=false;$('prnX').focus();
+  var jobs=cuales.map(function(x){
+    if(x==='x008')return build008().then(function(f){return {bytes:f.u,hoja:'Bitácora de control',nombre:nom.x008,opciones:{hastaCol:'K'}};});
+    return build013().then(function(f){return {bytes:f.u,hoja:hojaSCP().hoja,nombre:nom.x013,opciones:{}};});
+  });
+  Promise.all(jobs).then(function(t){return IMPRIMIR.preparar(t,$('prnT').textContent);}).then(function(r){
+    var f=$('prnF');f.onload=function(){try{var d=f.contentDocument;var fit=function(){var z=Math.min(1,(f.clientWidth-36)/1056);d.documentElement.style.setProperty('--z',z.toFixed(3));};fit();window.addEventListener('resize',fit);
+      (d.fonts?d.fonts.ready:Promise.resolve()).then(function(){$('prnL').classList.remove('on');$('prnP').disabled=false;});}catch(e){$('prnL').classList.remove('on');$('prnP').disabled=false;}};
+    f.srcdoc=r.html;
+    $('prnS').textContent=r.paginas+' página'+(r.paginas===1?'':'s')+' · carta horizontal · igual al Excel original (anchos, bordes, logo y fórmulas)';
+  }).catch(function(e){console.error(e);$('prnL').textContent='No se pudieron preparar las páginas: '+e.message;});
+}
+function cerrarImp(){$('prnW').hidden=true;$('prnF').srcdoc='';}
+document.addEventListener('click',function(e){
+  if(e.target.closest('#prnX')){cerrarImp();return;}
+  if(e.target.closest('#prnP')){var f=$('prnF');try{f.contentWindow.focus();f.contentWindow.print();}catch(er){toast('No se pudo abrir la impresión');}return;}
+  var b=e.target.closest('[data-imp]');if(b&&!b.disabled)imprimirFormatos(b.dataset.imp.split(','));});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('prnW').hidden){e.stopPropagation();cerrarImp();}},true);
 function gen008(){return build008().then(function(f){dl(f.u,f.name);});}
 function rowsCtl(){
   var c=cfg(), hasta=c.plantillas_hasta||'2026-11-19';
