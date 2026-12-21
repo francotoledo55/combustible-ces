@@ -763,12 +763,30 @@ body{background:
 .cyc-lb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;text-align:center}
 .cyc-lb b{display:inline-flex;align-items:center;gap:6px;font:600 19px/1.25 var(--f-head)}.cyc-lb b .i{width:18px;height:18px;color:var(--cyan)}
 #cycSub{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;font-size:14px;line-height:1.4;color:#C9D8E8}#cycSub span{white-space:nowrap}
-.cyc-k{margin:0;display:grid;grid-template-columns:repeat(4,auto);align-items:end;align-content:center;gap:0 16px;padding:12px 22px}
-.cyc-k div{min-width:0}.cyc-k dt{font-size:13px;line-height:1.4;color:var(--muted)}
-.cyc-k dd{margin:0;font:600 18px/1.3 var(--f-head);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.cyc-k .kgasto dd{font-size:22px;color:var(--navy)}
+.cyc-k{display:grid;grid-template-columns:auto minmax(220px,1fr);grid-template-areas:"g ch" "s ch" "m m";align-items:center;gap:4px 28px;padding:14px 22px 0;min-width:0}
+.cyc-k dl{margin:0}.cyc-k dt{font-size:13px;line-height:1.35;color:var(--muted)}
+.cyc-k dd{margin:0;font:600 18px/1.25 var(--f-head);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-g{grid-area:g;align-self:end}.ck-g dd{font-size:28px;line-height:1.1;color:var(--navy);letter-spacing:-.01em}
+.ck-s{grid-area:s;align-self:start;text-align:left}.ck-s dd{font-size:17px}.ck-s dd em{font:500 12.5px var(--f-body);font-style:normal;margin-left:8px;padding:2px 8px;border-radius:99px;vertical-align:2px}
+.ck-s.ok dd em{color:#17704C;background:var(--ok-50)}.ck-s.bajo dd em{color:#8A5306;background:var(--warn-50)}.ck-s.neg dd{color:var(--bad)}.ck-s.neg dd em{color:var(--bad);background:var(--bad-50)}
+.ck-ch{grid-area:ch;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.ck-ch svg{display:block;width:100%;height:92px;overflow:visible}
+.ck-ch .ax{font:500 10.5px var(--f-body);fill:#6B7C8F}.ck-ch .dl{font:600 10.5px var(--f-head);fill:#8A6A0C}
+.ck-lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+.ck-lg li{display:inline-flex;align-items:center;gap:6px}.ck-lg i{display:inline-block;width:14px;height:0;border-top:2.5px solid var(--navy)}
+.ck-lg i.d{border-top:2px dashed #9AAABB}.ck-lg .ck-dif{margin-left:auto;font-weight:600}.ck-dif.up{color:#8A5306}.ck-dif.dn{color:#17704C}.ck-dif.eq{color:var(--muted)}.ck-lg i.r{width:7px;height:7px;border:0;background:#C9A227;transform:rotate(45deg)}.ck-lg i.p{width:7px;height:7px;border:0;border-radius:50%;background:#00AEEF;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #0D2A4E}
+.ck-m{grid-area:m;display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:12px -22px 0;align-self:stretch;border-top:1px solid var(--line);background:#F7F9FC}
+.ck-m>dl{display:grid;grid-template-columns:auto auto;grid-template-areas:"ic t" "ic v";column-gap:8px;align-items:center;justify-content:center;padding:9px 12px;border-left:1px solid var(--line)}.ck-m>dl:first-child{border-left:0}
+.ck-m .ic{grid-area:ic;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#EAF0F7;color:var(--navy)}.ck-m .ic .i{width:17px;height:17px}
+.ck-m dt{grid-area:t;font-size:12px}.ck-m dd{grid-area:v;font-size:15.5px}.ck-m dd small{font:500 11.5px var(--f-body);color:var(--muted);margin-left:2px}
 @media (hover:hover) and (pointer:fine){.cyc-ar:not(:disabled):hover,.cyc-pick:hover{background:rgba(255,255,255,.10)}}
 @media (max-width:1180px){.cyc{grid-template-columns:1fr}}
-@media (max-width:640px){.cyc-nav{padding:8px 4px}.cyc-k{grid-template-columns:1.25fr 1fr;gap:12px 16px;padding:14px 18px 16px}}
+@media (max-width:1180px){.cyc-k{padding:14px 20px 0}.ck-m{margin:12px -20px 0}}
+@media (max-width:640px){.cyc-nav{padding:8px 4px}.cyc-k{grid-template-columns:1fr auto;grid-template-areas:"g s" "ch ch" "m m";gap:0 12px;padding:14px 16px 0}
+.ck-g dd{font-size:26px}.ck-s{text-align:right;align-self:end}.ck-s dd{font-size:17px}.ck-s dd em{display:block;margin:4px 0 0;width:max-content;margin-left:auto}
+.ck-ch{margin-top:12px}
+.ck-m{grid-template-columns:repeat(3,1fr);margin:12px -16px 0;border-top:1px solid var(--line);background:#F7F9FC}
+.ck-m>dl,.ck-m>dl:first-child{grid-template-columns:1fr;grid-template-areas:"ic" "t" "v";justify-items:center;row-gap:2px;margin:0;padding:10px 0 11px;border-left:1px solid var(--line);text-align:center}.ck-m>dl:first-child{border-left:0}.ck-m .ic{width:28px;height:28px;margin-bottom:2px}}
 .cstat{padding:16px 18px;margin-bottom:14px}
 .cs-main{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .cs-t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px}.cs-t b span{color:inherit;font-size:inherit}.cs-t .nw{white-space:nowrap}.cs-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.cs-t b{font:600 17px/1.3 var(--f-head);color:var(--ink)}.cs-t span{color:var(--muted);font-size:13.5px}
@@ -893,7 +911,7 @@ body{background:
           <div class="cyc-pick"><div class="cyc-lb" aria-hidden="true"><b><span id="cycMes"></span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></b><span id="cycSub"></span></div><select id="xCiclo" aria-label="Elegir ciclo"></select></div>
           <button type="button" class="cyc-ar" id="cycSig" aria-label="Ciclo siguiente"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
-        <dl class="cyc-k" id="xInfo"></dl>
+        <div class="cyc-k" id="xInfo"></div>
       </section>
       <div class="card cstat" id="cStat"></div>
       <ol class="csteps" id="cSteps" aria-label="Pasos para cerrar el ciclo"></ol>
@@ -1543,12 +1561,50 @@ function ciclosPorEntregar(){var c=cfg(),hasta=c.plantillas_hasta||'2026-11-19',
   return Object.keys(out).filter(function(k){var e=cicloEstado(k);return !e||e.modificado;});}
 function fin(t){return /\.\s*$/.test(t)?t:t+'.';}
 function fechaHora(t){var d=new Date(t);return C.fmtFecha(d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2))+' '+d.toLocaleTimeString('es-SV',{hour:'2-digit',minute:'2-digit'});}
+/* curva del ciclo: gasto acumulado día a día (continua y suavizada) frente al ciclo anterior */
+var CKCH=null;
+function ckAcum(cd,k,hasta){var N=C.diffDays(k.inicio,k.fin)+1,ac=0,out=[],por={};cd.cargas.forEach(function(x){por[x.fecha]=(por[x.fecha]||0)+Number(x.monto);});
+  for(var i=0;i<N&&i<=hasta;i++){ac+=por[C.addDays(k.inicio,i)]||0;out.push(ac);}return out;}
+function ckCurva(P){if(P.length<2)return P.length?'M'+P[0][0]+' '+P[0][1]:'';var n=P.length,d=[],m=[],i;
+  for(i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));
+  m[0]=d[0];m[n-1]=d[n-2];for(i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(i=0;i<n-1;i++){if(d[i]===0){m[i]=m[i+1]=0;continue;}var a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){var t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i];}}
+  var s='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
+  for(i=0;i<n-1;i++){var dx=(P[i+1][0]-P[i][0])/3;s+='C'+(P[i][0]+dx).toFixed(1)+' '+(P[i][1]+m[i]*dx).toFixed(1)+' '+(P[i+1][0]-dx).toFixed(1)+' '+(P[i+1][1]-m[i+1]*dx).toFixed(1)+' '+P[i+1][0].toFixed(1)+' '+P[i+1][1].toFixed(1);}
+  return s;}
+function ckChart(){var w=$('ckCh');if(!w||!CKCH)return;var cd=CKCH.cd,k=CKCH.k,W=Math.max(240,Math.round(w.clientWidth||600)),H=92,pl=2,pr=2,pt=16,pb=18;
+  var N=C.diffDays(k.inicio,k.fin)+1,hoy=C.hoyISO(),nU=Math.max(0,Math.min(N-1,C.diffDays(k.inicio,hoy<k.fin?hoy:k.fin)));
+  var act=ckAcum(cd,k,nU),kp=C.ciclo(C.addDays(k.inicio,-1),cfg().ciclo_base),cp=cycleData(kp.clave),ant=cp.cargas.length?ckAcum(cp,kp,N-1):[];
+  var mx=Math.max(act[act.length-1]||0,ant.length?ant[ant.length-1]:0,1)*1.12;
+  var X=function(i){return pl+i/(N-1||1)*(W-pl-pr);},Y=function(v){return pt+(1-v/mx)*(H-pt-pb);},y0=Y(0);
+  function nodos(arr){var o=[],n=arr.length;if(!n)return o;o.push([X(0),Y(arr[0])]);for(var i=1;i<n;i++){if(arr[i]!==arr[i-1])o.push([X(i),Y(arr[i])]);}if(n-1>0&&o[o.length-1][0]<X(n-1))o.push([X(n-1),Y(arr[n-1])]);return o;}
+  var PA=nodos(act),PB=nodos(ant);
+  var la=ckCurva(PA),lb=ckCurva(PB),fin=PA[PA.length-1],va=act[act.length-1]||0;
+  var grid=[.5,1].map(function(f){var v=mx/1.12*f;return '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="#E6ECF3" stroke-dasharray="2 4"/>';}).join('');
+  var vb=ant.length?ant[Math.min(nU,ant.length-1)]:null,dif=vb!==null&&vb>0&&va>0?Math.round((va-vb)/vb*100):null;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gasto acumulado: '+C.usd(va)+(k.fin>hoy?' a la fecha':'')+(vb!==null?'; el ciclo anterior llevaba '+C.usd(vb)+' al mismo día':'')+'.">'+
+    '<defs><linearGradient id="ckGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00AEEF" stop-opacity=".30"/><stop offset="1" stop-color="#00AEEF" stop-opacity="0"/></linearGradient></defs>'+grid+
+    '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="#D3DCE6"/>'+
+    (lb?'<path d="'+lb+'" fill="none" stroke="#9AAABB" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round"/>':'')+
+    (la?'<path d="'+la+'L'+fin[0].toFixed(1)+' '+y0.toFixed(1)+'L'+X(0).toFixed(1)+' '+y0.toFixed(1)+'Z" fill="url(#ckGr)"/><path d="'+la+'" fill="none" stroke="#0D2A4E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>':'')+
+    (fin?'<circle cx="'+fin[0].toFixed(1)+'" cy="'+fin[1].toFixed(1)+'" r="4.5" fill="#00AEEF" stroke="#fff" stroke-width="2"/>':'')+
+    (hoy<k.fin&&hoy>=k.inicio&&fin[0]>pl+70&&fin[0]<W-70?'<text class="ax" x="'+fin[0].toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle">hoy</text>':'')+
+    '<text class="ax" x="'+pl+'" y="'+(H-3)+'">'+C.fmtCorta(k.inicio)+'</text>'+(hoy<k.fin&&fin[0]>=W-70?'':'<text class="ax" x="'+(W-pr)+'" y="'+(H-3)+'" text-anchor="end">'+C.fmtCorta(k.fin)+'</text>')+'</svg>';
+  w.innerHTML=svg+'<ul class="ck-lg"><li><i aria-hidden="true"></i>Gasto acumulado</li>'+(ant.length?'<li><i class="d" aria-hidden="true"></i>Ciclo anterior ('+esc(kp.hoja)+')</li>':'')+
+    (dif!==null?'<li class="ck-dif '+(dif>10?'up':dif<-10?'dn':'eq')+'">'+(dif>0?'▲ '+dif+' % más':dif<0?'▼ '+(-dif)+' % menos':'Igual')+' que el ciclo anterior'+(k.fin>hoy?' a la fecha':'')+'</li>':'')+'</ul>';}
+var _ckT;window.addEventListener('resize',function(){clearTimeout(_ckT);_ckT=setTimeout(ckChart,120);});
 function renderExcel(){
   var clave=$('xCiclo').value; if(!clave)return; var I=cicloInfo(clave), cd=I.cd, k=cd.k;
   var gal=cd.cargas.reduce(function(a,x){return a+Number(x.galones);},0), mon=cd.cargas.reduce(function(a,x){return a+Number(x.monto);},0);
   $('cycMes').textContent=k.hoja;$('cycSub').innerHTML='<span>Bitácora N°&nbsp;'+k.numero+'</span><span>'+C.fmtCorta(k.inicio)+' – '+C.fmtCorta(k.fin)+'</span>';
   var ix=$('xCiclo').selectedIndex;$('cycAnt').disabled=ix>=$('xCiclo').options.length-1;$('cycSig').disabled=ix<=0;
-  $('xInfo').innerHTML=[['Gasto',C.usd(mon),'kgasto'],['Saldo inicial',C.usd(cd.saldoIni),''],['Cargas',cd.cargas.length,''],['Galones',C.nf(gal,3),'']].map(function(x){return '<div class="'+x[2]+'"><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>';}).join('');
+  var rec=(cd.recargas||[]).reduce(function(a,r){return a+Number(r.monto);},0),disp=Number(cd.saldoIni||0)+rec,sal=Math.round((disp-mon)*100)/100,quedaP=disp>0?Math.max(0,sal)/disp*100:0,abierto=C.hoyISO()<=k.fin;
+  var sc=sal<0?'neg':quedaP<15?'bajo':'ok';
+  $('xInfo').innerHTML='<dl class="ck-g"><dt>Gasto del ciclo</dt><dd>'+C.usd(mon)+'</dd></dl>'+
+    '<dl class="ck-s '+sc+'"><dt>'+(abierto?'Saldo actual':'Saldo al cierre')+'</dt><dd>'+C.usd(sal)+'<em>'+(sal<0?'Negativo':'Queda '+Math.round(quedaP)+' %')+'</em></dd></dl>'+
+    '<div class="ck-ch" id="ckCh"></div>'+
+    '<div class="ck-m"><dl><span class="ic" aria-hidden="true">'+ico('fuel')+'</span><dt>Cargas</dt><dd>'+cd.cargas.length+'</dd></dl><dl><span class="ic" aria-hidden="true">'+ico('drop')+'</span><dt>Galones</dt><dd>'+C.nf(gal,3)+'</dd></dl><dl><span class="ic" aria-hidden="true">'+ico('card')+'</span><dt>Precio prom.</dt><dd>'+(gal>0?C.usd(mon/gal)+'<small>/gal</small>':'—')+'</dd></dl></div>';
+  CKCH={cd:cd,k:k,disp:disp,mon:mon};ckChart();
   /* estado del ciclo */
   var st,stc,stx;
   if(I.hist){st='Histórico';stc='hist';stx='Ciclo anterior a la app: sus hojas ya están en tus plantillas originales.';}
