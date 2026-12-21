@@ -478,19 +478,16 @@ html.embed.ready #embLoad{opacity:0;pointer-events:none}
 #embLoad i{width:22px;height:22px;border-radius:50%;border:3px solid rgba(13,42,78,.15);border-top-color:#00AEEF;animation:embSpin .8s linear infinite}
 @keyframes embSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#embLoad i{animation-duration:2.4s}}
-/* tablas en el celular: cada fila como tarjeta con sus etiquetas */
+/* tablas en el celular: se ven completas; si hay más columnas se desliza hacia el lado (primera columna fija) */
 @media (max-width:640px){
-  .tscroll{max-height:none!important;border:0;border-radius:0;overflow:visible!important;background:transparent}
-  .tscroll table,.tscroll tbody,.tscroll tfoot{display:block;width:100%;min-width:0}
-  .tscroll thead{display:none}
-  .tscroll tbody tr,.tscroll tfoot tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
-  .tscroll tfoot tr{background:var(--navy-50,#EAF0F7)}
-  .tscroll td{display:block;position:static!important;padding:0!important;border:0!important;background:transparent;white-space:normal!important;min-width:0;text-align:left!important;font-size:13.5px;overflow-wrap:anywhere}
-  .tscroll td::before{content:attr(data-l);display:block;font:600 11px/1.3 var(--f-body);color:var(--muted);margin-bottom:1px}
-  .tscroll td[data-l=""]::before,.tscroll td:first-child::before,.tscroll td[colspan]::before{display:none}
-  .tscroll td:first-child{grid-column:1/-1;font-weight:700;font-size:14.5px;color:var(--ink)}
-  .tscroll td[colspan]{grid-column:1/-1;text-align:center!important}
-  .tscroll td:empty{display:none}
+  .tscroll{max-height:none!important;position:relative;-webkit-overflow-scrolling:touch}
+  .tscroll table{font-size:13px}
+  .tscroll th,.tscroll td{padding:8px 10px;white-space:nowrap}
+  .tscroll tbody td:first-child,.tscroll tfoot td:first-child{position:sticky;left:0;z-index:1;background:#F2F5F9;box-shadow:2px 0 4px -2px rgba(13,42,78,.22)}
+  .tscroll thead th:first-child{position:sticky;left:0;z-index:3}
+  .tscroll tfoot td:first-child{background:var(--navy-50,#EAF0F7)}
+  .tsh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:0 0 6px}
+  .tsh svg{width:14px;height:14px}
 }
 </style>
 </head>
@@ -1557,12 +1554,12 @@ if(EMB){ window.addEventListener('message',function(e){ if(e.origin!==location.o
 })();
 </script>
 <script>
-(function(){var pend=false;
-  function etiquetar(){pend=false;document.querySelectorAll('.tscroll table').forEach(function(t){var hs=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim();});
-    t.querySelectorAll('tbody tr,tfoot tr').forEach(function(tr){var i=0;[].forEach.call(tr.children,function(td){if(td.getAttribute('data-l')===null)td.setAttribute('data-l',hs[i]||'');i+=td.colSpan||1;});});});}
-  new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(etiquetar);}}).observe(document.body,{childList:true,subtree:true});
-  etiquetar();
-})();
+/* aviso "desliza" solo cuando la tabla tiene más columnas de las que caben */
+(function(){var pend=false;function marca(){pend=false;document.querySelectorAll('.tscroll').forEach(function(w){var m=w.scrollWidth>w.clientWidth+4&&innerWidth<=640,h=w.previousElementSibling&&w.previousElementSibling.classList.contains('tsh')?w.previousElementSibling:null;
+  if(m&&!h){h=document.createElement('div');h.className='tsh';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Desliza la tabla para ver más columnas';w.parentNode.insertBefore(h,w);}
+  else if(!m&&h)h.remove();});}
+  function pide(){if(!pend){pend=true;requestAnimationFrame(marca);}}
+  new MutationObserver(function(ms){if(ms.some(function(m){return !(m.target.classList&&m.target.classList.contains('tsh'));}))pide();}).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',pide);pide();})();
 </script>
 </body>
 </html>
