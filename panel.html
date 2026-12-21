@@ -321,6 +321,27 @@ td.wrap{white-space:normal;min-width:180px}
   .g2{grid-template-columns:1fr}
 }
 @media (max-width:640px){main{padding:16px}.g4,.figs{grid-template-columns:1fr}.hero .big{font-size:38px}.search{min-width:0;width:100%}.mgrid{grid-template-columns:1fr}}
+.fchips{display:contents}
+/* filtros en el celular: búsqueda arriba y una sola fila de filtros pequeños que se desliza de lado */
+@media (max-width:640px){
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+  .toolbar .sp,.toolbar>label:not(.sr){display:none}
+  .toolbar .search{order:-3;flex:1 1 100%;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:2px 4px 2px 12px;gap:8px}
+  .toolbar .search input{font-size:15px;background:transparent}
+  .fchips{order:-2;display:flex;flex:1 1 100%;min-width:0;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchips .sel{-webkit-appearance:none;appearance:none;field-sizing:content;flex:0 0 auto;width:auto;max-width:78vw;height:32px;min-height:32px;border-radius:999px;border:1px solid var(--line);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F7083' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 8px center/12px;padding:0 24px 0 11px;font:500 13px var(--f-body);color:var(--ink-2,#3C4F63);text-overflow:ellipsis}
+  .fchips .sel:last-child{margin-right:18px}
+  .fchips .sel.on{background-color:var(--cyan-50);border-color:#9ED8EF;color:#0A6E99;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A6E99' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")}
+  .fchips #fCiclo,.fchips #vCiclo,.fchips #mCiclo,.fchips #xCiclo,.fchips #aAlc{font-weight:600;color:var(--navy);background-color:#EDF2F8;border-color:#EDF2F8}
+  .fchips .sel:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+  .toolbar>span[id]{order:9;flex:1 1 100%;margin-top:-1px;font-size:11.5px!important;color:var(--muted);font-variant-numeric:tabular-nums}
+  .toolbar>span:not([id]):not(.sp){flex:1 1 100%;font-size:12.5px;line-height:1.4}
+  .toolbar>.btn{min-height:40px;white-space:nowrap;padding:0 12px;gap:6px;flex:1 1 0;justify-content:center}
+  #v-cargas .toolbar .search{flex:1 1 0}
+  #btnImp{order:-3;flex:0 0 40px;width:40px;min-height:40px;padding:0;border-radius:10px}#btnImp .bl{display:none}
+  .ph{margin-bottom:12px}.ph p{display:none}
+}
 @media print{.side,.toolbar,.ph .acts{display:none!important}.main{margin:0}}
 
 /* ---------- verificación ---------- */
@@ -791,7 +812,11 @@ function reload(silent){return C.rpc('admin_datos',{p_id:S.ses.id,p_pin:S.ses.pi
   .catch(function(e){S.live=false;foot();if(!silent)toast(e.message);});}
 
 /* ---------- shell ---------- */
+function marcaFiltros(){document.querySelectorAll('.toolbar .sel').forEach(function(x){var o=x.selectedOptions&&x.selectedOptions[0];x.classList.toggle('on',!!o&&x.selectedIndex>0&&!o.defaultSelected&&!/Ciclo$|^aAlc$/.test(x.id));});}
+document.addEventListener('change',function(e){if(e.target.closest&&e.target.closest('.toolbar'))marcaFiltros();});
+function agrupaFiltros(){document.querySelectorAll('.toolbar').forEach(function(t){var ss=t.querySelectorAll(':scope>.sel');if(!ss.length||t.querySelector('.fchips'))return;var d=document.createElement('div');d.className='fchips';t.insertBefore(d,ss[0]);ss.forEach(function(x){d.appendChild(x);});});}
 function boot(){
+  agrupaFiltros();
   $('btnUsr').onclick=function(){menuU();};
   $('vLogin').hidden=true;$('vApp').hidden=false;
   var co=esCoord();document.body.classList.toggle('coord',co);
@@ -804,7 +829,7 @@ function boot(){
   $('btnRef').innerHTML=ico('refresh');$('btnRef').onclick=function(){var b=this;if(b.getAttribute('aria-busy')==='true')return;b.setAttribute('aria-busy','true');var fin=function(){setTimeout(function(){b.removeAttribute('aria-busy');},300);};Promise.resolve(reload()).then(fin,fin);};
   usuario();
   $('btnNewRec').innerHTML=ico('plus')+'Registrar recarga';$('btnNewRec').onclick=function(){recModal();};
-  $('btnImp').innerHTML=ico('excel')+'Importar Excel';$('btnImp').onclick=function(){impModal();};
+  $('btnImp').innerHTML=ico('excel')+'<span class="bl">Importar Excel</span>';$('btnImp').setAttribute('aria-label','Importar Excel');$('btnImp').title='Importar Excel';if(innerWidth<=640)$('fQ').placeholder='Buscar…';$('btnImp').onclick=function(){impModal();};
   $('btnSol').innerHTML=ico('send')+'Solicitar recarga';$('btnSol').onclick=function(){solModal();};
   ['btnNewVeh','btnNewPer','btnNewEst'].forEach(function(b){$(b).innerHTML=ico('plus')+'Agregar';});
   $('btnNewVeh').onclick=function(){vehModal({});};$('btnNewPer').onclick=function(){perModal({});};$('btnNewEst').onclick=function(){estModal({});};
@@ -819,7 +844,7 @@ var PADRE={verificacion:'excel',mapa:'indicadores',cambios:'auditoria',catalogos
 var SUBT={excel:[['excel','Cierre'],['verificacion','Verificación','verCnt']],indicadores:[['indicadores','Gráficos'],['mapa','Mapa']],auditoria:[['auditoria','Hallazgos'],['cambios','Historial de cambios','chgCnt']],config:[['config','Ajustes'],['catalogos','Catálogos','estCntS'],['respaldo','Respaldo']]};
 function subtabs(v){var pa=esCoord()?null:(PADRE[v]||v),g=pa&&SUBT[pa],w=$('subT');if(!w)return;if(!g){w.hidden=true;w.innerHTML='';return;}
   w.hidden=false;w.innerHTML=g.map(function(x){var n=x[2]&&S.cnt?S.cnt[x[2]]:0;return '<button type="button" role="tab" data-v="'+x[0]+'" aria-selected="'+(x[0]===v)+'">'+x[1]+(n?'<span class="scnt">'+n+'</span>':'')+'</button>';}).join('');}
-function go(v){if(esCoord()&&v!=='verificacion')v='verificacion';S.view=v;if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}var pa=esCoord()?v:(PADRE[v]||v);document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===pa);t.setAttribute('aria-current',t.dataset.v===pa?'page':'false');});subtabs(v);
+function go(v){if(esCoord()&&v!=='verificacion')v='verificacion';S.view=v;if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}var pa=esCoord()?v:(PADRE[v]||v);document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===pa);t.setAttribute('aria-current',t.dataset.v===pa?'page':'false');});subtabs(v);marcaFiltros();
   var at=document.querySelector('.tab.active');if(at&&innerWidth<=1024&&at.scrollIntoView){try{at.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}catch(e){}}
   document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('show',x.id==='v-'+v);});
   $('phT').textContent=PAGES[v][0];$('phP').textContent=PAGES[v][1];$('phIco').innerHTML=ico(PAGES[v][2]);renderView();}
@@ -985,7 +1010,7 @@ function mk(id,c){if(!window.Chart)return;if(S.charts[id])S.charts[id].destroy()
 function fillCycleSelects(){
   var c=cfg(), fechas=S.d.cargas.map(function(x){return x.fecha;}).concat(S.d.recargas.map(function(x){return x.fecha;})).sort();
   var cyc=C.ciclosEntre(fechas[0]||C.hoyISO(),C.hoyISO(),c.ciclo_base).reverse();
-  var opt=cyc.map(function(x){return '<option value="'+x.clave+'">'+esc(x.hoja)+' · N° '+x.numero+' ('+C.fmtCorta(x.inicio)+' – '+C.fmtCorta(x.fin)+')</option>';}).join('');
+  var opt=cyc.map(function(x){return '<option value="'+x.clave+'">'+esc(x.hoja)+' · N° '+x.numero+(innerWidth<=640?'':' ('+C.fmtCorta(x.inicio)+' – '+C.fmtCorta(x.fin)+')')+'</option>';}).join('');
   var pe=esCoord()?[]:ciclosPorEntregar().sort();
   ['fCiclo','xCiclo','vCiclo'].forEach(function(id){var v=$(id).value;$(id).innerHTML=(id!=='xCiclo'?'<option value="">Todos los ciclos</option>':'')+opt;if(v)$(id).value=v;else if(id==='fCiclo')$(id).value=cyc[0]?cyc[0].clave:'';else if(id==='xCiclo'&&pe.length)$(id).value=pe[0];});
   var av=$('aAlc').value;$('aAlc').innerHTML=cyc.map(function(x,i){return '<option value="'+x.clave+'">'+(i===0?'Este ciclo · ':'')+esc(x.hoja)+' · N° '+x.numero+'</option>';}).join('')+'<option value="todo">Todo el histórico</option>';$('aAlc').value=av||(cyc[0]?cyc[0].clave:'todo');
