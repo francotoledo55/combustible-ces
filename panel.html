@@ -113,6 +113,51 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 .nx-key>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .nx-key>span::before{content:"";width:4px;height:12px;border-radius:2px;background:var(--navy,#0D2A4E)}
 .nx-key .kl::before{background:var(--gold,#C9A227)}
+.nxe-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 28px;padding:16px 20px;background:linear-gradient(135deg,var(--navy-700,#14406F),var(--navy,#0D2A4E));color:#fff}
+.nxe-tt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nxe-lim{font-size:12.5px;color:#AFC3D8}
+.nx-k svg{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.nxk{display:flex;margin:0}
+.nxk>div{padding:2px 22px;border-left:1px solid rgba(255,255,255,.16)}
+.nxk dt{font-size:12px;color:#AFC3D8;margin-bottom:3px}
+.nxk dd{margin:0;font:700 20px/1.15 var(--f-head);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nxe .nx-d{padding-left:22px;border-left:1px solid rgba(255,255,255,.16)}
+.nx-d.late b{color:#FF9D8F}
+.nxe-mid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px 28px;align-items:center;padding:16px 20px}
+.nxe-pt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.nxe-pt b{font:600 15px var(--f-head);color:var(--ink)}.nxe-pt span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nxe-bar{display:block;height:8px;border-radius:4px;background:#E6ECF2;overflow:hidden}
+.nxe-bar b{display:block;height:100%;background:linear-gradient(90deg,#1E8A5F,#2FA874);transform-origin:left;border-radius:4px}
+.nxe-steps{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nxe-steps li{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.25;color:var(--muted);min-width:0}
+.nxe-steps .sn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f-head);background:#EEF2F6;color:#6B7C8F}
+.nxe-steps .sn svg{width:14px;height:14px}
+.nxe-steps li.now{color:var(--ink);font-weight:600}.nxe-steps li.now .sn{background:var(--cyan-50,#E6F6FD);color:#0A6E99;box-shadow:inset 0 0 0 2px var(--cyan,#00AEEF)}
+.nxe-steps li.ok{color:var(--ok-ink,#176B48)}.nxe-steps li.ok .sn{background:#DFF2E7;color:var(--ok-ink,#176B48)}
+.nxe-steps li.warn{color:#8A5300}.nxe-steps li.warn .sn{background:#FFF1D6;color:#8A5300}
+.nxe-steps em{font-style:normal;font-weight:700;color:#0A6E99;font-variant-numeric:tabular-nums}
+.nxe-act{display:flex;flex-direction:column;gap:10px;padding-left:24px;border-left:1px solid var(--line)}
+.nxe-act p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2,#3C4F63)}
+.nxe-act .nx-go{width:100%;justify-content:center}
+.nxe .nx-rest{margin:0 20px 6px;padding-top:6px}
+.nxe .nx-rest li{padding:8px 2px}
+.nxn{display:flex;align-items:center;gap:10px;padding:10px 20px;background:#F5F8FB;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.nxn b{color:var(--ink-2,#3C4F63)}
+.nxn>i{flex:1;min-width:40px;height:4px;border-radius:2px;background:#E1E8EF;overflow:hidden}.nxn>i b{display:block;height:100%;background:var(--cyan-600,#0089C4);transform-origin:left}
+.nxn span{white-space:nowrap}
+@media (max-width:1180px){.nxk>div{padding:2px 14px}.nxe-top{gap:8px 16px}}
+@media (max-width:900px){.nxe-mid{grid-template-columns:1fr}.nxe-act{padding-left:0;border-left:0}.nxe-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){
+  .nxe-top{grid-template-columns:minmax(0,1fr) auto;padding:12px 16px;gap:10px 12px}
+  .nxk{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.16);padding-top:10px}
+  .nxk>div{padding:0 10px;min-width:0}.nxk>div:first-child{padding-left:0;border-left:0}
+  .nxk dd{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+  .nxe .nx-d{border-left:0;padding-left:0}
+  .nxe-mid{padding:12px 16px;gap:12px}
+  .nxe-pt{flex-direction:column;align-items:flex-start;gap:2px}
+  .nxe-steps{gap:6px 10px}.nxe-steps li{font-size:12.5px}
+  .nxe .nx-rest{margin:0 16px 4px}.nxe .nx-rest li .btn{justify-self:start;width:auto;min-width:0;padding:0 16px}
+  .nxn{flex-wrap:wrap;gap:4px 10px;padding:10px 16px}.nxn>i{order:3;flex-basis:100%}}
 .nx-task{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:8px 12px 12px;padding:14px;border-radius:14px;background:#F5F8FB}
 .nx-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#E3F2FA;color:var(--cyan-700,#006C9C)}
 .nx-i svg{width:22px;height:22px}
@@ -919,7 +964,7 @@ function tareas(){var t=[],c=cfg(),hoy=C.hoyISO(),cur=C.cicloInicio(hoy),A=C.ana
     t.push({p:venc?1:3,tone:venc?'bad':'warn',ico:'verify',h:pt.length+' ticket'+(pt.length===1?'':'s')+' por recibir y verificar',d:'El más antiguo es de hace '+pt[0].d+' día'+(pt[0].d===1?'':'s')+' ('+esc(pt[0].x.personal)+'). Se da por recibido al verificarlo.',b:'Verificar',go:'verificacion'});}
   if(sp){var dd=diasDesde(sp.fecha);t.push({p:dd>=3?1:4,tone:dd>=3?'bad':'info',ico:'card',h:'Recarga de '+C.usd(sp.monto)+' solicitada hace '+dd+' día'+(dd===1?'':'s'),d:'Cuando el banco deposite, márcala como acreditada para que el saldo sea real.',b:'Marcar acreditada',sa:sp.id});}
   else if(A.estado==='rojo'||A.estado==='ambar')t.push({p:A.estado==='rojo'?0:3,tone:A.estado==='rojo'?'bad':'warn',ico:'card',h:'Solicita una recarga de '+C.usd(Math.round(A.sugerida||0),0),d:'El saldo alcanza hasta el '+(A.agota?C.fmtFecha(A.agota):'—')+'.',b:'Solicitar recarga',sol:1});
-  var cdc=cycleData(cur);if(!cdc.cargas.length)t.push({p:5,tone:'info',ico:'excel',h:C.ciclo(cur,c.ciclo_base).hoja+' todavía no tiene cargas',d:'Si las cargas están en tu Excel CONTROL COMBUSTIBLE, impórtalo. Las siguientes se registran desde la app de campo.',b:'Importar Excel',imp:1});
+  var cdc=cycleData(cur);if(!cdc.cargas.length&&C.diffDays(cur,hoy)>=3)t.push({p:5,tone:'info',ico:'excel',h:C.ciclo(cur,c.ciclo_base).hoja+' todavía no tiene cargas',d:'Si las cargas están en tu Excel CONTROL COMBUSTIBLE, impórtalo. Las siguientes se registran desde la app de campo.',b:'Importar Excel',imp:1});
   return t.sort(function(a,b){return a.p-b.p;});}
 function renderNext(){var w=$('nextBox');if(!w)return;var t=tareas(),c=cfg(),hoy=C.hoyISO(),cur=C.cicloInicio(hoy),k=C.ciclo(cur,c.ciclo_base),lim=limite(cur,'limite_cierre');
   var fin=lim>k.fin?lim:k.fin,tot=Math.max(1,C.diffDays(k.inicio,fin)),pos=function(d){return Math.min(100,Math.max(0,C.diffDays(k.inicio,d)/tot*100)).toFixed(2);};
@@ -933,9 +978,46 @@ function renderNext(){var w=$('nextBox');if(!w)return;var t=tareas(),c=cfg(),hoy
   var head='<div class="nx-h"><div><span class="nx-k">Lo que sigue · bitácora N° '+k.numero+'</span><span class="nx-c">Ciclo '+esc(k.hoja)+'</span></div><span class="nx-d"><b>'+(falta>0?falta:0)+'</b>'+(falta===1?'día':'días')+'<small>para cerrar</small></span></div>';
   if(!t.length){w.innerHTML='<section class="nx ok" aria-label="Lo que sigue">'+head+track+'<div class="nx-task"><span class="nx-i">'+ico('check')+'</span><div class="nx-t"><span class="nx-st">Al día</span><b>No hay tareas pendientes</b><span>Próximo cierre: '+C.fmtFecha(lim)+'.</span></div></div></section>';return;}
   var f=t[0],r=t.slice(1),TONO={bad:'Atrasado',warn:'Pendiente',info:'Siguiente paso'};
+  if(f.cl){w.innerHTML=nxEntrega(f,r,k,falta,lim,pos,btn);return;}
   w.innerHTML='<section class="nx '+f.tone+'" aria-label="Lo que sigue">'+head+track+
     '<div class="nx-task"><span class="nx-i">'+ico(f.ico)+'</span><div class="nx-t"><span class="nx-st">'+(f.tone==='bad'?ico('alert'):'')+TONO[f.tone]+'</span><b>'+f.h+'</b><span>'+f.d+'</span></div>'+btn(f,'btn-pri nx-go')+'</div>'+
     (r.length?'<ul class="nx-rest" aria-label="También pendiente">'+r.map(function(x){return '<li class="'+x.tone+'"><span class="nx-dot" aria-hidden="true"></span><span class="nx-rt"><b>'+x.h+'</b><span>'+x.d+'</span></span>'+btn(x,'btn-sm btn-line')+'</li>';}).join('')+'</ul>':'')+'</section>';}
+/* bitácora por entregar: su estado actual primero; el ciclo que sigue queda como una franja delgada al pie */
+function nxEntrega(f,r,k,falta,lim,pos,btn){
+  /* mismo criterio que los 4 pasos de Cierre del ciclo (cicloInfo) */
+  var hoy=C.hoyISO(),I=cicloInfo(f.cl),cd=I.cd,kp=cd.k,lp=limite(f.cl,'limite_cierre'),cs=cd.cargas,n=cs.length;
+  var gal=cs.reduce(function(a,x){return a+gal3(x.galones||0);},0),gas=cs.reduce(function(a,x){return a+Math.round(Number(x.monto||0)*100);},0)/100;
+  var atr=C.diffDays(lp,hoy),g3=function(v){return v.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});};
+  var nA=I.apps.length,vA=nA-I.pend.length,entregado=!!(I.est&&!I.est.modificado);
+  var ok=[n>0&&!I.pend.length, n>0&&!I.neg&&!I.bad, entregado||!!I.zip, entregado];
+  var cur=ok.indexOf(false), hechos=ok.filter(Boolean).length, pct=Math.round(hechos/4*100);
+  var pasos=['Verificar cargas','Revisar alertas','Revisar Excel','Imprimir y entregar'];
+  var msg=[
+    nA?'Verifica '+I.pend.length+' carga'+(I.pend.length===1?'':'s')+' de la app contra su ticket.':'Este ciclo no tiene cargas registradas.',
+    I.neg?'El saldo queda negativo el '+C.fmtFecha(I.neg)+': probablemente falta registrar una recarga.':I.bad+' error'+(I.bad===1?'':'es')+' por corregir antes de entregar.',
+    'Revisa las vistas previas y descarga los Excel del ciclo.',
+    'Imprime la 008 y la 013, fírmalas y marca el ciclo como entregado.'];
+  var paso=(cur<0?'Todo listo.':msg[cur])+(cur!==1&&!I.bad&&I.al.length?' Hay '+I.al.length+' advertencia'+(I.al.length===1?'':'s')+' para revisar; no impiden entregar.':'');
+  var st=pasos.map(function(t,i){var e=ok[i]?(i===1&&I.al.length?'warn':'ok'):(i===cur?'now':'wait');
+    return '<li class="'+e+'"><span class="sn" aria-hidden="true">'+(e==='ok'?ico('check'):e==='warn'?'!':(i+1))+'</span><span>'+t+(i===0&&nA?' <em>'+vA+'/'+nA+'</em>':'')+'</span><span class="sr">'+(e==='ok'?' (hecho)':e==='warn'?' (con advertencias que no impiden entregar)':e==='now'?' (paso actual)':' (pendiente)')+'</span></li>';}).join('');
+  var dias=atr>0?'<b>'+atr+'</b>'+(atr===1?'día':'días')+'<small>de atraso</small>':'<b>'+Math.max(0,-atr)+'</b>'+(-atr===1?'día':'días')+'<small>para entregar</small>';
+  var resumen=hechos+' de 4 pasos'+(nA?' · '+vA+' de '+nA+' cargas de la app verificadas':'');
+  return '<section class="nx '+f.tone+' nxe" aria-label="Bitácora por entregar">'+
+    '<div class="nxe-top">'+
+      '<div class="nxe-tt"><span class="nx-k">'+(f.tone==='bad'?ico('alert')+'Atrasada':'Por entregar')+' · bitácora N° '+kp.numero+'</span><span class="nx-c">Ciclo '+esc(kp.hoja)+'</span><span class="nxe-lim">Límite de entrega: '+C.fmtFecha(lp)+'</span></div>'+
+      '<dl class="nxk"><div><dt>Cargas</dt><dd>'+n+'</dd></div><div><dt>Galones</dt><dd>'+g3(gal)+'</dd></div><div><dt>Gastado</dt><dd>'+C.usd(gas)+'</dd></div></dl>'+
+      '<span class="nx-d'+(atr>0?' late':'')+'">'+dias+'</span>'+
+    '</div>'+
+    '<div class="nxe-mid">'+
+      '<div class="nxe-prog"><div class="nxe-pt"><b>Avance del cierre</b><span>'+resumen+'</span></div>'+
+        '<i class="nxe-bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="'+hechos+'" aria-label="Pasos del cierre completados"><b style="transform:scaleX('+(pct/100).toFixed(3)+')"></b></i>'+
+        '<ol class="nxe-steps">'+st+'</ol></div>'+
+      '<div class="nxe-act"><p>'+paso+'</p>'+btn(f,'btn-pri nx-go')+'</div>'+
+    '</div>'+
+    (r.length?'<ul class="nx-rest" aria-label="También pendiente">'+r.map(function(x){return '<li class="'+x.tone+'"><span class="nx-dot" aria-hidden="true"></span><span class="nx-rt"><b>'+x.h+'</b><span>'+x.d+'</span></span>'+btn(x,'btn-sm btn-line')+'</li>';}).join('')+'</ul>':'')+
+    '<div class="nxn" role="img" aria-label="Ciclo siguiente '+esc(k.hoja)+', bitácora '+k.numero+': cierra el '+C.fmtFecha(k.fin)+'"><span><b>Siguiente:</b> '+esc(k.hoja)+' · N° '+k.numero+'</span><i><b style="transform:scaleX('+(pos(hoy)/100).toFixed(4)+')"></b></i><span>cierra '+C.fmtCorta(k.fin)+' · '+(falta>0?falta:0)+' '+(falta===1?'día':'días')+'</span></div>'+
+  '</section>';
+}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-ngo],[data-nsol],[data-nimp]');if(!b)return;
   if(b.dataset.nsol)return solModal();if(b.dataset.nimp)return impModal();
   if(b.dataset.ncl){go('excel');$('xCiclo').value=b.dataset.ncl;renderExcel();return;}
@@ -1715,6 +1797,28 @@ document.addEventListener('click',function(e){
   if(e.target.closest('#prnP')){var f=$('prnF');try{f.contentWindow.focus();f.contentWindow.print();}catch(er){toast('No se pudo abrir la impresión');}return;}
   var b=e.target.closest('[data-imp]');if(b&&!b.disabled)imprimirFormatos(b.dataset.imp.split(','));});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('prnW').hidden){e.stopPropagation();cerrarImp();}},true);
+/* botón Atrás del teléfono: cierra la ventana abierta (impresión, vista previa, formularios) en vez de salir del panel.
+   Mientras haya alguna ventana abierta hay una entrada extra en el historial; Atrás la consume y cierra solo la de encima. */
+(function(){
+  var pila=[], marcado=false, ignorar=0;
+  function abre(id,cerrar){pila=pila.filter(function(p){return p.id!==id;});pila.push({id:id,cerrar:cerrar});
+    if(!marcado){marcado=true;try{history.pushState({capa:1},'',location.href);}catch(e){marcado=false;}}}
+  function cierra(id){pila=pila.filter(function(p){return p.id!==id;});
+    setTimeout(function(){if(!pila.length&&marcado){marcado=false;ignorar++;history.back();}},60);}
+  window.addEventListener('popstate',function(){
+    if(ignorar){ignorar--;return;}
+    if(!marcado)return; marcado=false;
+    var p=pila.pop(); if(p)p.cerrar();
+    if(pila.length){marcado=true;try{history.pushState({capa:1},'',location.href);}catch(e){marcado=false;}}
+  });
+  var oPV=openPV,cPV=closePV,oPr=imprimirFormatos,cPr=cerrarImp,oM=openM,cM=closeM;
+  openPV=function(){var r=oPV.apply(this,arguments);abre('pv',cPV);return r;};
+  closePV=function(){var r=cPV.apply(this,arguments);cierra('pv');return r;};
+  imprimirFormatos=function(){var r=oPr.apply(this,arguments);abre('prn',cPr);return r;};
+  cerrarImp=function(){var r=cPr.apply(this,arguments);cierra('prn');return r;};
+  openM=function(){var r=oM.apply(this,arguments);abre('m',cM);return r;};
+  closeM=function(){var r=cM.apply(this,arguments);cierra('m');return r;};
+})();
 function gen008(){return build008().then(function(f){dl(f.u,f.name);});}
 function rowsCtl(){
   var c=cfg(), hasta=c.plantillas_hasta||'2026-11-19';
