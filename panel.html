@@ -806,7 +806,7 @@ function menuU(abrir){var m=$('uMenu'),b=$('btnUsr');if(abrir===undefined)abrir=
 document.addEventListener('click',function(e){var m=$('uMenu');if(!m||m.hidden)return;if(e.target.closest('#uMenu')||e.target.closest('#btnUsr'))return;menuU(false);});
 document.addEventListener('keydown',function(e){var m=$('uMenu');if(!m||m.hidden)return;if(e.key==='Escape'){e.stopPropagation();menuU(false);$('btnUsr').focus();}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var it=[].slice.call(m.querySelectorAll('[role=menuitem]')),k=it.indexOf(document.activeElement);it[(k+(e.key==='ArrowDown'?1:it.length-1))%it.length].focus();}},true);
-function salirPanel(){borraSes();location.replace('panel.html');}
+function salirPanel(){borraSes();location.replace('index.html');} /* al salir vuelve a la pantalla de ingreso de la app de combustible */
 function setData(r){r.cargas.forEach(function(c){c.monto=Number(c.monto);c.galones=Number(c.galones);c.km=c.km===null?null:Number(c.km);});r.recargas.forEach(function(x){x.monto=Number(x.monto);});S.d=r;S.at=new Date();}
 function reload(silent){return C.rpc('admin_datos',{p_id:S.ses.id,p_pin:S.ses.pin}).then(function(r){if(!r.ok){toast(r.error);return;}setData(r);renderAll();if(!silent)toast('Datos actualizados');S.live=true;foot();})
   .catch(function(e){S.live=false;foot();if(!silent)toast(e.message);});}
