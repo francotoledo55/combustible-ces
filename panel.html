@@ -338,6 +338,28 @@ tfoot td{padding:10px;font-weight:700;background:var(--navy-50);color:var(--navy
 .evid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .evid figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12.5px;color:var(--muted)}
 .evid img{max-width:100%;max-height:200px;border-radius:6px;display:block;margin:0 auto 6px}
+.evid .vzb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}
+.evid .vzb:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+/* visor de imágenes (ticket y firmas) dentro del panel */
+.vz{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;background:#071526;color:#fff}
+.vz[hidden]{display:none}
+.vz-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#0D2A4E;border-bottom:1px solid rgba(255,255,255,.12)}
+.vz-bar b{font:600 15px var(--f-head);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vz-sp{flex:1}
+.vz-bar button{min-width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;display:inline-grid;place-items:center;font:600 14px var(--f-body);padding:0 10px;cursor:pointer;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
+.vz-bar button:active{transform:scale(.96)}
+.vz-bar button:focus-visible{outline:3px solid #00AEEF;outline-offset:2px}
+.vz-bar svg{width:20px;height:20px}
+.vz-bar .vz-x{background:#00AEEF;border-color:#00AEEF;color:#06223F}
+.vz-pc{min-width:46px;text-align:center;font-size:13px;color:#AFC3D8;font-variant-numeric:tabular-nums}
+.vz-st{flex:1;position:relative;overflow:hidden;touch-action:none;display:grid;place-items:center;cursor:grab}
+.vz-st.drag{cursor:grabbing}
+.vz-st img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-drag:none;will-change:transform;background:#fff}
+.vz-st img.anim{transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.vz-hint{padding:8px 12px calc(8px + env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:#AFC3D8}
+@media (max-width:640px){.vz-fit{display:none!important}.vz-pc{display:none}}
+@media (prefers-reduced-motion:reduce){.vz-st img.anim{transition:none}}
+
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:var(--sh-2);opacity:0;pointer-events:none;z-index:300;transition:opacity 180ms var(--ease),transform 180ms var(--ease);max-width:92vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .chg{white-space:normal;min-width:260px}.chg div{margin:1px 0}.chg .k{color:var(--muted);font-weight:600}.chg .a{color:var(--bad);text-decoration:line-through}.chg .b{color:var(--ok);font-weight:600}
@@ -1144,7 +1166,8 @@ function confirmM(t,p,btn,fn,motivo){openM('<h3 id="mT">'+esc(t)+'</h3><p class=
 function evidModal(x){
   openM('<h3 id="mT">Evidencia · '+esc(x.placa)+' · '+C.fmtFecha(x.fecha)+'</h3><p class="sub">Foto del ticket y firmas capturadas en el teléfono</p><div class="evid" id="evid"><div class="empty" style="grid-column:1/-1">Cargando…</div></div><div class="macts"><button class="btn btn-line" id="mC">Cerrar</button></div>');$('mC').onclick=closeM;
   C.rpc('admin_adjuntos',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:x.id}).then(function(r){var a=r.adjuntos||{};
-    $('evid').innerHTML=[['foto','Foto del ticket'],['firma_recibe','Firma de quien recibe']].concat(a.firma_entrega?[['firma_entrega','Firma del despachador (registro anterior)']]:[]).map(function(k){return '<figure>'+(a[k[0]]?'<a href="'+a[k[0]]+'" target="_blank" rel="noopener"><img src="'+a[k[0]]+'" alt="'+k[1]+'"></a>':'<div class="empty">Sin adjunto</div>')+k[1]+'</figure>';}).join('');}).catch(function(e){$('evid').innerHTML='<div class="msg bad">'+esc(e.message)+'</div>';});
+    $('evid').innerHTML=[['foto','Foto del ticket'],['firma_recibe','Firma de quien recibe']].concat(a.firma_entrega?[['firma_entrega','Firma del despachador (registro anterior)']]:[]).map(function(k){return '<figure>'+(a[k[0]]?'<button type="button" class="vzb" data-vz-k="'+k[0]+'" aria-label="Ampliar '+k[1].toLowerCase()+'"><img src="'+a[k[0]]+'" alt="'+k[1]+'"></button>':'<div class="empty">Sin adjunto</div>')+k[1]+'</figure>';}).join('');
+    $('evid').onclick=function(e){var b=e.target.closest('[data-vz-k]');if(!b)return;var L={foto:'Foto del ticket',firma_recibe:'Firma de quien recibe',firma_entrega:'Firma del despachador'};visor(a[b.dataset.vzK],L[b.dataset.vzK]+' · '+x.placa+' · '+C.fmtFecha(x.fecha));};}).catch(function(e){$('evid').innerHTML='<div class="msg bad">'+esc(e.message)+'</div>';});
 }
 
 /* ---------- VERIFICACIÓN ---------- */
@@ -1226,7 +1249,7 @@ function renderVerDet(){var y=(VER.l||[]).find(function(z){return z.x.id===VER.s
   (VER.adj[x.id]=VER.adj[x.id]||C.rpc('admin_adjuntos',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:x.id}).then(function(r){return r.adjuntos||{};})).then(function(a){
     if(VER.sel!==x.id)return;
     ph.innerHTML=a.foto?'<img src="'+a.foto+'" alt="Foto del ticket de la carga">':'<span class="vnote">Esta carga no tiene foto del ticket</span>';
-    var im=ph.querySelector('img');if(im)im.onclick=function(){ph.classList.toggle('zoom');};
+    var im=ph.querySelector('img');if(im){im.style.cursor='zoom-in';im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label','Ampliar foto del ticket');im.onclick=function(){visor(a.foto,'Foto del ticket · '+x.placa+' · '+C.fmtFecha(x.fecha));};im.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();im.onclick();}};}
     $('vSig').innerHTML=[['firma_recibe','Firma de quien recibe']].concat(a.firma_entrega?[['firma_entrega','Despachador']]:[]).map(function(k){return '<figure>'+(a[k[0]]?'<img src="'+a[k[0]]+'" alt="Firma '+k[1]+'">':'<div style="padding:14px 0">Sin firma</div>')+k[1]+'</figure>';}).join('');
   }).catch(function(e){ph.innerHTML='<span class="vnote">'+esc(e.message)+'</span>';delete VER.adj[x.id];});
 }
@@ -1818,6 +1841,37 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('prnW').
   cerrarImp=function(){var r=cPr.apply(this,arguments);cierra('prn');return r;};
   openM=function(){var r=oM.apply(this,arguments);abre('m',cM);return r;};
   closeM=function(){var r=cM.apply(this,arguments);cierra('m');return r;};
+  window.capaAbre=abre;window.capaCierra=cierra;
+})();
+/* visor de imágenes: amplía la foto del ticket o una firma sin salir de la app (pellizcar, doble toque, rueda, arrastrar, girar) */
+var visor=(function(){
+  var W,I,S,P,st={s:1,x:0,y:0,r:0},pts={},pz=null,last=0,prevFocus=null;
+  function minus(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';}
+  function arma(){W=document.createElement('div');W.className='vz';W.id='visor';W.hidden=true;W.setAttribute('role','dialog');W.setAttribute('aria-modal','true');W.setAttribute('aria-labelledby','vzT');
+    W.innerHTML='<div class="vz-bar"><b id="vzT"></b><span class="vz-sp"></span><button type="button" data-v="out" aria-label="Alejar">'+minus()+'</button><span class="vz-pc" id="vzP" aria-live="polite">100%</span><button type="button" data-v="in" aria-label="Acercar">'+ico('plus')+'</button><button type="button" data-v="rot" aria-label="Girar 90 grados">'+ico('refresh')+'</button><button type="button" class="vz-fit" data-v="fit">Ajustar</button><button type="button" class="vz-x" data-v="x" aria-label="Cerrar visor">'+ico('x')+'</button></div><div class="vz-st" id="vzS"><img id="vzI" alt="" draggable="false"></div><div class="vz-hint">Pellizca o toca dos veces para ampliar · arrastra para moverte</div>';
+    document.body.appendChild(W);I=W.querySelector('#vzI');S=W.querySelector('#vzS');P=W.querySelector('#vzP');
+    W.querySelector('.vz-bar').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;var v=b.dataset.v;
+      if(v==='x')return cerrar();if(v==='in')zoom(st.s*1.5,true);if(v==='out')zoom(st.s/1.5,true);if(v==='fit'){st={s:1,x:0,y:0,r:st.r};pinta(true);}if(v==='rot'){st.r=(st.r+90)%360;st.x=0;st.y=0;pinta(true);}});
+    W.addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation();cerrar();}else if(e.key==='+'||e.key==='=')zoom(st.s*1.5,true);else if(e.key==='-')zoom(st.s/1.5,true);
+      else if(e.key==='Tab'){var f=[].slice.call(W.querySelectorAll('button')).filter(function(b){return b.offsetParent;});if(!f.length)return;var i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);
+    S.addEventListener('wheel',function(e){e.preventDefault();zoom(st.s*(e.deltaY<0?1.2:1/1.2),false);},{passive:false});
+    S.addEventListener('pointerdown',function(e){try{S.setPointerCapture(e.pointerId);}catch(er){}pts[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(pts);
+      if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pz={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:st.s};}else{pz=null;S.classList.add('drag');}});
+    S.addEventListener('pointermove',function(e){var p=pts[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;var k=Object.keys(pts);
+      if(k.length===2&&pz){var a=pts[k[0]],b=pts[k[1]];zoom(pz.s*Math.hypot(a.x-b.x,a.y-b.y)/pz.d,false);}
+      else if(k.length===1&&st.s>1){st.x+=dx;st.y+=dy;pinta(false);}});
+    function up(e){if(!pts[e.pointerId])return;delete pts[e.pointerId];if(Object.keys(pts).length<2)pz=null;if(!Object.keys(pts).length)S.classList.remove('drag');}
+    S.addEventListener('pointerup',function(e){var solo=Object.keys(pts).length===1;up(e);if(!solo||e.pointerType==='mouse')return;var t=Date.now();if(t-last<300){last=0;st.s>1.05?(st={s:1,x:0,y:0,r:st.r},pinta(true)):zoom(2.5,true);}else last=t;});
+    S.addEventListener('pointercancel',up);
+    S.addEventListener('dblclick',function(){st.s>1.05?(st={s:1,x:0,y:0,r:st.r},pinta(true)):zoom(2.5,true);});
+  }
+  function fr(){if(st.r%180===0||!I.offsetWidth||!I.offsetHeight)return 1;return Math.min(1,S.clientWidth/I.offsetHeight,S.clientHeight/I.offsetWidth);}
+  function limita(){var w=S.clientWidth,h=S.clientHeight,e=st.s*fr(),mx=Math.max(0,(w*e-w)/2),my=Math.max(0,(h*e-h)/2);st.x=Math.max(-mx,Math.min(mx,st.x));st.y=Math.max(-my,Math.min(my,st.y));}
+  function zoom(n,anim){st.s=Math.max(1,Math.min(6,n));if(st.s===1){st.x=0;st.y=0;}pinta(anim);}
+  function pinta(anim){limita();I.classList.toggle('anim',!!anim);I.style.transform='translate('+st.x+'px,'+st.y+'px) rotate('+st.r+'deg) scale('+(st.s*fr()).toFixed(4)+')';P.textContent=Math.round(st.s*100)+'%';}
+  function cerrar(){if(!W||W.hidden)return;W.hidden=true;pts={};pz=null;document.body.style.overflow='';if(window.capaCierra)capaCierra('vz');if(prevFocus&&prevFocus.focus)try{prevFocus.focus();}catch(e){}}
+  return function(src,titulo){if(!src)return;if(!W)arma();prevFocus=document.activeElement;st={s:1,x:0,y:0,r:0};I.src=src;I.alt=titulo||'Imagen';W.querySelector('#vzT').textContent=titulo||'Imagen';
+    W.hidden=false;document.body.style.overflow='hidden';pinta(false);if(window.capaAbre)capaAbre('vz',cerrar);W.querySelector('.vz-x').focus();};
 })();
 function gen008(){return build008().then(function(f){dl(f.u,f.name);});}
 function rowsCtl(){
