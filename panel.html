@@ -1326,7 +1326,8 @@ function renderVer(){renderTick();var l=verLista();VER.l=l;
 function haciendaURL(x){if(x.dte_url&&/^https:\/\/admin\.factura\.gob\.sv\/consultaPublica\?/i.test(x.dte_url))return x.dte_url;/* enlace exacto del QR del ticket */
   return 'https://admin.factura.gob.sv/consultaPublica?ambiente=01&codGen='+encodeURIComponent(x.codigo_generacion||'')+'&fechaEmi='+encodeURIComponent(x.fecha||'');}
 function copiar(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast(msg);},function(){toast('Copia manual: '+t);});else toast('Copia manual: '+t);}
-function renderVerDet(){var y=(VER.l||[]).find(function(z){return z.x.id===VER.sel;});
+function renderVerDet(forzar){var y=(VER.l||[]).find(function(z){return z.x.id===VER.sel;});
+  var snap=y?JSON.stringify([y.x,y.f]):'';if(!forzar&&y&&VER.snap===snap&&$('vDet').dataset.id===y.x.id&&$('vf'))return;VER.snap=snap;$('vDet').dataset.id=y?y.x.id:'';
   if(!y){$('vDet').innerHTML='<div class="empty" style="padding:40px">Selecciona una carga de la lista.</div>';return;}
   var x=y.x, ver=x.verif==='verificada', aud=audit().filter(function(a){return a.x===x;});
   var veh=S.d.vehiculos.map(function(v){return '<option'+(v.placa===x.placa?' selected':'')+'>'+esc(v.placa)+'</option>';}).join('');
@@ -1552,8 +1553,8 @@ function renderExcel(){
       :'<button class="btn btn-line" data-x="xdig"'+(off?' disabled':'')+'>'+ico('print')+x[4]+'</button>')+'</div>';}
   var xo=$('xCiclo').options,xi=$('xCiclo').selectedIndex,prevK=null;for(var q=xi+1;q<xo.length;q++){if(cycleData(xo[q].value).cargas.length){prevK=C.ciclo(xo[q].value,cfg().ciclo_base);break;}}
   var prevBtn=prevK&&cd.cargas.length===0?'<br><button type="button" class="btn btn-sm btn-line" data-prev="'+prevK.clave+'">'+ico('eye')+'Ver la bitácora N° '+prevK.numero+' ('+esc(prevK.hoja)+')</button>':'';
-  $('xCards').innerHTML=fmtSeccion(k,cd,I,prevBtn);
-  fmtPinta();
+  var fh=fmtSeccion(k,cd,I,prevBtn),ff=$('fmtF');
+  if(!(FMT.lastH===fh&&ff&&ff._firma===fmtFirma(clave,cd))){$('xCards').innerHTML=fh;FMT.lastH=fh;fmtPinta();}
   var pendR=S.d.recargas.filter(function(r){return r.fecha>hasta&&!activas().some(function(x){return (x.origen==='app'||x.origen==='excel')&&x.fecha>=r.fecha;});});
   $('xNote').innerHTML='';$('xNote').hidden=true;
 }
@@ -1596,7 +1597,7 @@ function htmlCtl(clave){
 }
 function fmtPinta(){
   var f=$('fmtF');if(!f)return;var clave=$('xCiclo').value,cd=cycleData(clave),firma=fmtFirma(clave,cd),t=FMT.tab;
-  function pon(html){var L=$('fmtL');f.onload=function(){try{var d=f.contentDocument;d.documentElement.style.background='#E9EEF3';
+  function pon(html){var L=$('fmtL');f._firma=firma;f.onload=function(){try{var d=f.contentDocument;d.documentElement.style.background='#E9EEF3';
       var esI=!!d.querySelector('.hoja');
       var fit=function(){var z=Math.min(1,(f.clientWidth-24)/1056);d.documentElement.style.setProperty('--z',z.toFixed(3));if(esI){d.body.style.padding='12px 0';d.body.style.gap='12px';}f.style.height=Math.ceil((d.documentElement.scrollHeight)+4)+'px';f.style.height=Math.ceil(d.body.scrollHeight*z+(esI?4:28))+'px';};
       fit();(d.fonts?d.fonts.ready:Promise.resolve()).then(fit);Array.prototype.forEach.call(d.images,function(im){if(!im.complete)im.addEventListener('load',fit);});f._fit=fit;d.addEventListener('click',function(){fmtAmpliar();});d.body.style.cursor='zoom-in';}catch(e){}if(L)L.hidden=true;};f.srcdoc=html;}
@@ -1998,7 +1999,7 @@ function imprimirFormatos(cuales){
     return build013().then(function(f){return {bytes:f.u,hoja:hojaSCP().hoja,nombre:nom.x013,opciones:{ajustarHoja:true}};});
   });
   Promise.all(jobs).then(function(t){return IMPRIMIR.preparar(t,$('prnT').textContent);}).then(function(r){
-    var f=$('prnF');f.onload=function(){try{var d=f.contentDocument;var fit=function(){var z=Math.min(1,(f.clientWidth-36)/1056);d.documentElement.style.setProperty('--z',z.toFixed(3));};fit();window.addEventListener('resize',fit);
+    var f=$('prnF');f.onload=function(){try{var d=f.contentDocument;var fit=function(){try{var z=Math.min(1,(f.clientWidth-36)/1056);d.documentElement.style.setProperty('--z',z.toFixed(3));}catch(e){}};fit();window.removeEventListener('resize',window._prnFit||fit);window._prnFit=fit;window.addEventListener('resize',fit);
       (d.fonts?d.fonts.ready:Promise.resolve()).then(function(){$('prnL').classList.remove('on');$('prnP').disabled=false;});}catch(e){$('prnL').classList.remove('on');$('prnP').disabled=false;}};
     f.srcdoc=r.html;
     $('prnS').textContent=r.paginas+' página'+(r.paginas===1?'':'s')+' · carta horizontal · igual al Excel original (anchos, bordes, logo y fórmulas)';
