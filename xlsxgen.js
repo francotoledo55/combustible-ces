@@ -345,6 +345,38 @@
       dx = dx.replace(/<xdr:twoCellAnchor[\s\S]*<\/xdr:twoCellAnchor>/, na.join(''));
       zip.file('xl/drawings/' + dn, dx);
     }
+    // firmas dentro de su celda: quien entrega (columna I, firmada por bitácora en el panel) y quien recibe (columna K, app de campo)
+    var fir = [];
+    for (p = 0; p < P; p++) for (var q = 0; q < PAGE_ROWS; q++) {
+      var ff = filas[p * PAGE_ROWS + q]; if (!ff) continue;
+      if (ff.firmaE && ff.firmaE.bytes) fir.push({ row: 10 + q + p * BLOCK, f: ff.firmaE, col: 9, descr: 'Firma de quien entrega' });
+      if (ff.firma && ff.firma.bytes) fir.push({ row: 10 + q + p * BLOCK, f: ff.firma, col: 11, descr: 'Firma de quien recibe' });
+    }
+    if (fir.length) {
+      var anchoCol = function (n, def) { var mw = /<col min="(\d+)" max="(\d+)" width="([\d.]+)"/g, cm, w = def; while ((cm = mw.exec(S.head))) { if (+cm[1] <= n && +cm[2] >= n) w = +cm[3]; } return w; };
+      var colWs = { 9: anchoCol(9, 20), 11: anchoCol(11, 37.21875) };
+      var rowPt = +((/ ht="([\d.]+)"/.exec(S.rows[10] || '') || [0, 130])[1]);
+      var ch = Math.round(rowPt * 12700), padY = Math.round(ch * 0.1);
+      var drRelsPath = 'xl/drawings/_rels/' + dn + '.rels', drr = await zip.file(drRelsPath).async('string'), anc = [], medios = {};
+      fir.forEach(function (it, k) {
+        var cw = Math.round((colWs[it.col] * 7 + 5) * 9525), padX = Math.round(cw * 0.06);
+        var bw = cw - 2 * padX, bh = ch - 2 * padY, ar = (it.f.w || 3) / (it.f.h || 1), w = bw, h = Math.round(bw / ar);
+        if (h > bh) { h = bh; w = Math.round(bh * ar); }
+        var ox = padX + Math.round((bw - w) / 2), oy = padY + Math.round((bh - h) / 2), rid = medios[it.f.bytes.length + '|' + it.col + '|' + it.f.w];
+        if (!rid || it.col === 11) {   // la firma de quien entrega es la misma en todas las filas: se guarda una sola vez
+          rid = 'rIdFirma' + (k + 1); var nm = 'firma' + (k + 1) + '.png';
+          zip.file('xl/media/' + nm, it.f.bytes);
+          drr = drr.replace('</Relationships>', '<Relationship Id="' + rid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/' + nm + '"/></Relationships>');
+          medios[it.f.bytes.length + '|' + it.col + '|' + it.f.w] = rid;
+        }
+        anc.push('<xdr:oneCellAnchor><xdr:from><xdr:col>' + (it.col - 1) + '</xdr:col><xdr:colOff>' + ox + '</xdr:colOff><xdr:row>' + (it.row - 1) + '</xdr:row><xdr:rowOff>' + oy + '</xdr:rowOff></xdr:from>' +
+          '<xdr:ext cx="' + w + '" cy="' + h + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + (100 + k) + '" name="Firma ' + (k + 1) + '" descr="' + it.descr + '"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+          '<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="' + rid + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+          '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + w + '" cy="' + h + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>');
+      });
+      dx = dx.replace('</xdr:wsDr>', anc.join('') + '</xdr:wsDr>');
+      zip.file('xl/drawings/' + dn, dx); zip.file(drRelsPath, drr);
+    }
     var r2 = rmCalcChain(zip, ct, rels);
     if (DSB) zip.file('xl/styles.xml', DSB.xml());
     zip.file('[Content_Types].xml', r2.ct); zip.file('xl/_rels/workbook.xml.rels', r2.wbRels); zip.file('xl/workbook.xml', fullCalc(wb));

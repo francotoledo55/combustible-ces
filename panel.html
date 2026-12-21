@@ -373,6 +373,19 @@ tfoot td{padding:10px;font-weight:700;background:var(--navy-50);color:var(--navy
 .ps.todo .cn{background:#E6F6FD;color:#0A6E99;box-shadow:inset 0 0 0 2px #00AEEF}
 .ps.cur{border-color:#00AEEF;box-shadow:0 0 0 3px rgba(0,174,239,.12)}.ps.cur .cn{background:var(--cyan);color:#081B33;box-shadow:none}
 .ps.wait,.ps.skip{background:#FAFBFC;border-style:dashed}
+.fe{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#F7F9FC}
+.fe p{flex:1 1 180px;margin:0;font-size:13px;line-height:1.45;color:#3C4F63}.fe p b{display:block;color:var(--ink);font-size:13.5px}
+.fe-i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;background:#E9EEF5;color:#3C4F63}.fe-i .i{width:18px;height:18px}
+.fe-b{display:flex;gap:8px;flex-wrap:wrap}
+.fe-img{width:96px;height:40px;flex:none;border-radius:6px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}.fe-img img{max-width:92%;max-height:86%}
+.fe.ok{background:#EEF7F2;border-color:#BFE0CD}.fe.ok p b{color:#17704C}
+.fe.warn{background:#FDF5E6;border-color:#EBCB8B}.fe.warn p b{color:#8A5306}
+.fe.now{background:#E8F6FD;border-color:#9ED8F3}.fe.now .fe-i{background:#00AEEF;color:#fff}.fe.now p b{color:#0D2A4E}
+.fe-prev{border:1px solid var(--line);border-radius:10px;background:#fff;height:120px;display:grid;place-items:center;margin:4px 0 10px}.fe-prev img{max-width:80%;max-height:100px}
+.fe-txt{font-size:13.5px;line-height:1.5;color:#3C4F63;margin:0 0 4px}.fe-err{min-height:18px;margin:4px 0 0;font-size:13px;color:#B33A2E}
+.pad{position:relative;border:1.5px dashed #9AAABB;border-radius:10px;background:#fff;height:190px;margin:6px 0 0;touch-action:none}.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pad-l{position:absolute;left:8%;right:8%;bottom:42px;border-bottom:1px solid #C9D3DE;pointer-events:none}.pad-h{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12.5px;color:#6B7C8F;pointer-events:none}
+@media (max-width:640px){.fe-b{width:100%}.fe-b .btn{flex:1}}
 .pa{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .pa p{flex:1 1 320px;margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2,#3C4F63)}.pa p b{color:var(--ink)}
 .pa-b{display:flex;gap:8px;flex-wrap:wrap}
@@ -987,7 +1000,7 @@ function leeSes(){var l=[];try{l=[sessionStorage.getItem('ces_admin'),localStora
 function iniciales(n){var w=String(n||'').trim().split(/\s+/);if(!w[0])return '?';var b=w.length>=4?w[2]:w[w.length-1];return (w[0][0]+(w.length>1?b[0]:'')).toUpperCase();}
 function usuario(){var n=S.ses.nombre||'',w=n.trim().split(/\s+/),corto=w[0]+(w.length>=4?' '+w[2]:w.length>1?' '+w[w.length-1]:''),rol=S.ses.rol==='coordinador'?'Coordinador':S.ses.rol==='supervisor'?'Supervisor':'Administrador';
   $('btnUsr').innerHTML='<span class="av" aria-hidden="true">'+esc(iniciales(n))+'</span><span class="un">'+esc(w[0])+'</span>'+ico('down','i chv');$('btnUsr').setAttribute('aria-label','Cuenta de '+n+' · '+rol);
-  $('uMenu').innerHTML='<div class="uh"><b>'+esc(corto)+'</b><span>'+rol+'</span></div>'+(esCoord()?'':'<button type="button" role="menuitem" id="mAvisos">'+ico('send')+'Avisos de cargas nuevas</button>')+'<a role="menuitem" href="index.html" id="mCampo">'+ico('back')+'App de campo</a><button type="button" role="menuitem" class="out" id="mSalir">'+ico('out')+'Salir</button>';
+  $('uMenu').innerHTML='<div class="uh"><b>'+esc(corto)+'</b><span>'+rol+'</span></div>'+(esCoord()?'':'<button type="button" role="menuitem" id="mAvisos">'+ico('send')+'Avisos de cargas nuevas</button><button type="button" role="menuitem" id="mFirma">'+ico('pen')+'Mi firma</button>')+'<a role="menuitem" href="index.html" id="mCampo">'+ico('back')+'App de campo</a><button type="button" role="menuitem" class="out" id="mSalir">'+ico('out')+'Salir</button>';
   $('mCampo').onclick=function(e){e.preventDefault();location.replace('index.html');};$('mSalir').onclick=salirPanel;}
 function menuU(abrir){var m=$('uMenu'),b=$('btnUsr');if(abrir===undefined)abrir=m.hidden;m.hidden=!abrir;b.setAttribute('aria-expanded',abrir?'true':'false');if(abrir)setTimeout(function(){var f=m.querySelector('[role=menuitem]');if(f)f.focus();},20);}
 document.addEventListener('click',function(e){var m=$('uMenu');if(!m||m.hidden)return;if(e.target.closest('#uMenu')||e.target.closest('#btnUsr'))return;menuU(false);});
@@ -1546,7 +1559,7 @@ function renderExcel(){
   var evs=(S.d.ciclo_eventos||[]).filter(function(e){return e.clave===clave;});
   $('cStat').innerHTML='<div class="cs-main"><div class="cs-t"><span class="cs-sub"><span class="cpill '+stc+'">'+ico(stc==='ent'?'check':stc==='mod'?'alert':stc==='hist'?'clock':'flag')+st+'</span></span></div>'+
     (I.est?'<button class="btn btn-sm btn-line" data-act="reab">'+ico('refresh')+'Reabrir ciclo</button>':'')+'</div><p class="cs-x">'+stx+'</p>'+
-    (evs.length?'<details class="cs-h"><summary>Historial de entregas ('+evs.length+')</summary><ul>'+evs.map(function(e){return '<li><b>'+(e.accion==='entregado'?'Entregado':'Reabierto')+'</b> el '+fechaHora(e.fecha_hora)+' por '+esc(e.usuario||'')+(e.nota?' · '+esc(e.nota):'')+(e.archivos&&e.archivos.length?'<span class="cs-f">'+e.archivos.map(function(a){return esc(a.nombre)+' <code title="Huella SHA-256 del archivo entregado">'+esc(String(a.sha256||'').slice(0,10))+'</code>';}).join('<br>')+'</span>':'')+'</li>';}).join('')+'</ul></details>':'');
+    (evs.length?'<details class="cs-h"><summary>Historial de entregas y firmas ('+evs.length+')</summary><ul>'+evs.map(function(e){return '<li><b>'+({entregado:'Entregado',reabierto:'Reabierto',firmado:'Firmado por quien entrega',firma_quitada:'Firma quitada'}[e.accion]||e.accion)+'</b> el '+fechaHora(e.fecha_hora)+' por '+esc(e.usuario||'')+(e.nota?' · '+esc(e.nota):'')+(e.archivos&&e.archivos.length?'<span class="cs-f">'+e.archivos.map(function(a){return esc(a.nombre)+' <code title="Huella SHA-256 del archivo entregado">'+esc(String(a.sha256||'').slice(0,10))+'</code>';}).join('<br>')+'</span>':'')+'</li>';}).join('')+'</ul></details>':'');
   /* pasos */
   var PS=[];function step(n,t,state,txt,btns){PS.push({n:n,t:t,state:state,txt:txt,btns:btns||''});return '';}
   var s1,s2,s3,s4;
@@ -1578,7 +1591,7 @@ function renderExcel(){
   var entB=PS[3]&&(PS[3].state==='todo'||PS[3].state==='warn')&&cur&&cur.n!==4?PS[3].btns.replace(/btn-sm /g,'').replace('btn-pri','btn-line'):'';
   var alB=PS[1]&&PS[1].state==='warn'&&(!cur||cur.n!==2)?PS[1].btns.replace(/btn-sm /g,''):'';
   var act=cur||alB?'<div class="pa"><p>'+(cur?'<b>Paso '+cur.n+' · '+cur.t+'.</b> '+cur.txt:PS[1].txt)+'</p><div class="pa-b">'+(cur?cur.btns.replace(/btn-sm /g,''):'')+alB+entB+'</div></div>':'';
-  $('cStat').insertAdjacentHTML('beforeend','<ol class="pasos" aria-label="Pasos para entregar la bitácora">'+chips+'</ol>'+act);
+  $('cStat').insertAdjacentHTML('beforeend','<ol class="pasos" aria-label="Pasos para entregar la bitácora">'+chips+'</ol>'+act+firmaRow(clave,I));pintaFirmaRow();
   $('cSteps').innerHTML='';$('cSteps').hidden=true;
   /* documentos */
   var c=I.c, hasta=I.hasta, nNew=activas().filter(function(x){return x.origen==='app'||x.origen==='excel';}).length;
@@ -1595,7 +1608,7 @@ function renderExcel(){
 /* ---------- FORMATOS DEL CICLO A LA VISTA (008 y 013 tal cual se imprimen, con datos al día) ---------- */
 var FMT={tab:'x008',firma:'',clave:'',html:{},cargando:false};
 function fmtFirma(clave,cd){var r=S.d.recargas.filter(function(x){return x.fecha>=cd.k.inicio&&x.fecha<=cd.k.fin;});
-  return clave+'|'+FMT.tab+'|'+JSON.stringify(cd.cargas.map(function(x){return [x.id,x.fecha,x.placa,x.galones,x.monto,x.actividad,x.equipo,x.codigo_generacion,x.ediciones,x.verif];}))+'|'+JSON.stringify(r.map(function(x){return [x.id,x.fecha,x.monto];}))+'|'+JSON.stringify((S.d.vehiculos||[]).map(function(v){return [v.placa,v.equipo];}))+'|'+entregaTarjeta();}
+  return clave+'|'+FMT.tab+'|'+JSON.stringify(cd.cargas.map(function(x){return [x.id,x.fecha,x.placa,x.galones,x.monto,x.actividad,x.equipo,x.codigo_generacion,x.ediciones,x.verif];}))+'|'+JSON.stringify(r.map(function(x){return [x.id,x.fecha,x.monto];}))+'|'+JSON.stringify((S.d.vehiculos||[]).map(function(v){return [v.placa,v.equipo];}))+'|'+entregaTarjeta()+'|'+((cicloFirma(clave)||{}).firmado_at||'');}
 var FMT_T={x008:['SCP-FOR-008','Bitácora'],x013:['SCP-FOR-013','Créditos fiscales'],xctl:['CONTROL','Combustible'],xdig:['Comprobante','Fotos y firmas']};
 function fmtSeccion(k,cd,I,prevBtn){
   var n=cd.cargas.length,t=FMT.tab,nA=I.apps.length;
@@ -1693,6 +1706,9 @@ function cieAct(e){var b=e.target.closest('[data-act]');if(!b||b.disabled)return
   else if(a==='dig')genDig();
   else if(a==='ent')entregarModal(clave);
   else if(a==='reab')reabrirModal(clave);
+  else if(a==='firmar')firmarModal(clave);
+  else if(a==='firmaq')quitarFirmaModal(clave);
+  else if(a==='mifirma')miFirmaModal(clave);
   else if(a==='zip'){var old=b.innerHTML;b.disabled=true;b.textContent='Generando…';paqueteCiclo(clave).then(function(fs){return zipCiclo(clave,fs);}).then(function(){renderExcel();}).catch(function(err){console.error(err);toast('No se pudo generar: '+err.message);b.disabled=false;b.innerHTML=old;});}}
 $('cSteps').addEventListener('click',cieAct);$('cStat').addEventListener('click',cieAct);
 $('xCards').addEventListener('click',function(e){var pr=e.target.closest('button[data-prev]');if(pr){$('xCiclo').value=pr.dataset.prev;renderExcel();var t=$('xCards').querySelector('[data-pv="x008"]');if(t)t.focus({preventScroll:true});return;}var pv=e.target.closest('button[data-pv]');if(pv&&!pv.disabled){openPV(pv.dataset.pv,pv);return;}var b=e.target.closest('button[data-x]');if(!b||b.disabled)return;var k=b.dataset.x,old=b.innerHTML;b.disabled=true;b.innerHTML='Generando…';
@@ -2016,9 +2032,87 @@ function gen013(){return build013().then(function(f){dl(f.u,f.name);});}
 /* nota 4 de la SCP-FOR-008: los galones se usan con 3 decimales en los formatos (en la base queda el valor exacto del ticket) */
 function gal3(v){return v===null||v===undefined||v===''?v:Math.round(Number(v)*1000)/1000;}
 function filas008(cd){return cd.cargas.map(function(x){var v=vehOf(x.placa);return {id:x.id,verif:x.verif,last4:(x.codigo_generacion||'').slice(-4),fecha:x.fecha,tipo:C.tipoBitacora(x.combustible),placa:x.placa,equipo:x.equipo||v.equipo||'',galones:gal3(x.galones),actividad:x.actividad||'',entrega:entregaTarjeta(),recibe:x.personal};});}
+/* firma de quien recibe (app de campo) para la columna "Firma" de la SCP-FOR-008: se recorta al trazo y se pasa a PNG */
+var FIRMAS={};
+function recortaFirma(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();im.onload=function(){try{
+  var w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0);
+  var d=x.getImageData(0,0,w,h).data,x0=w,y0=h,x1=-1,y1=-1;
+  for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++){var i=(yy*w+xx)*4;if(d[i]+d[i+1]+d[i+2]<600){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}}
+  if(x1<0)return ok(null);var pd=Math.round(Math.max(x1-x0,y1-y0)*0.04)+4;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(w-1,x1+pd);y1=Math.min(h-1,y1+pd);
+  var o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;var ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(cv,x0,y0,o.width,o.height,0,0,o.width,o.height);
+  var b=atob(o.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(var k=0;k<b.length;k++)u[k]=b.charCodeAt(k);ok({bytes:u,w:o.width,h:o.height,url:o.toDataURL('image/png')});
+}catch(e){ok(null);}};im.onerror=function(){ok(null);};im.src=src;});}
+function firmas008(cd,filas){
+  var by={};cd.cargas.forEach(function(x){by[x.id]=x;});
+  return Promise.all(filas.map(function(f){var x=by[f.id];if(!x||!(x.adjuntos||[]).some(function(t){return t==='firma_recibe';}))return null;
+    var key=x.id+'|'+(x.ediciones||0);
+    FIRMAS[key]=FIRMAS[key]||C.rpc('admin_adjuntos',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:x.id}).then(function(r){return recortaFirma((r.adjuntos||{}).firma_recibe);}).catch(function(){delete FIRMAS[key];return null;});
+    return FIRMAS[key].then(function(g){if(g)f.firma=g;});}));
+}
+/* ---------- FIRMA DE QUIEN ENTREGA (SCP-FOR-008, columna I): se registra una vez y se aplica por bitácora ---------- */
+function normNom(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');}
+function soyEntrega(){return !!(S.ses&&entregaTarjeta())&&normNom(S.ses.nombre)===normNom(entregaTarjeta());}
+function cicloFirma(clave){return (S.d.ciclo_firmas||[]).find(function(f){return f.clave===clave;})||null;}
+function huella008(cd){var fs=filas008(cd),t=JSON.stringify(fs.map(function(f){return [f.fecha,f.tipo,f.placa,f.equipo,f.galones,f.actividad,f.recibe];})),h=5381;for(var i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+fs.length;}
+function firmaVigente(clave,cd){var f=cicloFirma(clave);return f&&(!f.huella||f.huella===huella008(cd))?f:null;}
+var FIRMA_E={};
+function firmaImg(clave){var f=cicloFirma(clave);if(!f)return Promise.resolve(null);var key=clave+'|'+f.firmado_at;
+  FIRMA_E[key]=FIRMA_E[key]||C.rpc('ciclo_firma_img',{p_id:S.ses.id,p_pin:S.ses.pin,p_clave:clave}).then(function(r){return r.ok?recortaFirma(r.firma):null;}).catch(function(){delete FIRMA_E[key];return null;});
+  return FIRMA_E[key];}
+function firmaEntrega008(cd,filas){var f=firmaVigente(cd.k.clave,cd);if(!f)return Promise.resolve();
+  return firmaImg(cd.k.clave).then(function(g){if(!g)return;var n=normNom(f.nombre);filas.forEach(function(r){if(normNom(r.entrega)===n)r.firmaE=g;});});}
+function firmaRow(clave,I){var cd=I.cd;if(I.hist||!cd.cargas.length)return '';
+  var f=cicloFirma(clave),quien=entregaTarjeta(),yo=soyEntrega(),tengo=!!S.d.mi_firma_at;
+  if(f){var cambio=!!f.huella&&f.huella!==huella008(cd),puedeQ=f.personal_id===S.ses.id||S.ses.rol==='admin';
+    return '<div class="fe '+(cambio?'warn':'ok')+'"><span class="fe-img" data-fe-img="'+clave+'"></span><p><b>'+(cambio?'La bitácora cambió después de firmarse':'Firmada por quien entrega')+'</b>'+esc(f.nombre)+' · '+fechaHora(f.firmado_at)+(cambio?'. La firma no se coloca hasta que se vuelva a firmar.':'')+'</p><div class="fe-b">'+(cambio&&yo?'<button class="btn btn-pri" data-act="firmar">'+ico('pen')+'Volver a firmar</button>':'')+(puedeQ?'<button class="btn btn-line" data-act="firmaq">Quitar firma</button>':'')+'</div></div>';}
+  if(I.abierto)return '<div class="fe wait"><span class="fe-i">'+ico('pen')+'</span><p><b>Firma de quien entrega</b>Se firma al terminar el ciclo, el '+C.fmtFecha(cd.k.fin)+'.</p></div>';
+  var listo=!I.pend.length&&!I.bad&&!I.neg,bc=listo?'btn-pri':'btn-line';
+  if(yo)return '<div class="fe now"><span class="fe-i">'+ico('pen')+'</span><p><b>Falta tu firma como quien entrega</b>'+(tengo?'Se colocará en las '+cd.cargas.length+' filas de la bitácora N° '+cd.k.numero+'.':'Registra tu firma una sola vez; después cada bitácora se firma con un toque.')+(listo?'':' Conviene firmar cuando todas las cargas estén verificadas.')+'</p><div class="fe-b">'+(tengo?'<button class="btn '+bc+'" data-act="firmar">'+ico('pen')+'Firmar como entrega</button>':'<button class="btn '+bc+'" data-act="mifirma">'+ico('pen')+'Registrar mi firma</button>')+'</div></div>';
+  return '<div class="fe wait"><span class="fe-i">'+ico('pen')+'</span><p><b>Pendiente: firma de quien entrega</b>'+(quien?esc(quien)+' la coloca desde su usuario del panel.':'Define en Configuración quién entrega la tarjeta.')+'</p></div>';}
+function pintaFirmaRow(){var e=document.querySelector('[data-fe-img]');if(!e)return;var k=e.dataset.feImg;firmaImg(k).then(function(g){if(g&&e.isConnected)e.innerHTML='<img src="'+g.url+'" alt="Firma de '+esc((cicloFirma(k)||{}).nombre||'')+'">';});}
+function firmarModal(clave){var cd=cycleData(clave);
+  C.rpc('mi_firma',{p_id:S.ses.id,p_pin:S.ses.pin}).then(function(r){if(!r.ok){toast(r.error);return;}if(!r.firma){miFirmaModal(clave);return;}
+    openM('<h3 id="mT">Firmar bitácora N° '+cd.k.numero+'</h3><p class="sub">Ciclo '+esc(cd.k.hoja)+' · '+cd.cargas.length+' carga'+(cd.cargas.length===1?'':'s')+'</p>'+
+      '<div class="fe-prev"><img src="'+r.firma+'" alt="Tu firma"></div>'+
+      '<p class="fe-txt">Tu firma se colocará en la columna <b>Firma</b> de quien entrega en todas las filas de esta bitácora (SCP-FOR-008). Queda registrada con fecha y hora. Si después cambia algún dato de la bitácora, la firma se retira hasta que vuelvas a firmar.</p>'+
+      '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button type="button" class="btn btn-pri" id="feOk">'+ico('pen')+'Firmar</button></div>');
+    $('mC').onclick=closeM;
+    $('feOk').onclick=function(){var b=this;b.disabled=true;b.textContent='Firmando…';
+      C.rpc('ciclo_firmar',{p_id:S.ses.id,p_pin:S.ses.pin,p_clave:clave,p_huella:huella008(cd)}).then(function(x){if(!x.ok){toast(x.error);b.disabled=false;b.innerHTML=ico('pen')+'Firmar';return;}closeM();toast('Bitácora N° '+cd.k.numero+' firmada');return reload(true);}).catch(function(e){toast(e.message);b.disabled=false;b.innerHTML=ico('pen')+'Firmar';});};
+  }).catch(function(e){toast(e.message);});}
+function quitarFirmaModal(clave){var f=cicloFirma(clave);if(!f)return;
+  openM('<h3 id="mT">Quitar firma de quien entrega</h3><p class="sub">Firmada por '+esc(f.nombre)+' el '+fechaHora(f.firmado_at)+'</p><p class="fe-txt">La firma deja de aparecer en la SCP-FOR-008 de este ciclo. Queda anotado en el historial.</p>'+
+    '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button type="button" class="btn btn-red" id="feQ">Quitar firma</button></div>');
+  $('mC').onclick=closeM;
+  $('feQ').onclick=function(){var b=this;b.disabled=true;C.rpc('ciclo_quitar_firma',{p_id:S.ses.id,p_pin:S.ses.pin,p_clave:clave}).then(function(x){if(!x.ok){toast(x.error);b.disabled=false;return;}closeM();toast('Firma quitada');return reload(true);}).catch(function(e){toast(e.message);b.disabled=false;});};}
+/* registrar o reemplazar la firma propia: se dibuja una vez y queda guardada en el servidor */
+function miFirmaModal(despues){
+  C.rpc('mi_firma',{p_id:S.ses.id,p_pin:S.ses.pin}).then(function(r){if(!r.ok){toast(r.error);return;}
+    var cab='<h3 id="mT">Mi firma</h3><p class="sub">Se usa en la SCP-FOR-008, en la columna <b>Firma</b> de quien entrega. Solo aparece en las bitácoras que tú firmes.</p>';
+    function verActual(){openM(cab+'<div class="fe-prev"><img src="'+r.firma+'" alt="Tu firma registrada"></div><p class="fe-txt">Registrada el '+fechaHora(r.actualizado_at)+'.</p>'+
+      '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cerrar</button><button type="button" class="btn btn-pri" id="feRe">'+ico('pen')+'Reemplazar firma</button></div>');
+      $('mC').onclick=closeM;$('feRe').onclick=pad;}
+    function pad(){openM(cab+'<div class="pad"><canvas id="padC" aria-label="Área para firmar"></canvas><span class="pad-l" aria-hidden="true"></span><span class="pad-h" id="padH">Firma aquí con el dedo o el mouse</span></div><p class="fe-err" id="padE" aria-live="polite"></p>'+
+      '<div class="macts"><button type="button" class="btn btn-line" id="padB">Borrar</button><button type="button" class="btn btn-line" id="mC">Cancelar</button><button type="button" class="btn btn-pri" id="padG">Guardar firma</button></div>');
+      var cv=$('padC'),dpr=Math.max(1,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+      var x=cv.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0C2340';
+      var dib=false,trazos=0,lp=null;
+      function pt(e){var b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];}
+      cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);dib=true;lp=pt(e);x.beginPath();x.moveTo(lp[0],lp[1]);x.lineTo(lp[0]+0.1,lp[1]+0.1);x.stroke();trazos++;$('padH').hidden=true;$('padE').textContent='';});
+      cv.addEventListener('pointermove',function(e){if(!dib)return;var p=pt(e);x.beginPath();x.moveTo(lp[0],lp[1]);x.lineTo(p[0],p[1]);x.stroke();lp=p;});
+      ['pointerup','pointercancel','pointerleave'].forEach(function(t){cv.addEventListener(t,function(){dib=false;});});
+      $('padB').onclick=function(){x.clearRect(0,0,W,H);trazos=0;$('padH').hidden=false;};
+      $('mC').onclick=r.firma?verActual:closeM;
+      $('padG').onclick=function(){if(trazos<1){$('padE').textContent='Dibuja tu firma antes de guardar.';return;}var b=this;b.disabled=true;b.textContent='Guardando…';
+        recortaFirma(cv.toDataURL('image/png')).then(function(g){if(!g)throw new Error('La firma está vacía');return C.rpc('mi_firma_guardar',{p_id:S.ses.id,p_pin:S.ses.pin,p_firma:g.url});})
+          .then(function(x2){if(!x2.ok)throw new Error(x2.error);S.d.mi_firma_at=x2.actualizado_at;toast('Firma guardada');closeM();if(despues)setTimeout(function(){firmarModal(despues);},250);else reload(true);})
+          .catch(function(e){$('padE').textContent=e.message;b.disabled=false;b.textContent='Guardar firma';});};}
+    if(r.firma)verActual();else pad();
+  }).catch(function(e){toast(e.message);});}
+document.addEventListener('click',function(e){if(e.target.closest('#mFirma')){menuU(false);miFirmaModal();}});
 function build008(){
   var c=cfg(), cd=cycleData($('xCiclo').value), filas=filas008(cd);
-  return plantillas().then(function(P){return XGen.bitacora(b64(P.bit),{proyecto:c.proyecto,ubicacion:c.ubicacion,encargado:c.encargado_008,numero:cd.k.numero,filas:filas}).then(function(u){return {u:u,name:'SCP-FOR-008_VER006_Bitacora_de_control_de_combustible_N'+cd.k.numero+'_'+fileName(cd.k.hoja)+'.xlsx'};});});
+  return firmas008(cd,filas).then(function(){return firmaEntrega008(cd,filas);}).then(function(){return plantillas();}).then(function(P){return XGen.bitacora(b64(P.bit),{proyecto:c.proyecto,ubicacion:c.ubicacion,encargado:c.encargado_008,numero:cd.k.numero,filas:filas}).then(function(u){return {u:u,name:'SCP-FOR-008_VER006_Bitacora_de_control_de_combustible_N'+cd.k.numero+'_'+fileName(cd.k.hoja)+'.xlsx'};});});
 }
 /* ---------- vista de impresión fiel al Excel (SCP-FOR-008 y SCP-FOR-013) ---------- */
 function hojaSCP(clave){var c=cfg(),hasta=c.plantillas_hasta||'2026-11-19';clave=clave||$('xCiclo').value;if(clave<=hasta)clave=C.cicloInicio(C.hoyISO());return C.ciclo(clave,c.ciclo_base);}
