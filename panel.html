@@ -752,7 +752,7 @@ body{background:
 
 /* ---------- cierre del ciclo ---------- */
 /* ciclo: navegador + cifras */
-.cyc{padding:0;margin-bottom:14px;overflow:hidden;display:grid;grid-template-columns:minmax(340px,5fr) 7fr;align-items:stretch}
+.cyc{padding:0;margin-bottom:14px;overflow:hidden;display:grid;grid-template-columns:1fr;align-items:stretch}
 .cyc-nav{display:flex;align-items:center;gap:4px;padding:10px;background:var(--navy);color:#fff}
 .cyc-ar{all:unset;box-sizing:border-box;flex:none;width:44px;height:52px;display:grid;place-items:center;border-radius:10px;cursor:pointer;color:#fff;transition:background-color 150ms ease,transform 120ms var(--ease)}
 .cyc-ar .i{width:22px;height:22px}.cyc-ar:active{transform:scale(.94)}.cyc-ar:disabled{color:rgba(255,255,255,.32);cursor:default;transform:none}
@@ -782,6 +782,13 @@ body{background:
 @media (hover:hover) and (pointer:fine){.cyc-ar:not(:disabled):hover,.cyc-pick:hover{background:rgba(255,255,255,.10)}}
 @media (max-width:1180px){.cyc{grid-template-columns:1fr}}
 @media (max-width:1180px){.cyc-k{padding:14px 20px 0}.ck-m{margin:12px -20px 0}}
+@media (min-width:901px){.cyc-k{grid-template-columns:minmax(230px,280px) minmax(0,1fr) minmax(190px,230px);grid-template-areas:"g ch m" "s ch m";gap:0 28px;padding:18px 24px;align-items:stretch}
+.ck-g{align-self:end;padding-bottom:12px;border-bottom:1px solid var(--line)}.ck-g dd{font-size:34px}
+.ck-s{align-self:start;padding-top:12px}.ck-s dd{font-size:20px}
+.ck-ch{justify-content:space-between}.ck-ch svg{height:132px}
+.ck-m{grid-template-columns:1fr;margin:0;border:0;border-left:1px solid var(--line);background:none;padding-left:24px;align-self:stretch;align-content:center}
+.ck-m>dl,.ck-m>dl:first-child{justify-content:start;padding:9px 0;border-left:0;border-top:1px solid var(--line)}.ck-m>dl:first-child{border-top:0;padding-top:0}.ck-m>dl:last-child{padding-bottom:0}
+.ck-m dd{font-size:17px}.ck-m .ic{width:34px;height:34px}}
 @media (max-width:640px){.cyc-nav{padding:8px 4px}.cyc-k{grid-template-columns:1fr auto;grid-template-areas:"g s" "ch ch" "m m";gap:0 12px;padding:14px 16px 0}
 .ck-g dd{font-size:26px}.ck-s{text-align:right;align-self:end}.ck-s dd{font-size:17px}.ck-s dd em{display:block;margin:4px 0 0;width:max-content;margin-left:auto}
 .ck-ch{margin-top:12px}
@@ -1572,7 +1579,7 @@ function ckCurva(P){if(P.length<2)return P.length?'M'+P[0][0]+' '+P[0][1]:'';var
   var s='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
   for(i=0;i<n-1;i++){var dx=(P[i+1][0]-P[i][0])/3;s+='C'+(P[i][0]+dx).toFixed(1)+' '+(P[i][1]+m[i]*dx).toFixed(1)+' '+(P[i+1][0]-dx).toFixed(1)+' '+(P[i+1][1]-m[i+1]*dx).toFixed(1)+' '+P[i+1][0].toFixed(1)+' '+P[i+1][1].toFixed(1);}
   return s;}
-function ckChart(){var w=$('ckCh');if(!w||!CKCH)return;var cd=CKCH.cd,k=CKCH.k,W=Math.max(240,Math.round(w.clientWidth||600)),H=92,pl=2,pr=2,pt=16,pb=18;
+function ckChart(){var w=$('ckCh');if(!w||!CKCH)return;var cd=CKCH.cd,k=CKCH.k,W=Math.max(240,Math.round(w.clientWidth||600)),H=window.matchMedia('(min-width:901px)').matches?132:92,pl=2,pr=2,pt=16,pb=18;
   var N=C.diffDays(k.inicio,k.fin)+1,hoy=C.hoyISO(),nU=Math.max(0,Math.min(N-1,C.diffDays(k.inicio,hoy<k.fin?hoy:k.fin)));
   var act=ckAcum(cd,k,nU),kp=C.ciclo(C.addDays(k.inicio,-1),cfg().ciclo_base),cp=cycleData(kp.clave),ant=cp.cargas.length?ckAcum(cp,kp,N-1):[];
   var mx=Math.max(act[act.length-1]||0,ant.length?ant[ant.length-1]:0,1)*1.12;
