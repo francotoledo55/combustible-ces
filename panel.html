@@ -139,6 +139,9 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 .subt button:focus-visible{outline:2px solid var(--cyan-600);outline-offset:-2px;border-radius:6px}
 .subt .scnt{font-size:12px;font-weight:700;background:var(--bad,#B33A2E);color:#fff;border-radius:999px;padding:1px 8px}
 @media (hover:hover) and (pointer:fine){.subt button[aria-selected="false"]:hover{color:var(--ink)}}
+@media (max-width:640px){.subt{margin:0 0 12px;padding:4px;gap:4px;border:0;border-radius:12px;background:#DDE6EF}
+.subt button{flex:1 0 auto;justify-content:center;min-height:44px;padding:8px 12px;margin:0;border:0;border-radius:9px;font-size:15px;color:#43566A;transition:background-color 150ms ease,color 150ms ease}
+.subt button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(13,42,78,.18)}}
 body.coord [data-vh]{display:none}
 .s-cap{font-size:12px;color:#7F98B2;padding:12px 10px 6px;font-weight:600}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:10px;color:#C6D5E4;font-size:14.5px;font-weight:600}
@@ -528,6 +531,24 @@ body{background:
 .xcard .xwhy .i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--navy)}
 
 /* ---------- cierre del ciclo ---------- */
+/* ciclo: navegador + cifras */
+.cyc{padding:0;margin-bottom:14px;overflow:hidden;display:grid;grid-template-columns:minmax(340px,5fr) 7fr;align-items:stretch}
+.cyc-nav{display:flex;align-items:center;gap:4px;padding:10px;background:var(--navy);color:#fff}
+.cyc-ar{all:unset;box-sizing:border-box;flex:none;width:44px;height:52px;display:grid;place-items:center;border-radius:10px;cursor:pointer;color:#fff;transition:background-color 150ms ease,transform 120ms var(--ease)}
+.cyc-ar .i{width:22px;height:22px}.cyc-ar:active{transform:scale(.94)}.cyc-ar:disabled{color:rgba(255,255,255,.32);cursor:default;transform:none}
+.cyc-ar:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.cyc-pick{position:relative;flex:1;min-width:0;border-radius:10px;transition:background-color 150ms ease}
+.cyc-pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:16px var(--f-body);color:var(--ink)}
+.cyc-pick:focus-within{outline:2px solid var(--cyan);outline-offset:-2px}
+.cyc-lb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;text-align:center}
+.cyc-lb b{display:inline-flex;align-items:center;gap:6px;font:600 19px/1.25 var(--f-head)}.cyc-lb b .i{width:18px;height:18px;color:var(--cyan)}
+#cycSub{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;font-size:14px;line-height:1.4;color:#C9D8E8}#cycSub span{white-space:nowrap}
+.cyc-k{margin:0;display:grid;grid-template-columns:repeat(4,auto);align-items:end;align-content:center;gap:0 16px;padding:12px 22px}
+.cyc-k div{min-width:0}.cyc-k dt{font-size:13px;line-height:1.4;color:var(--muted)}
+.cyc-k dd{margin:0;font:600 18px/1.3 var(--f-head);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.cyc-k .kgasto dd{font-size:22px;color:var(--navy)}
+@media (hover:hover) and (pointer:fine){.cyc-ar:not(:disabled):hover,.cyc-pick:hover{background:rgba(255,255,255,.10)}}
+@media (max-width:1180px){.cyc{grid-template-columns:1fr}}
+@media (max-width:640px){.cyc-nav{padding:8px 4px}.cyc-k{grid-template-columns:1.25fr 1fr;gap:12px 16px;padding:14px 18px 16px}}
 .cstat{padding:16px 18px;margin-bottom:14px}
 .cs-main{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .cs-t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px}.cs-t b span{color:inherit;font-size:inherit}.cs-t .nw{white-space:nowrap}.cs-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.cs-t b{font:600 17px/1.3 var(--f-head);color:var(--ink)}.cs-t span{color:var(--muted);font-size:13.5px}
@@ -645,7 +666,14 @@ body{background:
 
     <!-- EXCEL -->
     <section class="view" id="v-excel">
-      <div class="toolbar"><label style="font-weight:600;color:var(--muted)" for="xCiclo">Ciclo</label><select class="sel" id="xCiclo"></select><span class="sp"></span><span id="xInfo" style="color:var(--muted);font-size:13.5px"></span></div>
+      <section class="card cyc" aria-label="Ciclo de la tarjeta">
+        <div class="cyc-nav">
+          <button type="button" class="cyc-ar" id="cycAnt" aria-label="Ciclo anterior"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="cyc-pick"><div class="cyc-lb" aria-hidden="true"><b><span id="cycMes"></span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></b><span id="cycSub"></span></div><select id="xCiclo" aria-label="Elegir ciclo"></select></div>
+          <button type="button" class="cyc-ar" id="cycSig" aria-label="Ciclo siguiente"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <dl class="cyc-k" id="xInfo"></dl>
+      </section>
       <div class="card cstat" id="cStat"></div>
       <ol class="csteps" id="cSteps" aria-label="Pasos para cerrar el ciclo"></ol>
       <div id="xCards"></div>
@@ -1175,6 +1203,8 @@ function recModal(r){r=r||{fecha:C.hoyISO(),monto:'',observacion:''};var A=C.ana
 
 /* ---------- EXCEL ---------- */
 $('xCiclo').addEventListener('change',renderExcel);
+function cycMover(d){var s=$('xCiclo'),i=s.selectedIndex+d;if(i<0||i>=s.options.length)return;s.selectedIndex=i;renderExcel();}
+$('cycAnt').addEventListener('click',function(){cycMover(1);});$('cycSig').addEventListener('click',function(){cycMover(-1);});
 function cycleData(clave){
   var c=cfg(), k=C.ciclo(clave,c.ciclo_base), cs=activas().filter(function(x){return x.fecha>=k.inicio&&x.fecha<=k.fin;}).sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.fila_historica||1e9)-(b.fila_historica||1e9)||(a.created_at<b.created_at?-1:1);});
   var rs=S.d.recargas.filter(function(x){return x.fecha>=k.inicio&&x.fecha<=k.fin;}).sort(function(a,b){return a.fecha<b.fecha?-1:1;});
@@ -1216,7 +1246,9 @@ function fechaHora(t){var d=new Date(t);return C.fmtFecha(d.getFullYear()+'-'+('
 function renderExcel(){
   var clave=$('xCiclo').value; if(!clave)return; var I=cicloInfo(clave), cd=I.cd, k=cd.k;
   var gal=cd.cargas.reduce(function(a,x){return a+Number(x.galones);},0), mon=cd.cargas.reduce(function(a,x){return a+Number(x.monto);},0);
-  $('xInfo').textContent=cd.cargas.length+' cargas · '+C.nf(gal,3)+' gal · '+C.usd(mon)+' · saldo inicial '+C.usd(cd.saldoIni);
+  $('cycMes').textContent=k.hoja;$('cycSub').innerHTML='<span>Bitácora N°&nbsp;'+k.numero+'</span><span>'+C.fmtCorta(k.inicio)+' – '+C.fmtCorta(k.fin)+'</span>';
+  var ix=$('xCiclo').selectedIndex;$('cycAnt').disabled=ix>=$('xCiclo').options.length-1;$('cycSig').disabled=ix<=0;
+  $('xInfo').innerHTML=[['Gasto',C.usd(mon),'kgasto'],['Saldo inicial',C.usd(cd.saldoIni),''],['Cargas',cd.cargas.length,''],['Galones',C.nf(gal,3),'']].map(function(x){return '<div class="'+x[2]+'"><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>';}).join('');
   /* estado del ciclo */
   var st,stc,stx;
   if(I.hist){st='Histórico';stc='hist';stx='Ciclo anterior a la app: sus hojas ya están en tus plantillas originales.';}
@@ -1225,7 +1257,7 @@ function renderExcel(){
   else if(cd.cargas.length&&!I.pend.length&&!I.bad&&!I.neg){st='Listo para entregar';stc='listo';stx='Todo revisado. Descarga el paquete y marca el ciclo como entregado.';}
   else {st='En registro';stc='reg';var dr=C.diffDays(I.hoy,k.fin);stx=I.abierto?('El ciclo termina el '+C.fmtFecha(k.fin)+(dr>0?' (faltan '+dr+' día'+(dr===1?'':'s')+')':' (hoy)')+'.'):('El ciclo terminó el '+C.fmtFecha(k.fin)+' y aún no se entrega.');}
   var evs=(S.d.ciclo_eventos||[]).filter(function(e){return e.clave===clave;});
-  $('cStat').innerHTML='<div class="cs-main"><div class="cs-t"><b><span class="nw">'+esc(k.hoja)+'</span> · <span class="nw">Bitácora N°&nbsp;'+k.numero+'</span></b><span class="cs-sub"><span class="cpill '+stc+'">'+ico(stc==='ent'?'check':stc==='mod'?'alert':stc==='hist'?'clock':'flag')+st+'</span><span>Del '+C.fmtFecha(k.inicio)+' al '+C.fmtFecha(k.fin)+'</span></span></div>'+
+  $('cStat').innerHTML='<div class="cs-main"><div class="cs-t"><span class="cs-sub"><span class="cpill '+stc+'">'+ico(stc==='ent'?'check':stc==='mod'?'alert':stc==='hist'?'clock':'flag')+st+'</span></span></div>'+
     (I.est?'<button class="btn btn-sm btn-line" data-act="reab">'+ico('refresh')+'Reabrir ciclo</button>':'')+'</div><p class="cs-x">'+stx+'</p>'+
     (evs.length?'<details class="cs-h"><summary>Historial de entregas ('+evs.length+')</summary><ul>'+evs.map(function(e){return '<li><b>'+(e.accion==='entregado'?'Entregado':'Reabierto')+'</b> el '+fechaHora(e.fecha_hora)+' por '+esc(e.usuario||'')+(e.nota?' · '+esc(e.nota):'')+(e.archivos&&e.archivos.length?'<span class="cs-f">'+e.archivos.map(function(a){return esc(a.nombre)+' <code title="Huella SHA-256 del archivo entregado">'+esc(String(a.sha256||'').slice(0,10))+'</code>';}).join('<br>')+'</span>':'')+'</li>';}).join('')+'</ul></details>':'');
   /* pasos */
