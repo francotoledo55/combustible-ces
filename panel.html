@@ -338,6 +338,31 @@ tfoot td{padding:10px;font-weight:700;background:var(--navy-50);color:var(--navy
 .evid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .evid figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12.5px;color:var(--muted)}
 .evid img{max-width:100%;max-height:200px;border-radius:6px;display:block;margin:0 auto 6px}
+/* formatos del ciclo a la vista */
+.fmt{padding:0;overflow:hidden;margin-bottom:16px}
+.fmt-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 20px 10px}
+.fmt-h h2{margin:0;font:600 18px var(--f-head);color:var(--ink)}
+.fmt-live{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fmt-live i{width:8px;height:8px;border-radius:50%;background:#1E8A5F;box-shadow:0 0 0 3px #DFF2E7}
+.fmt-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 20px;padding:4px;background:#EEF2F6;border-radius:12px}
+.fmt-tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;padding:7px 12px;border:0;border-radius:9px;background:none;cursor:pointer;text-align:left;color:var(--muted);font:500 12.5px var(--f-body);transition:background-color 150ms ease,color 150ms ease}
+.fmt-tabs button b{font:600 14px var(--f-head);color:inherit}
+.fmt-tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,42,78,.14)}
+.fmt-tabs button[aria-selected="true"] b{color:#0D2A4E}
+.fmt-tabs button:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+.fmt-acts{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px}
+.fmt-box{position:relative;background:#E9EEF3;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:220px}
+.fmt-box iframe{display:block;width:100%;height:420px;border:0;background:#E9EEF3}
+.fmt-load{position:absolute;inset:0;display:grid;place-items:center;font-size:13.5px;color:var(--muted)}
+.fmt-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 20px;text-align:center;color:var(--muted);font-size:13.5px}
+.fmt-empty svg{width:28px;height:28px;color:#8FA3B8}.fmt-empty b{color:var(--ink);font:600 15px var(--f-head)}
+.fmt-tap{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(13,42,78,.86);color:#fff;font-size:12.5px;pointer-events:none}.fmt-tap svg{width:15px;height:15px}
+.fmt-note{margin:0;padding:10px 20px 14px;font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){
+  .fmt-h{padding:14px 14px 8px}.fmt-tabs{margin:0 14px}.fmt-acts{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr}
+  .fmt-acts .btn-pri{grid-column:1/-1;justify-content:center}.fmt-acts .btn{justify-content:center}
+  .fmt-note{padding:8px 14px 12px}
+}
 .salir-acts{flex-wrap:wrap}
 @media (max-width:640px){.salir-acts{flex-direction:column-reverse}.salir-acts .btn{width:100%;justify-content:center}}
 .evid .vzb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}
@@ -1449,17 +1474,51 @@ function renderExcel(){
       :'<button class="btn btn-line" data-x="xdig"'+(off?' disabled':'')+'>'+ico('print')+x[4]+'</button>')+'</div>';}
   var xo=$('xCiclo').options,xi=$('xCiclo').selectedIndex,prevK=null;for(var q=xi+1;q<xo.length;q++){if(cycleData(xo[q].value).cargas.length){prevK=C.ciclo(xo[q].value,cfg().ciclo_base);break;}}
   var prevBtn=prevK&&cd.cargas.length===0?'<br><button type="button" class="btn btn-sm btn-line" data-prev="'+prevK.clave+'">'+ico('eye')+'Ver la bitácora N° '+prevK.numero+' ('+esc(prevK.hoja)+')</button>':'';
-  $('xCards').innerHTML='<h2 class="xsec">Documentos del ciclo <small>Solo las cargas de '+esc(k.hoja)+'</small></h2><div class="grid g2x">'+[
-    ['SCP-FOR-008 · Bitácora N° '+k.numero,'Una bitácora por ciclo, en páginas de 6 filas con logo y salto de página.',['Últimos 4 dígitos del CCF, placa, equipo y galones','Entrega: quien da la tarjeta (Configuración) · Recibe: quien la usó','Firmas en blanco para firmar y sellar a mano'],'x008','Descargar bitácora',cd.cargas.length===0,'Este ciclo aún no tiene cargas: se activa con la primera que registre el personal.'+prevBtn],
+  $('xCards').innerHTML=fmtSeccion(k,cd,I,prevBtn)+'<h2 class="xsec">Otros documentos <small>Comprobante con fotos y control consolidado</small></h2><div class="grid g2x">'+[
     ['Comprobante digital','Bitácora del ciclo con foto del ticket y firmas digitales, lista para imprimir o guardar en PDF.',['Complementa la bitácora firmada a mano','Incluye fecha y hora de registro en el teléfono'],'xdig','Abrir comprobante',I.apps.length===0,'Solo incluye cargas registradas desde la app de campo; se activa con la primera.']
-  ].map(card).join('')+'</div><h2 class="xsec">Libros acumulados <small>Traen todos los ciclos hasta el elegido</small></h2><div class="grid g2x">'+[
-    ['SCP-FOR-013 · Créditos fiscales','Libro con todas sus hojas; agrega una hoja por cada ciclo desde Diciembre 2026 hasta '+esc(k.hoja)+'.',['Encabezado, logo, fórmulas y formato originales','Saldo al inicio enlazado con el ciclo anterior','Si hay más de 18 cargas inserta filas con el mismo formato'],'x013',I.hist?'Descargar libro completo':'Descargar SCP-FOR-013',false,'',I.hist?'Este ciclo está en tu plantilla original: la vista previa muestra esa hoja tal cual. La descarga trae el libro completo hasta el ciclo actual.':''],
+  ].concat([
     ['CONTROL COMBUSTIBLE','Tu control consolidado: las filas originales de tu Excel más '+nNew+' carga'+(nNew===1?'':'s')+' nueva'+(nNew===1?'':'s')+' de la app al final de TablaCombustible.',['Fórmulas de saldo, rendimiento y alertas en cada fila','Tabla, validaciones y formatos condicionales extendidos','Hojas Resumen Ejecutivo y PROYECTOS intactas'],'xctl','Descargar CONTROL',false]
-  ].map(card).join('')+'</div>';
+  ]).map(card).join('')+'</div>';
+  fmtPinta();
   var pendR=S.d.recargas.filter(function(r){return r.fecha>hasta&&!activas().some(function(x){return (x.origen==='app'||x.origen==='excel')&&x.fecha>=r.fecha;});});
   $('xNote').innerHTML='<b>Cómo se llenan:</b> las plantillas originales vienen dentro del panel y solo se escriben valores en sus celdas; las fórmulas se copian tal cual. Las hojas y filas históricas (hasta el '+C.fmtFecha(hasta)+') se conservan como estaban. Las recargas van en la fila de la siguiente carga, como en tus hojas.'+
     (pendR.length?'<br><b style="color:var(--warn-ink)">Atención:</b> '+pendR.length+' recarga(s) aún no tienen una carga posterior; en CONTROL COMBUSTIBLE aparecerán cuando se registre la siguiente carga (en SCP-FOR-013 sí aparecen en su propia fila).':'');
 }
+/* ---------- FORMATOS DEL CICLO A LA VISTA (008 y 013 tal cual se imprimen, con datos al día) ---------- */
+var FMT={tab:'x008',firma:'',clave:'',html:{},cargando:false};
+function fmtFirma(clave,cd){var r=S.d.recargas.filter(function(x){return x.fecha>=cd.k.inicio&&x.fecha<=cd.k.fin;});
+  return clave+'|'+FMT.tab+'|'+JSON.stringify(cd.cargas.map(function(x){return [x.id,x.fecha,x.placa,x.galones,x.monto,x.actividad,x.equipo,x.codigo_generacion,x.ediciones,x.verif];}))+'|'+JSON.stringify(r.map(function(x){return [x.id,x.fecha,x.monto];}))+'|'+JSON.stringify((S.d.vehiculos||[]).map(function(v){return [v.placa,v.equipo];}))+'|'+entregaTarjeta();}
+function fmtSeccion(k,cd,I,prevBtn){
+  var n=cd.cargas.length,gal=cd.cargas.reduce(function(a,x){return a+gal3(x.galones||0);},0),gas=cd.cargas.reduce(function(a,x){return a+Math.round(Number(x.monto||0)*100);},0)/100;
+  var t=FMT.tab,sin008=t==='x008'&&!n;
+  var tabs=[['x008','SCP-FOR-008','Bitácora N° '+k.numero],['x013','SCP-FOR-013','Créditos fiscales']].map(function(x){return '<button type="button" role="tab" id="ft-'+x[0]+'" aria-controls="fmtBox" aria-selected="'+(x[0]===t)+'" data-ft="'+x[0]+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>';}).join('');
+  var dis=sin008?' disabled':'';
+  return '<section class="card fmt" aria-labelledby="fmtH"><div class="fmt-h"><h2 id="fmtH">Formatos del ciclo</h2><span class="fmt-live" id="fmtLive"><i aria-hidden="true"></i>'+(n?n+' carga'+(n===1?'':'s')+' · '+gal.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})+' gal · '+C.usd(gas):'Sin cargas todavía')+'</span></div>'+
+    '<div class="fmt-tabs" role="tablist" aria-label="Formato">'+tabs+'</div>'+
+    '<div class="fmt-acts"><button type="button" class="btn btn-pri" data-fa="print"'+dis+'>'+ico('print')+'Imprimir o guardar PDF</button><button type="button" class="btn btn-line" data-x="'+t+'"'+dis+'>'+ico('download')+(t==='x013'&&I.hist?'Libro completo (Excel)':'Descargar Excel')+'</button><button type="button" class="btn btn-line fmt-amp" data-fa="amp"'+dis+' aria-label="Ampliar a pantalla completa">'+ico('eye')+'<span>Ampliar</span></button></div>'+
+    '<div class="fmt-box" id="fmtBox" role="tabpanel" aria-labelledby="ft-'+t+'">'+(sin008?'<div class="fmt-empty">'+ico('fuel')+'<b>La bitácora N° '+k.numero+' aún no tiene cargas</b><span>Se llena sola con la primera carga que registre el personal.</span>'+prevBtn+'</div>':'<iframe id="fmtF" title="'+(t==='x008'?'SCP-FOR-008 · Bitácora N° '+k.numero:'SCP-FOR-013 · Créditos fiscales')+'" tabindex="-1"></iframe><div class="fmt-load" id="fmtL">Preparando el formato…</div><span class="fmt-tap" aria-hidden="true">'+ico('eye')+'Toca para ampliar</span>')+'</div>'+
+    '<p class="fmt-note">'+(t==='x008'?'Igual al Excel: páginas de 6 filas con logo, carta horizontal. Se actualiza solo con cada carga.':'Hoja del ciclo '+esc(k.hoja)+' del libro de créditos fiscales, carta horizontal. Se actualiza con cada carga y recarga.')+'</p></section>';
+}
+function fmtPinta(){
+  var f=$('fmtF');if(!f)return;var clave=$('xCiclo').value,cd=cycleData(clave),firma=fmtFirma(clave,cd),t=FMT.tab;
+  function pon(html){var L=$('fmtL');f.onload=function(){try{var d=f.contentDocument;d.documentElement.style.background='#E9EEF3';
+      var fit=function(){var z=Math.min(1,(f.clientWidth-24)/1056);d.documentElement.style.setProperty('--z',z.toFixed(3));d.body.style.padding='12px 0';d.body.style.gap='12px';f.style.height=Math.ceil(d.body.scrollHeight*z+4)+'px';};
+      fit();(d.fonts?d.fonts.ready:Promise.resolve()).then(fit);f._fit=fit;d.addEventListener('click',function(){fmtAmpliar();});d.body.style.cursor='zoom-in';}catch(e){}if(L)L.hidden=true;};f.srcdoc=html;}
+  if(FMT.html[firma]){pon(FMT.html[firma]);return;}
+  var job=t==='x008'?build008().then(function(x){return {bytes:x.u,hoja:'Bitácora de control',nombre:'SCP-FOR-008',opciones:{hastaCol:'K'}};}):build013().then(function(x){return {bytes:x.u,hoja:hojaSCP().hoja,nombre:'SCP-FOR-013',opciones:{ajustarHoja:true}};});
+  job.then(function(j){return IMPRIMIR.preparar([j],(t==='x008'?'SCP-FOR-008 · Bitácora N° ':'SCP-FOR-013 · Bitácora N° ')+cd.k.numero+' · '+cd.k.hoja);}).then(function(r){
+    FMT.html={};FMT.html[firma]=r.html;if($('fmtF')===f&&fmtFirma($('xCiclo').value,cycleData($('xCiclo').value))===firma)pon(r.html);
+  }).catch(function(e){console.error(e);var L=$('fmtL');if(L){L.hidden=false;L.textContent='No se pudo preparar el formato: '+e.message;}});
+}
+function fmtAmpliar(){imprimirFormatos([FMT.tab]);}
+window.addEventListener('resize',function(){var f=$('fmtF');if(f&&f._fit)try{f._fit();}catch(e){}});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-ft]');if(b){if(FMT.tab!==b.dataset.ft){FMT.tab=b.dataset.ft;renderExcel();var nb=$('ft-'+FMT.tab);if(nb)nb.focus();}return;}
+  b=e.target.closest('[data-fa]');if(!b||b.disabled)return;
+  if(b.dataset.fa==='amp')return fmtAmpliar();
+  if(b.dataset.fa==='print'){var f=$('fmtF');try{f.contentWindow.focus();f.contentWindow.print();}catch(er){fmtAmpliar();}}
+});
+document.addEventListener('keydown',function(e){var b=e.target.closest&&e.target.closest('[data-ft]');if(!b||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;e.preventDefault();var o=b.dataset.ft==='x008'?'x013':'x008';FMT.tab=o;renderExcel();var nb=$('ft-'+o);if(nb)nb.focus();});
 function sha256hex(u){return crypto.subtle.digest('SHA-256',u).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
 /* los Excel del ciclo elegido en $('xCiclo') */
 function paqueteCiclo(clave){var I=cicloInfo(clave),jobs=[];if(!I.hist)jobs.push(build013());if(I.cd.cargas.length)jobs.push(build008());jobs.push(buildCtl());return Promise.all(jobs);}
@@ -1833,7 +1892,7 @@ function imprimirFormatos(cuales){
   w.hidden=false;$('prnX').focus();
   var jobs=cuales.map(function(x){
     if(x==='x008')return build008().then(function(f){return {bytes:f.u,hoja:'Bitácora de control',nombre:nom.x008,opciones:{hastaCol:'K'}};});
-    return build013().then(function(f){return {bytes:f.u,hoja:hojaSCP().hoja,nombre:nom.x013,opciones:{}};});
+    return build013().then(function(f){return {bytes:f.u,hoja:hojaSCP().hoja,nombre:nom.x013,opciones:{ajustarHoja:true}};});
   });
   Promise.all(jobs).then(function(t){return IMPRIMIR.preparar(t,$('prnT').textContent);}).then(function(r){
     var f=$('prnF');f.onload=function(){try{var d=f.contentDocument;var fit=function(){var z=Math.min(1,(f.clientWidth-36)/1056);d.documentElement.style.setProperty('--z',z.toFixed(3));};fit();window.addEventListener('resize',fit);

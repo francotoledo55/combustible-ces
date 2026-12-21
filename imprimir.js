@@ -372,6 +372,8 @@
     var P = M.pagina, pw = (CARTA.w - P.mL - P.mR) * 96, ph = (CARTA.h - P.mT - P.mB) * 96;
     var esc = Math.min(o.maxEscala || 1, pw / (ancho + 4)), altoUtil = ph / esc - 4;
     var filas = []; for (var r = A.r1; r <= A.r2; r++) if (M.rh(r) > 0) filas.push(r);
+    /* ajustarHoja: si todo el formato cabe en una sola hoja reduciendo la escala hasta cierto límite, va en una sola hoja (sin páginas casi vacías) */
+    if (o.ajustarHoja) { var tot = filas.reduce(function (s, r) { return s + M.rh(r); }, 0) + 4; if (tot > altoUtil) { var e1 = ph / tot; if (e1 >= esc * (o.minRel || 0.6)) { esc = e1; altoUtil = ph / esc - 4; o = Object.assign({}, o, { ignorarSaltos: true }); } } }
     var T = M.titulos, titulo = T ? filas.filter(function (r) { return r >= T.r1 && r <= T.r2; }) : [];
     var altoT = titulo.reduce(function (s, r) { return s + M.rh(r); }, 0);
     if (!o.ignorarSaltos && M.saltos.length) {
