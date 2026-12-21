@@ -441,6 +441,27 @@ footer{padding:20px 32px 28px;color:var(--faint);font-size:13px}
 
 /* ---------- modo incrustado en el panel (?embed=1): sin barra lateral propia ni pantalla de entrada ---------- */
 html.embed{--side:0px}
+/* filtro con algo elegido: celeste suave; "Limpiar todo" solo cuando hay algo que limpiar */
+.dd-btn.on{background:var(--cyan-50);border-color:#9ED8EF;color:#0A6E99}.dd-btn.on .k{color:#3C7A97}
+body:not(.fon) #btnClear{display:none}
+/* filtros en el celular: período en una fila deslizable y filtros como píldoras pequeñas, igual que el panel */
+@media (max-width:640px){
+  .filterbar{padding:10px 16px 8px}
+  .frow{gap:6px}
+  .vsep{display:none}
+  .seg{display:flex;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;background:none;border:0;box-shadow:none;padding:1px 0;gap:6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:0 0 auto;min-height:32px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:500;color:#3C4F63;white-space:nowrap}
+  .seg button:last-child{margin-right:18px}
+  .seg button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+  .dd-btn{min-height:32px;height:32px;padding:0 9px 0 11px;border-radius:999px;font-size:13px;font-weight:500;color:#3C4F63;box-shadow:none;gap:5px}
+  .dd-btn .car{font-size:9px}.dd-btn.all .v,.dd-btn.all .kc{display:none}.dd-btn.all .k{color:inherit;font-weight:500}
+  #btnClear{min-height:32px;padding:0 6px;font-size:13px}
+  .frow{position:relative}.dd{position:static}.dd-panel,.dd-panel.right{left:0;right:0;min-width:0;max-width:none}
+  .more-grid{width:auto;grid-template-columns:1fr 1fr;gap:10px}.more-grid .fsel{width:100%;min-width:0}
+  .chips{margin-top:8px}
+  .chip{font-size:12px}
+}
 html.embed #uploadWrap{display:none!important}
 html.embed .side{position:sticky;top:0;width:100%;max-width:100vw;inset:auto;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:8px 16px;gap:8px;z-index:45}
 html.embed .s-brand,html.embed .s-cap,html.embed .s-status{display:none}
@@ -846,7 +867,10 @@ function buildMS(containerId, key, label, values){
     lab.innerHTML='<input type="checkbox" checked value="'+esc(v)+'"><span>'+esc(v)+'</span><span class="n">'+counts[v]+'</span>'; list.appendChild(lab); });
   function sync(){ var s=new Set(); list.querySelectorAll('input:checked').forEach(function(c){ s.add(c.value); }); st[key]=s; paint(); st.page=1; apply(); }
   function paint(){ var n=st[key].size, tot=values.length;
-    btn.innerHTML='<span class="k">'+label+':</span> '+(n===tot?'Todos':n===0?'Ninguno':(n===1?esc(Array.from(st[key])[0]):n+' de '+tot))+'<span class="car">▾</span>'; }
+    var val=n===tot?'Todos':n===0?'Ninguno':(n===1?esc(Array.from(st[key])[0]):n+' de '+tot);
+    btn.classList.toggle('on',n!==tot);
+    btn.classList.toggle('all',n===tot);
+    btn.innerHTML='<span class="k">'+label+'<span class="kc">:</span></span> <span class="v">'+val+'</span><span class="car">▾</span>'; }
   list.addEventListener('change',sync);
   panel.querySelector('[data-a=all]').onclick=function(){ list.querySelectorAll('input').forEach(function(c){c.checked=true;}); sync(); };
   panel.querySelector('[data-a=none]').onclick=function(){ list.querySelectorAll('input').forEach(function(c){c.checked=false;}); sync(); };
@@ -936,6 +960,7 @@ function renderChips(){
   if(st.own){ more++; chips.push({t:'Propietario: '+st.own, c:function(){ st.own=''; $('fOwn').value=''; }}); }
   if(st.noEq){ more++; chips.push({t:'Sin Equipos Varios', c:function(){ st.noEq=false; $('fNoEq').checked=false; }}); }
   $('moreCount').style.display=more?'inline':'none'; $('moreCount').textContent=more;
+  document.body.classList.toggle('fon',chips.length>0);$('btnMore').classList.toggle('on',more>0);
   var box=$('chips'); box.innerHTML=chips.map(function(c,i){ return '<span class="chip">'+esc(c.t)+'<button data-i="'+i+'" aria-label="Quitar filtro '+esc(c.t)+'">×</button></span>'; }).join('');
   box.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ chips[+b.dataset.i].c(); st.page=1; apply(); }; });
   $('resultLine').innerHTML='<b>'+filtered.length+'</b> de '+all.length+' transacciones · <b>'+nf(sum(filtered,'galones'),3)+'</b> gal';
