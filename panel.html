@@ -2124,7 +2124,9 @@ function firmaImg(clave){var f=cicloFirma(clave);if(!f)return Promise.resolve(nu
   return FIRMA_E[key];}
 function firmaEntrega008(cd,filas){var f=firmaVigente(cd.k.clave,cd);if(!f)return Promise.resolve();
   return firmaImg(cd.k.clave).then(function(g){if(!g)return;var n=normNom(f.nombre);filas.forEach(function(r){if(normNom(r.entrega)===n)r.firmaE=g;});});}
-function firmaRow(clave,I){var cd=I.cd;if(I.hist||!cd.cargas.length)return '';
+/* la firma digital de quien entrega aplica desde el ciclo configurado (antes se firmaba a mano) */
+function firmaAplica(k){return k.inicio>=String(cfg().firma_entrega_desde||'2026-12-20');}
+function firmaRow(clave,I){var cd=I.cd;if(I.hist||!cd.cargas.length||!firmaAplica(cd.k))return '';
   var f=cicloFirma(clave),quien=entregaTarjeta(),yo=soyEntrega(),tengo=!!S.d.mi_firma_at;
   if(f){var cambio=!!f.huella&&f.huella!==huella008(cd),puedeQ=f.personal_id===S.ses.id||S.ses.rol==='admin';
     return '<div class="fe '+(cambio?'warn':'ok')+'"><span class="fe-img" data-fe-img="'+clave+'"></span><p><b>'+(cambio?'La bitácora cambió después de firmarse':'Firmada por quien entrega')+'</b>'+esc(f.nombre)+' · '+fechaHora(f.firmado_at)+(cambio?'. La firma no se coloca hasta que se vuelva a firmar.':'')+'</p><div class="fe-b">'+(cambio&&yo?'<button class="btn btn-pri" data-act="firmar">'+ico('pen')+'Volver a firmar</button>':'')+(puedeQ?'<button class="btn btn-line" data-act="firmaq">Quitar firma</button>':'')+'</div></div>';}
