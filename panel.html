@@ -444,6 +444,11 @@ body.sup #v-catalogos .grid.g2{grid-template-columns:1fr}
   .tsh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:0 0 6px}
   .tsh svg{width:14px;height:14px}
 }
+.ctlbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.ctlbar>span:first-child{font-size:12.5px;font-weight:600;color:var(--muted)}
+.ctlbar .ctlhint{font-size:12.5px;color:var(--muted)}
+.ctlseg small{font-size:11.5px;opacity:.75;margin-left:3px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.ctlbar .seg{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr}.ctlbar>span:first-child{display:none}}
 .salir-acts{flex-wrap:wrap}
 @media (max-width:640px){.salir-acts{flex-direction:column-reverse}.salir-acts .btn{width:100%;justify-content:center}}
 .evid .vzb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}
@@ -1894,14 +1899,14 @@ function pvCtl(c){
     });
     var hd='<tr class="hd"><th class="rn">2</th>'+['N°','N° bitácora','FECHA','N° de Tarjeta de Combustible','Nombre del Personal','Placa de Vehículo','Monto de tarjeta asignado','Monto Gastado en Transacción','Monto Disponible de Tarjeta','PRECIO UNITARIO / GALÓN','Galones de combustible','KM de vehículo','Tipo de combustible','Estación de combustible','PROPIETARIO','Monto acumulado gastado','CÓDIGO (últimos 4)','CÓDIGO DE GENERACIÓN','SELLO DE RECEPCIÓN','Rendimiento (KM/Galón)','INDICADOR DE CONSISTENCIA'].map(function(h){return '<th>'+h+'</th>';}).join('')+'<th class="acc"><span class="sr">Corregir</span></th></tr>';
     var pend=m.pend.length&&(todo||m.pend.some(function(r){return C.cicloInicio(r.fecha)===clave;}))?'<div class="msg warn" style="margin:0 0 10px">'+ico('alert')+'<span>'+m.pend.length+' recarga(s) todavía no tienen una carga posterior; aparecerán en la fila de la siguiente carga.</span></div>':'';
-    var seg='<div class="seg" role="group" aria-label="Qué filas mostrar"><button type="button" data-ctl="ciclo" aria-pressed="'+(!todo)+'">Solo '+esc(kk.hoja)+'</button><button type="button" data-ctl="todo" aria-pressed="'+todo+'">Todo el libro</button></div>';
-    var meta='<div class="pvmeta"><div><span>Hoja</span><b>CONTROL COMBUSTIBLE · TablaCombustible</b></div><div><span>Filas originales de tu Excel</span><b>'+H.rows.length+' (fila 3 a la '+H.last+')</b></div><div><span>Filas nuevas de la app</span><b>'+rows.length+(rows.length?' (fila '+(H.last+1)+' a la '+(H.last+rows.length)+')':'')+'</b></div><div><span>Mostrando</span>'+seg+'</div></div>';
+    var seg='<div class="seg ctlseg" role="group" aria-label="Qué filas mostrar"><button type="button" data-ctl="ciclo" aria-pressed="'+(!todo)+'">Solo '+esc(kk.hoja)+' <small>'+(nH+nN)+'</small></button><button type="button" data-ctl="todo" aria-pressed="'+todo+'">Todo el libro <small>'+(H.rows.length+rows.length)+'</small></button></div>';
+    var meta='<div class="pvmeta"><div><span>Hoja</span><b>CONTROL COMBUSTIBLE · TablaCombustible</b></div><div><span>Filas originales de tu Excel</span><b>'+H.rows.length+' (fila 3 a la '+H.last+')</b></div><div><span>Filas nuevas de la app</span><b>'+rows.length+(rows.length?' (fila '+(H.last+1)+' a la '+(H.last+rows.length)+')':'')+'</b></div></div>';
     var leg='<div class="pvleg"><span><i style="background:#E4E9EE"></i>Fila original de tu Excel (solo lectura)</span><span><i style="background:#F1F7FD"></i>Calculado con la fórmula del Excel</span><span><i style="background:#fff;box-shadow:inset 3px 0 0 var(--warn)"></i>Carga sin verificar</span><span>Las filas nuevas se pueden tocar para corregir la carga.</span></div>';
     if(!todo&&nH+nN===0&&!PV.ctlUser){PV.ctlTodo=true;PV.ctlAuto=true;PV.ctlBottom=true;return pvCtl(c);}
     var auto=todo&&PV.ctlAuto?'<div class="msg info" style="margin:0 0 10px">'+ico('eye')+'<span><b>'+esc(kk.hoja)+' todavía no tiene filas.</b> Se muestra todo el libro, en las filas más recientes.</span></div>':'';
     var n=nH+nN, sub=todo?'Todo el libro: '+H.rows.length+' filas originales y '+rows.length+' nueva'+(rows.length===1?'':'s')+' de la app':esc(kk.hoja)+': '+n+' fila'+(n===1?'':'s')+(n?' ('+nH+' original'+(nH===1?'':'es')+', '+nN+' nueva'+(nN===1?'':'s')+')':'');
     var empty='<tr><td colspan="23" class="pvempty">'+esc(kk.hoja)+' todavía no tiene filas en CONTROL COMBUSTIBLE. <button type="button" class="btn btn-sm btn-line" data-ctl="todo" style="margin-left:8px">Ver todo el libro</button></td></tr>';
-    pvShell(sub,meta+auto+pend+leg+'<div class="pvsheet" tabindex="0" role="region" aria-label="Hoja de Excel (desplazable)"><table class="pvt"><thead>'+pvCols(21,1)+hd+'</thead><tbody>'+(n?body.join(''):empty)+'</tbody></table></div>',true);
+    pvShell(sub,meta+auto+pend+leg+'<div class="ctlbar"><span>Mostrar</span>'+seg+'<span class="ctlhint">'+(todo?'Desliza hacia arriba para ver las filas anteriores':'Para ver los ciclos anteriores elige "Todo el libro"')+'</span></div><div class="pvsheet" tabindex="0" role="region" aria-label="Hoja de Excel (desplazable)"><table class="pvt"><thead>'+pvCols(21,1)+hd+'</thead><tbody>'+(n?body.join(''):empty)+'</tbody></table></div>',true);
     var ae=document.activeElement;if(!ae||ae===document.body||!$('pvw').contains(ae))$('pvX').focus();
     if(PV.ctlBottom){PV.ctlBottom=false;var sh=$('pvB').querySelector('.pvsheet');if(sh){sh.scrollTop=sh.scrollHeight;sh.scrollIntoView({block:'end'});}}
     pvApplyFlash();

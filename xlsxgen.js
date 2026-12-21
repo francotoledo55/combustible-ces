@@ -80,7 +80,7 @@
   function dateStyler(styles) {
     var m = /<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/.exec(styles);
     if (!m) return { fix: function (s) { return s; }, fix3: function (s) { return s; }, xml: function () { return styles; }, changed: false };
-    var xfs = m[2].match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g) || [], custom = {}, memo = {}, memo3 = {}, id3 = null, nuevo3 = false, changed = false;
+    var xfs = m[2].match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g) || [], custom = {}, memo = {}, memo3 = {}, memoF = {}, id3 = null, nuevo3 = false, changed = false;
     styles.replace(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g, function (_, id, code) { custom[id] = code; });
     function isDate(id) {
       id = +id; if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true;
@@ -107,6 +107,15 @@
           if (id3 === null) { id3 = String(Math.max.apply(null, [163].concat(Object.keys(custom).map(Number))) + 1); custom[id3] = '0.000'; nuevo3 = true; } }
         var c = xf.replace(/ numFmtId="\d+"/, '').replace(/ applyNumberFormat="\d"/, '').replace(/^<xf/, '<xf numFmtId="' + id3 + '" applyNumberFormat="1"');
         xfs.push(c); memo3[i] = xfs.length - 1; changed = true; return memo3[i];
+      },
+      /* fuente de un estilo, y copia del estilo con otra fuente (para uniformar celdas pegadas con otra letra) */
+      fontOf: function (sId) { var xf = xfs[+(sId || 0)]; return xf ? (/ fontId="(\d+)"/.exec(xf) || [0, '0'])[1] : '0'; },
+      withFont: function (sId, fontId) {
+        var i = +(sId || 0), key = i + ':' + fontId, xf = xfs[i]; if (!xf) return sId;
+        if (memoF[key] !== undefined) return memoF[key];
+        var c = / fontId="\d+"/.test(xf) ? xf.replace(/ fontId="\d+"/, ' fontId="' + fontId + '"') : xf.replace(/^<xf/, '<xf fontId="' + fontId + '"');
+        if (!/ applyFont="1"/.test(c)) c = c.replace(/^<xf/, '<xf applyFont="1"');
+        xfs.push(c); memoF[key] = xfs.length - 1; changed = true; return memoF[key];
       },
       xml: function () {
         if (!changed) return styles;
@@ -156,6 +165,7 @@
     var existingNames = []; wb.replace(/<sheet name="([^"]*)"/g, function (_, n) { existingNames.push(n); });
     var stylesXml = zip.file('xl/styles.xml') ? await zip.file('xl/styles.xml').async('string') : null, DS = stylesXml ? dateStyler(stylesXml) : null;
 
+    if (DS) tplXml = uniformaFuentes(tplXml, DS, 7, 24);
     for (var k = 0; k < ciclos.length; k++) {
       var cy = ciclos[k], name = cy.hoja, base = name, dup = 2;
       while (existingNames.indexOf(esc(name)) >= 0) name = base + ' (' + (dup++) + ')';
@@ -192,6 +202,27 @@
     zip.file('xl/workbook.xml', wb); zip.file('xl/_rels/workbook.xml.rels', rels); zip.file('[Content_Types].xml', ct);
     if (zip.file('docProps/app.xml')) zip.file('docProps/app.xml', stripProps(await zip.file('docProps/app.xml').async('string')));
     return out(zip);
+  }
+
+  /* En la plantilla original algunas celdas de las filas de datos quedaron con otra letra (p. ej. SCP-FOR-013, columnas F y G,
+     filas 18 y 19, en "Aptos Narrow 11" en vez de "Nexa Light 10"). Se deja en cada columna la letra que usa la mayoría de sus filas,
+     sin tocar bordes, rellenos ni formatos. */
+  function uniformaFuentes(xml, DS, r0, r1) {
+    var porCol = {}, celdas = [];
+    xml.replace(/<c r="([A-Z]+)(\d+)"([^>]*?)(\/?>)/g, function (m, col, row, attrs) {
+      row = +row; if (row < r0 || row > r1) return m;
+      var sid = (/ s="(\d+)"/.exec(attrs) || [0, '0'])[1], f = DS.fontOf(sid);
+      (porCol[col] = porCol[col] || {})[f] = ((porCol[col] || {})[f] || 0) + 1; celdas.push(1); return m;
+    });
+    var mayor = {};
+    Object.keys(porCol).forEach(function (col) { var o = porCol[col], best = null; Object.keys(o).forEach(function (f) { if (best === null || o[f] > o[best]) best = f; }); mayor[col] = best; });
+    return xml.replace(/<c r="([A-Z]+)(\d+)"([^>]*?)(\/?>)/g, function (m, col, row, attrs, end) {
+      row = +row; if (row < r0 || row > r1) return m;
+      var sm = / s="(\d+)"/.exec(attrs), sid = sm ? sm[1] : '0', f = DS.fontOf(sid), want = mayor[col];
+      if (want === undefined || f === want) return m;
+      var ns = DS.withFont(sid, want);
+      return '<c r="' + col + row + '"' + (sm ? attrs.replace(/ s="\d+"/, ' s="' + ns + '"') : attrs + ' s="' + ns + '"') + end;
+    });
   }
 
   function buildScpSheet(tpl, cy, selected, fixDate) {
