@@ -338,6 +338,8 @@ tfoot td{padding:10px;font-weight:700;background:var(--navy-50);color:var(--navy
 .evid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .evid figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12.5px;color:var(--muted)}
 .evid img{max-width:100%;max-height:200px;border-radius:6px;display:block;margin:0 auto 6px}
+.salir-acts{flex-wrap:wrap}
+@media (max-width:640px){.salir-acts{flex-direction:column-reverse}.salir-acts .btn{width:100%;justify-content:center}}
 .evid .vzb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}
 .evid .vzb:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 /* visor de imágenes (ticket y firmas) dentro del panel */
@@ -900,7 +902,7 @@ function boot(){
   $('btnSol').innerHTML=ico('send')+'Solicitar recarga';$('btnSol').onclick=function(){solModal();};
   ['btnNewVeh','btnNewPer','btnNewEst'].forEach(function(b){$(b).innerHTML=ico('plus')+'Agregar';});
   $('btnNewVeh').onclick=function(){vehModal({});};$('btnNewPer').onclick=function(){perModal({});};$('btnNewEst').onclick=function(){estModal({});};
-  var h=(location.hash||'').slice(1);go(co?'verificacion':PAGES[h]?h:'resumen');renderAll();
+  var h=(location.hash||'').slice(1);go(co?'verificacion':PAGES[h]?h:'resumen');renderAll();navIniciar();
   if(!co)setTimeout(indFrame,30);
   clearInterval(S.timer);S.timer=setInterval(function(){if(document.visibilityState==='visible')reload(true);},60000);
   S.live=true;foot();
@@ -911,7 +913,33 @@ var PADRE={verificacion:'excel',mapa:'indicadores',cambios:'auditoria',catalogos
 var SUBT={excel:[['excel','Cierre'],['verificacion','Verificación','verCnt']],indicadores:[['indicadores','Gráficos'],['mapa','Mapa']],auditoria:[['auditoria','Hallazgos'],['cambios','Historial de cambios','chgCnt']],config:[['config','Ajustes'],['catalogos','Catálogos','estCntS'],['respaldo','Respaldo']]};
 function subtabs(v){var pa=esCoord()?null:(PADRE[v]||v),g=pa&&SUBT[pa],w=$('subT');if(!w)return;if(!g){w.hidden=true;w.innerHTML='';return;}
   w.hidden=false;w.innerHTML=g.map(function(x){var n=x[2]&&S.cnt?S.cnt[x[2]]:0;return '<button type="button" role="tab" data-v="'+x[0]+'" aria-selected="'+(x[0]===v)+'">'+x[1]+(n?'<span class="scnt">'+n+'</span>':'')+'</button>';}).join('');}
-function go(v){if(esCoord()&&v!=='verificacion')v='verificacion';S.view=v;if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}var pa=esCoord()?v:(PADRE[v]||v);document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===pa);t.setAttribute('aria-current',t.dataset.v===pa?'page':'false');});subtabs(v);marcaFiltros();
+/* historial del panel: cada pantalla es una entrada; Atrás vuelve a la anterior. Debajo de la primera hay una entrada de resguardo:
+   al llegar a ella con Atrás se pregunta si salir, en vez de salir de golpe. */
+var NAV_H={ini:false,pop:false};
+function navMarca(v,prev){
+  if(NAV_H.pop)return;
+  if(!NAV_H.ini){if(location.hash.slice(1)!==v){try{history.replaceState(null,'','#'+v);}catch(e){location.hash=v;}}return;}
+  if(v===prev&&history.state&&history.state.sec===v)return;
+  var hacer=function(){var st=history.state;if(st&&st.sec===v)return;try{if(!st)history.replaceState({sec:v},'','#'+v);else history.pushState({sec:v},'','#'+v);}catch(e){location.hash=v;}};
+  if(window.capaLuego)capaLuego(hacer);else hacer();
+}
+function navIniciar(){if(NAV_H.ini)return;NAV_H.ini=true;
+  try{history.replaceState({base:1},'','#'+S.view);history.pushState({sec:S.view},'','#'+S.view);}catch(e){}}
+function navPop(st){
+  if(st&&st.sec&&PAGES[st.sec]){if(st.sec!==S.view){NAV_H.pop=true;try{go(st.sec);}finally{NAV_H.pop=false;}}return;}
+  /* llegó a la entrada de resguardo: se queda en la pantalla actual y pregunta */
+  try{history.pushState({sec:S.view},'','#'+S.view);}catch(e){}
+  salirPreg();
+}
+function salirPreg(){
+  openM('<h3 id="mT">¿Salir del panel?</h3><p class="sub">Llegaste a la primera pantalla del panel. Elige a dónde ir; tu sesión se mantiene salvo que la cierres.</p>'+
+    '<div class="macts salir-acts"><button class="btn btn-line" id="sSalir">'+ico('out')+'Cerrar sesión</button><button class="btn btn-line" id="sCampo">'+ico('back')+'Ir a la app de campo</button><button class="btn btn-pri" id="sQuedar">Seguir en el panel</button></div>');
+  $('sQuedar').onclick=closeM;
+  $('sCampo').onclick=function(){location.replace('index.html');};
+  $('sSalir').onclick=salirPanel;
+  $('sQuedar').focus();
+}
+function go(v){if(esCoord()&&v!=='verificacion')v='verificacion';var prev=S.view;S.view=v;navMarca(v,prev);var pa=esCoord()?v:(PADRE[v]||v);document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.v===pa);t.setAttribute('aria-current',t.dataset.v===pa?'page':'false');});subtabs(v);marcaFiltros();
   var at=document.querySelector('.tab.active');if(at&&innerWidth<=1024&&at.scrollIntoView){try{at.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}catch(e){}}
   document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('show',x.id==='v-'+v);});
   $('phT').textContent=PAGES[v][0];$('phP').textContent=PAGES[v][1];$('phIco').innerHTML=ico(PAGES[v][2]);renderView();}
@@ -1826,11 +1854,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('prnW').
   var pila=[], marcado=false, ignorar=0;
   function abre(id,cerrar){pila=pila.filter(function(p){return p.id!==id;});pila.push({id:id,cerrar:cerrar});
     if(!marcado){marcado=true;try{history.pushState({capa:1},'',location.href);}catch(e){marcado=false;}}}
-  function cierra(id){pila=pila.filter(function(p){return p.id!==id;});
-    setTimeout(function(){if(!pila.length&&marcado){marcado=false;ignorar++;history.back();}},60);}
-  window.addEventListener('popstate',function(){
-    if(ignorar){ignorar--;return;}
-    if(!marcado)return; marcado=false;
+  var cola=[],espera=false;
+  function vacia(){espera=false;var c=cola;cola=[];c.forEach(function(f){try{f();}catch(e){}});}
+  function cierra(id){pila=pila.filter(function(p){return p.id!==id;});espera=true;
+    setTimeout(function(){if(!pila.length&&marcado){marcado=false;ignorar++;history.back();}else vacia();},60);}
+  /* acciones de historial que deben esperar a que termine de cerrarse una ventana */
+  window.capaLuego=function(f){if(espera||ignorar)cola.push(f);else f();};
+  window.addEventListener('popstate',function(e){
+    if(e.state===null&&typeof PAGES!=='undefined'&&PAGES[location.hash.slice(1)])return; /* cambio de #pantalla por enlace: lo atiende hashchange */
+    if(ignorar){ignorar--;vacia();return;}
+    if(!marcado){if(typeof navPop==='function')navPop(e.state);return;} marcado=false;
     var p=pila.pop(); if(p)p.cerrar();
     if(pila.length){marcado=true;try{history.pushState({capa:1},'',location.href);}catch(e){marcado=false;}}
   });
