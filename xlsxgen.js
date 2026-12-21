@@ -79,8 +79,8 @@
      Cuando se escribe una fecha en una de ellas se usa una copia de su mismo estilo (bordes, relleno, fuente) con formato de fecha. */
   function dateStyler(styles) {
     var m = /<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/.exec(styles);
-    if (!m) return { fix: function (s) { return s; }, xml: function () { return styles; }, changed: false };
-    var xfs = m[2].match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g) || [], custom = {}, memo = {}, changed = false;
+    if (!m) return { fix: function (s) { return s; }, fix3: function (s) { return s; }, xml: function () { return styles; }, changed: false };
+    var xfs = m[2].match(/<xf\b[^>]*?\/>|<xf\b[^>]*?>[\s\S]*?<\/xf>/g) || [], custom = {}, memo = {}, memo3 = {}, id3 = null, nuevo3 = false, changed = false;
     styles.replace(/<numFmt numFmtId="(\d+)" formatCode="([^"]*)"/g, function (_, id, code) { custom[id] = code; });
     function isDate(id) {
       id = +id; if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true;
@@ -97,7 +97,27 @@
         var c = xf.replace(/^<xf\b/, '<xf').replace(/ numFmtId="\d+"/, '').replace(/ applyNumberFormat="\d"/, '').replace(/^<xf/, '<xf numFmtId="14" applyNumberFormat="1"');
         xfs.push(c); memo[i] = xfs.length - 1; changed = true; return memo[i];
       },
-      xml: function () { return changed ? styles.replace(m[0], '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>') : styles; }
+      /* galones con 3 decimales (nota 4 de la SCP-FOR-008): copia del mismo estilo con formato 0.000 */
+      fix3: function (sId) {
+        var i = +(sId || 0), xf = xfs[i]; if (!xf) return sId;
+        var nf = (/ numFmtId="(\d+)"/.exec(xf) || [0, 0])[1];
+        if (custom[nf] === '0.000') return sId;
+        if (memo3[i] !== undefined) return memo3[i];
+        if (id3 === null) { id3 = Object.keys(custom).find(function (k) { return custom[k] === '0.000'; }) || null;
+          if (id3 === null) { id3 = String(Math.max.apply(null, [163].concat(Object.keys(custom).map(Number))) + 1); custom[id3] = '0.000'; nuevo3 = true; } }
+        var c = xf.replace(/ numFmtId="\d+"/, '').replace(/ applyNumberFormat="\d"/, '').replace(/^<xf/, '<xf numFmtId="' + id3 + '" applyNumberFormat="1"');
+        xfs.push(c); memo3[i] = xfs.length - 1; changed = true; return memo3[i];
+      },
+      xml: function () {
+        if (!changed) return styles;
+        var out = styles.replace(m[0], '<cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs>');
+        if (nuevo3) {
+          var nf = '<numFmt numFmtId="' + id3 + '" formatCode="0.000"/>';
+          var mm = /<numFmts count="(\d+)">/.exec(out);
+          out = mm ? out.replace(mm[0], '<numFmts count="' + (+mm[1] + 1) + '">' + nf) : out.replace(/<fonts\b/, '<numFmts count="1">' + nf + '</numFmts><fonts');
+        }
+        return out;
+      }
     };
   }
   async function scp013(baseBytes, ciclos, opt) {
@@ -231,6 +251,7 @@
     var path = sheetPathByName(wb, rels, 'Bitácora de control');
     var xml = await zip.file(path).async('string');
     var S = splitSheet(xml), filas = b.filas || [], P = Math.max(1, Math.ceil(filas.length / PAGE_ROWS));
+    var stylesB = zip.file('xl/styles.xml') ? await zip.file('xl/styles.xml').async('string') : null, DSB = stylesB ? dateStyler(stylesB) : null;
     var rows = [];
     for (var p = 0; p < P; p++) {
       var o = p * BLOCK;
@@ -245,7 +266,7 @@
           if (f) {
             var st = rowStyles(x);
             x = rowOpen(x, r) + cStr('A' + r, st.A, f.last4) + cNum('B' + r, st.B, f.fecha ? serial(f.fecha) : null) + cStr('C' + r, st.C, f.tipo) +
-              cStr('D' + r, st.D, f.placa) + cStr('E' + r, st.E, f.equipo) + cNum('F' + r, st.F, f.galones) + cStr('G' + r, st.G, f.actividad) +
+              cStr('D' + r, st.D, f.placa) + cStr('E' + r, st.E, f.equipo) + cNum('F' + r, DSB ? DSB.fix3(st.F) : st.F, f.galones) + cStr('G' + r, st.G, f.actividad) +
               cStr('H' + r, st.H, f.entrega) + '<c r="I' + r + '" s="' + st.I + '"/>' + cStr('J' + r, st.J, f.recibe) + '<c r="K' + r + '" s="' + st.K + '"/></row>';
           }
         }
@@ -294,6 +315,7 @@
       zip.file('xl/drawings/' + dn, dx);
     }
     var r2 = rmCalcChain(zip, ct, rels);
+    if (DSB) zip.file('xl/styles.xml', DSB.xml());
     zip.file('[Content_Types].xml', r2.ct); zip.file('xl/_rels/workbook.xml.rels', r2.wbRels); zip.file('xl/workbook.xml', fullCalc(wb));
     return out(zip);
   }

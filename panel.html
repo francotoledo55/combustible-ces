@@ -1244,7 +1244,7 @@ function mergeRec(cargas,recargas,mapC,mapR){
   return {rows:rows,pend:pend};
 }
 function rowsSCP(cd){
-  var m=mergeRec(cd.cargas,cd.recargas,function(c){return {id:c.id,verif:c.verif,fechaUso:c.fecha,estacion:c.estacion,codigo:c.codigo_generacion,sello:c.sello_recepcion,galones:c.galones,valor:c.monto,placa:c.placa};},function(r){return {fechaRecarga:r.fecha,montoRecarga:r.monto};});
+  var m=mergeRec(cd.cargas,cd.recargas,function(c){return {id:c.id,verif:c.verif,fechaUso:c.fecha,estacion:c.estacion,codigo:c.codigo_generacion,sello:c.sello_recepcion,galones:gal3(c.galones),valor:c.monto,placa:c.placa};},function(r){return {fechaRecarga:r.fecha,montoRecarga:r.monto};});
   m.pend.forEach(function(r){m.rows.push({fechaRecarga:r.fecha,montoRecarga:r.monto});});
   return m.rows;
 }
@@ -1683,7 +1683,9 @@ function build013(clave){
   return plantillas().then(function(P){return XGen.scp013(b64(P.scp),ciclos,{plantilla:'Noviembre 2026'}).then(function(u){return {u:u,name:'SCP-FOR-013_VER007_Control_de_creditos_fiscales_y_consumo_en_galonaje_de_combustible-'+fileName(sel.hoja)+'.xlsx'};});});
 }
 function gen013(){return build013().then(function(f){dl(f.u,f.name);});}
-function filas008(cd){return cd.cargas.map(function(x){var v=vehOf(x.placa);return {id:x.id,verif:x.verif,last4:(x.codigo_generacion||'').slice(-4),fecha:x.fecha,tipo:C.tipoBitacora(x.combustible),placa:x.placa,equipo:x.equipo||v.equipo||'',galones:x.galones,actividad:x.actividad||'',entrega:entregaTarjeta(),recibe:x.personal};});}
+/* nota 4 de la SCP-FOR-008: los galones se usan con 3 decimales en los formatos (en la base queda el valor exacto del ticket) */
+function gal3(v){return v===null||v===undefined||v===''?v:Math.round(Number(v)*1000)/1000;}
+function filas008(cd){return cd.cargas.map(function(x){var v=vehOf(x.placa);return {id:x.id,verif:x.verif,last4:(x.codigo_generacion||'').slice(-4),fecha:x.fecha,tipo:C.tipoBitacora(x.combustible),placa:x.placa,equipo:x.equipo||v.equipo||'',galones:gal3(x.galones),actividad:x.actividad||'',entrega:entregaTarjeta(),recibe:x.personal};});}
 function build008(){
   var c=cfg(), cd=cycleData($('xCiclo').value), filas=filas008(cd);
   return plantillas().then(function(P){return XGen.bitacora(b64(P.bit),{proyecto:c.proyecto,ubicacion:c.ubicacion,encargado:c.encargado_008,numero:cd.k.numero,filas:filas}).then(function(u){return {u:u,name:'SCP-FOR-008_VER006_Bitacora_de_control_de_combustible_N'+cd.k.numero+'_'+fileName(cd.k.hoja)+'.xlsx'};});});
@@ -1718,7 +1720,7 @@ function rowsCtl(){
   var c=cfg(), hasta=c.plantillas_hasta||'2026-11-19';
   var nuevas=activas().filter(function(x){return x.origen==='app'||x.origen==='excel';}).sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.fila_historica||1e9)-(b.fila_historica||1e9)||(a.created_at<b.created_at?-1:1);});
   var rec=S.d.recargas.filter(function(r){return r.fecha>hasta;});
-  return mergeRec(nuevas,rec,function(x){return {id:x.id,verif:x.verif,bit:C.ciclo(x.fecha,c.ciclo_base).numero,fecha:x.fecha,tarjeta:c.tarjeta,personal:x.personal,placa:x.placa,gastado:x.monto,galones:x.galones,km:x.km,tipo:x.combustible,estacion:x.estacion,codigo:x.codigo_generacion,sello:x.sello_recepcion};},function(r){return {asignado:r.monto};});
+  return mergeRec(nuevas,rec,function(x){return {id:x.id,verif:x.verif,bit:C.ciclo(x.fecha,c.ciclo_base).numero,fecha:x.fecha,tarjeta:c.tarjeta,personal:x.personal,placa:x.placa,gastado:x.monto,galones:gal3(x.galones),km:x.km,tipo:x.combustible,estacion:x.estacion,codigo:x.codigo_generacion,sello:x.sello_recepcion};},function(r){return {asignado:r.monto};});
 }
 function buildCtl(){var m=rowsCtl();
   return plantillas().then(function(P){return XGen.control(b64(P.ctl),m.rows).then(function(u){return {u:u,name:'CONTROL_DE_COMBUSTIBLE_'+C.hoyISO()+'.xlsx'};});});
