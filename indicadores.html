@@ -478,6 +478,20 @@ html.embed.ready #embLoad{opacity:0;pointer-events:none}
 #embLoad i{width:22px;height:22px;border-radius:50%;border:3px solid rgba(13,42,78,.15);border-top-color:#00AEEF;animation:embSpin .8s linear infinite}
 @keyframes embSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#embLoad i{animation-duration:2.4s}}
+/* tablas en el celular: cada fila como tarjeta con sus etiquetas */
+@media (max-width:640px){
+  .tscroll{max-height:none!important;border:0;border-radius:0;overflow:visible!important;background:transparent}
+  .tscroll table,.tscroll tbody,.tscroll tfoot{display:block;width:100%;min-width:0}
+  .tscroll thead{display:none}
+  .tscroll tbody tr,.tscroll tfoot tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+  .tscroll tfoot tr{background:var(--navy-50,#EAF0F7)}
+  .tscroll td{display:block;position:static!important;padding:0!important;border:0!important;background:transparent;white-space:normal!important;min-width:0;text-align:left!important;font-size:13.5px;overflow-wrap:anywhere}
+  .tscroll td::before{content:attr(data-l);display:block;font:600 11px/1.3 var(--f-body);color:var(--muted);margin-bottom:1px}
+  .tscroll td[data-l=""]::before,.tscroll td:first-child::before,.tscroll td[colspan]::before{display:none}
+  .tscroll td:first-child{grid-column:1/-1;font-weight:700;font-size:14.5px;color:var(--ink)}
+  .tscroll td[colspan]{grid-column:1/-1;text-align:center!important}
+  .tscroll td:empty{display:none}
+}
 </style>
 </head>
 <body>
@@ -1540,6 +1554,14 @@ if(EMB){ window.addEventListener('message',function(e){ if(e.origin!==location.o
     });
   }).catch(function(e){ console.warn(e); if(!all.length) loadEmbedded(); setLive(live.handle?'paused':'off'); });
 })();
+})();
+</script>
+<script>
+(function(){var pend=false;
+  function etiquetar(){pend=false;document.querySelectorAll('.tscroll table').forEach(function(t){var hs=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim();});
+    t.querySelectorAll('tbody tr,tfoot tr').forEach(function(tr){var i=0;[].forEach.call(tr.children,function(td){if(td.getAttribute('data-l')===null)td.setAttribute('data-l',hs[i]||'');i+=td.colSpan||1;});});});}
+  new MutationObserver(function(){if(!pend){pend=true;requestAnimationFrame(etiquetar);}}).observe(document.body,{childList:true,subtree:true});
+  etiquetar();
 })();
 </script>
 </body>
