@@ -438,6 +438,7 @@
       '.xi{position:absolute;pointer-events:none}' +
       '.enc,.pie{position:absolute;display:grid;grid-template-columns:1fr 1fr 1fr;font:11px "Lexend","Source Sans 3",sans-serif;color:#333}.enc span:nth-child(2),.pie span:nth-child(2){text-align:center}.enc span:nth-child(3),.pie span:nth-child(3){text-align:right}' +
       '.npag{position:absolute;bottom:' + '0.12in;left:0;right:0;text-align:center;font:9px "Source Sans 3",sans-serif;color:#888}' +
+      '@media print and (orientation:portrait){.hoja{zoom:.7727;margin:0 auto}}' +
       '@media screen{html{background:#5c6670}body{padding:18px 0;display:flex;flex-direction:column;align-items:center;gap:18px;zoom:var(--z,1)}.hoja{box-shadow:0 6px 24px rgba(0,0,0,.35)}}' +
       css + '</style></head><body>' + pags.join('') + '</body></html>';
   }
