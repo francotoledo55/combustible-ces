@@ -58,6 +58,31 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 .lcard .top img{height:46px;width:auto}
 .lcard .top h1{font-size:18px}.lcard .top p{margin:0;color:var(--muted);font-size:13.5px}
 .lcard form{padding:20px 24px 24px}
+.cfgv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}.cf-col{display:grid;gap:16px}
+.card.cf{padding:0;overflow:hidden}.cf-h{display:flex;gap:14px;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.cf-h h3{margin:0;font:600 17px/1.3 var(--f-head);color:var(--ink)}.cf-h p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.cf-i{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#0D2A4E;color:#fff}.cf-i .i{width:20px;height:20px}
+.cf-g{border:0;margin:0;padding:14px 20px 4px;min-width:0}.cf-g+.cf-g{border-top:1px dashed var(--line)}
+.cf-g legend{display:flex;align-items:center;gap:7px;float:left;width:100%;padding:0;margin:0 0 10px;font:600 13px var(--f-head);color:#0D2A4E}.cf-g legend+*{clear:both}
+.cf-g legend [data-ico] .i{width:16px;height:16px;color:#00AEEF}.cf-g legend.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.cfx{display:block;margin-bottom:12px;min-width:0}
+.cfx-l{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13.5px;font-weight:600;color:#3C4F63;margin-bottom:5px}
+.cfx-w{font:500 11.5px var(--f-body);font-style:normal;color:#5F7083;background:#EEF2F7;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.cfx input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:15px var(--f-body);color:var(--ink);background:#fff;transition:border-color 150ms ease,box-shadow 150ms ease}
+.cfx input.num{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cfx input:focus{outline:none;border-color:#00AEEF;box-shadow:0 0 0 3px rgba(0,174,239,.2)}
+.cfx small{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;color:#6B7C8F}
+.cfx-u{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden;transition:border-color 150ms ease,box-shadow 150ms ease}
+.cfx-u:focus-within{border-color:#00AEEF;box-shadow:0 0 0 3px rgba(0,174,239,.2)}
+.cfx-u input{border:0;border-radius:0;min-width:0;flex:1;font-variant-numeric:tabular-nums}.cfx-u input:focus{box-shadow:none}
+.cfx-u b{display:grid;place-items:center;padding:0 12px;font:500 13px var(--f-body);color:#5F7083;background:#F4F7FA;border-left:1px solid var(--line)}.cfx-u b.pre{border-left:0;border-right:1px solid var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}.dot.r{background:#B33A2E}.dot.a{background:#D9930D}
+.cf-f{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 20px;border-top:1px solid var(--line);background:#F7F9FC}
+.cf-st{margin-right:auto;font-size:13px;color:var(--muted)}.cf.sucio .cf-st{color:#8A5306;font-weight:600}
+.cf.sucio .cf-f{background:#FDF5E6}
+@media (max-width:980px){.cfgv{grid-template-columns:1fr}}
+@media (max-width:640px){.cf-row{grid-template-columns:1fr}.cf-row.n{grid-template-columns:1fr 1fr;gap:0 10px}.cf-row.n .cfx-u b{padding:0 9px}.cf-h{padding:16px 16px 12px}.cf-g{padding:12px 16px 2px}.cf-f{padding:12px 16px}.cf-f .btn{flex:1;justify-content:center}.cf-st:empty{display:none}}
 .fld{display:block;margin-bottom:12px}
 .fld>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .fld input,.fld select,.fld textarea{width:100%;min-height:42px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:15px var(--f-body);color:var(--ink);background:#fff}
@@ -959,29 +984,34 @@ body{background:
     <!-- CONFIG -->
     <section class="view" id="v-indicadores" aria-label="Indicadores"><div class="indw" id="indW"><div class="indl" id="indL" role="status"><i aria-hidden="true"></i>Preparando indicadores…</div></div></section>
 <section class="view" id="v-config">
-      <div class="grid g2">
-        <form class="card" id="fCfg1"><h3 style="margin-bottom:12px">Encabezados de las plantillas</h3>
-          <label class="fld"><span>Nombre del encargado (SCP-FOR-013, C3)</span><input name="encargado_013"></label>
-          <label class="fld"><span>Nombre del encargado (SCP-FOR-008, D6)</span><input name="encargado_008"></label>
-          <label class="fld"><span>Quien entrega la tarjeta (SCP-FOR-008, columna "Nombre del que entrega")</span><input name="entrega_tarjeta" placeholder="Si se deja vacío se usa el encargado"></label>
-          <label class="fld"><span>Nombre de proyecto / área</span><input name="proyecto"></label>
-          <label class="fld"><span>Ubicación (SCP-FOR-008, D5)</span><input name="ubicacion"></label>
-          <label class="fld"><span>Número de tarjeta en SCP-FOR-013 (Q3)</span><input name="tarjeta_013"></label>
-          <label class="fld"><span>Número de tarjeta en CONTROL COMBUSTIBLE (columna D)</span><input name="tarjeta"></label>
-          <div class="msg warn" id="cfgTarj" hidden></div>
-          <button class="btn btn-pri">Guardar encabezados</button></form>
-        <form class="card" id="fCfg2"><h3 style="margin-bottom:12px">Alertas y anticipación</h3>
-          <label class="fld"><span>Alerta roja si el saldo alcanza menos de (días)</span><input name="alerta_dias_rojo" type="number" min="1" max="60"></label>
-          <label class="fld"><span>Alerta ámbar si el saldo alcanza menos de (días)</span><input name="alerta_dias_ambar" type="number" min="1" max="90"></label>
-          <label class="fld"><span>Reserva sobre la recarga sugerida (%)</span><input name="reserva_pct" type="number" min="0" max="100"></label>
-          <label class="fld"><span>Ventana para calcular el consumo diario (días)</span><input name="ventana_dias" type="number" min="7" max="180"></label>
-          <label class="fld"><span>Número para avisos por WhatsApp (opcional, con código 503)</span><input name="whatsapp" inputmode="tel" placeholder="503XXXXXXXX"></label>
-          <button class="btn btn-pri">Guardar alertas</button></form>
-        <form class="card" id="fCfg3"><h3 style="margin-bottom:6px">Fechas límite del ciclo</h3>
-          <p style="color:var(--muted);font-size:13.5px;margin:0 0 12px">El ciclo va del 20 al 19. Estas fechas se cuentan en el mes en que termina el ciclo y solo sirven de recordatorio en el Resumen y en la app de campo.</p>
-          <label class="fld"><span>Entregar los tickets en papel hasta el día</span><input name="limite_tickets" type="number" min="19" max="31" placeholder="20"></label>
-          <label class="fld"><span>Cerrar el ciclo y entregar los Excel hasta el día</span><input name="limite_cierre" type="number" min="19" max="31" placeholder="20"></label>
-          <button class="btn btn-pri">Guardar fechas</button></form>
+      <div class="cfgv">
+        <form class="card cf" id="fCfg1"><header class="cf-h"><span class="cf-i" data-ico="excel" aria-hidden="true"></span><div><h3>Encabezados de los formatos</h3><p>Datos que se imprimen en la SCP-FOR-008, la SCP-FOR-013 y el CONTROL. Se aplican al descargar o imprimir.</p></div></header>
+          <fieldset class="cf-g"><legend><span data-ico="users" aria-hidden="true"></span>Responsables</legend>
+            <div class="cf-row"><label class="cfx"><span class="cfx-l">Encargado en la 013<em class="cfx-w">SCP-FOR-013 · C3</em></span><input name="encargado_013"></label><label class="cfx"><span class="cfx-l">Encargado en la 008<em class="cfx-w">SCP-FOR-008 · D6</em></span><input name="encargado_008"></label></div>
+            <label class="cfx"><span class="cfx-l">Quien entrega la tarjeta<em class="cfx-w">SCP-FOR-008 · columna “Nombre del que entrega”</em></span><input name="entrega_tarjeta" placeholder="Si se deja vacío se usa el encargado"><small>Desde la bitácora N° 20 firma digitalmente la entrega desde su usuario.</small></label>
+          </fieldset>
+          <fieldset class="cf-g"><legend><span data-ico="pin" aria-hidden="true"></span>Proyecto</legend>
+            <div class="cf-row"><label class="cfx"><span class="cfx-l">Proyecto o área<em class="cfx-w">008 y 013</em></span><input name="proyecto"></label><label class="cfx"><span class="cfx-l">Ubicación<em class="cfx-w">SCP-FOR-008 · D5</em></span><input name="ubicacion"></label></div>
+          </fieldset>
+          <fieldset class="cf-g"><legend><span data-ico="card" aria-hidden="true"></span>Tarjeta de flota</legend>
+            <div class="cf-row"><label class="cfx"><span class="cfx-l">Número en la 013<em class="cfx-w">SCP-FOR-013 · Q3</em></span><input name="tarjeta_013" inputmode="numeric" class="num"></label><label class="cfx"><span class="cfx-l">Número en el CONTROL<em class="cfx-w">CONTROL · col. D</em></span><input name="tarjeta" inputmode="numeric" class="num"></label></div>
+            <div class="msg warn" id="cfgTarj" hidden></div>
+          </fieldset>
+          <footer class="cf-f"><span class="cf-st" aria-live="polite"></span><button class="btn btn-pri">Guardar encabezados</button></footer></form>
+        <div class="cf-col">
+        <form class="card cf" id="fCfg2"><header class="cf-h"><span class="cf-i" data-ico="alert" aria-hidden="true"></span><div><h3>Alertas de saldo</h3><p>Cuándo avisar que la tarjeta necesita recarga y cuánto sugerir.</p></div></header>
+          <fieldset class="cf-g"><legend class="sr">Umbrales</legend>
+            <div class="cf-row n"><label class="cfx"><span class="cfx-l"><i class="dot r" aria-hidden="true"></i>Alerta roja</span><span class="cfx-u"><input name="alerta_dias_rojo" type="number" min="1" max="60"><b>días</b></span><small>Saldo para menos de estos días.</small></label><label class="cfx"><span class="cfx-l"><i class="dot a" aria-hidden="true"></i>Alerta ámbar</span><span class="cfx-u"><input name="alerta_dias_ambar" type="number" min="1" max="90"><b>días</b></span><small>Aviso previo, antes de la roja.</small></label></div>
+            <div class="cf-row n"><label class="cfx"><span class="cfx-l">Reserva en la recarga</span><span class="cfx-u"><input name="reserva_pct" type="number" min="0" max="100"><b>%</b></span><small>Se suma a la recarga sugerida.</small></label><label class="cfx"><span class="cfx-l">Promedio de consumo</span><span class="cfx-u"><input name="ventana_dias" type="number" min="7" max="180"><b>días</b></span><small>Días hacia atrás para estimar el gasto diario.</small></label></div>
+            <label class="cfx"><span class="cfx-l">WhatsApp para avisos (opcional)</span><input name="whatsapp" inputmode="tel" placeholder="503XXXXXXXX"><small>Con el código de país 503 al inicio.</small></label>
+          </fieldset>
+          <footer class="cf-f"><span class="cf-st" aria-live="polite"></span><button class="btn btn-pri">Guardar alertas</button></footer></form>
+        <form class="card cf" id="fCfg3"><header class="cf-h"><span class="cf-i" data-ico="cal" aria-hidden="true"></span><div><h3>Fechas límite del ciclo</h3><p>El ciclo va del 20 al 19. Son recordatorios en el Resumen y en la app de campo, contados en el mes en que termina el ciclo.</p></div></header>
+          <fieldset class="cf-g"><legend class="sr">Fechas</legend>
+            <div class="cf-row n"><label class="cfx"><span class="cfx-l">Tickets en papel</span><span class="cfx-u"><b class="pre">Día</b><input name="limite_tickets" type="number" min="19" max="31" placeholder="20"></span></label><label class="cfx"><span class="cfx-l">Cierre y entrega de Excel</span><span class="cfx-u"><b class="pre">Día</b><input name="limite_cierre" type="number" min="19" max="31" placeholder="20"></span></label></div>
+          </fieldset>
+          <footer class="cf-f"><span class="cf-st" aria-live="polite"></span><button class="btn btn-pri">Guardar fechas</button></footer></form>
+        </div>
       </div>
     </section>
   </main></div>
@@ -2516,10 +2546,11 @@ function estModal(v){openM('<h3 id="mT">'+(v.nombre?'Editar estación':'Agregar 
 function perModal(p){openM('<h3 id="mT">'+(p.id?'Editar '+esc(p.nombre):'Agregar persona')+'</h3><p class="sub">'+(p.id?'Deja la clave vacía para conservar la actual. Cambiarla desbloquea al usuario.':'Campo, coordinador y supervisor: PIN de 6 dígitos. Administrador: contraseña de 10 o más caracteres con letras y números. Entrégala en persona.')+'</p><form id="mf"><div class="mgrid">'+fld('Nombre completo','nombre',p.nombre,'required',true)+'<label class="fld"><span>Rol</span><select name="rol"><option value="campo"'+(p.rol!=='admin'&&p.rol!=='coordinador'&&p.rol!=='supervisor'?' selected':'')+'>Campo (registra cargas)</option><option value="coordinador"'+(p.rol==='coordinador'?' selected':'')+'>Coordinador (registra y verifica tickets)</option><option value="supervisor"'+(p.rol==='supervisor'?' selected':'')+'>Supervisor (panel completo, sin personal ni ajustes)</option><option value="admin"'+(p.rol==='admin'?' selected':'')+'>Administrador (todo)</option></select></label>'+actSel(p.activo)+fld((p.id?'Nueva clave (PIN o contraseña)':'Clave (PIN o contraseña)'),'pin','','type="password" maxlength="64" '+(p.id?'':'required')+' autocomplete="new-password"')+'</div><div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button class="btn btn-pri">Guardar</button></div></form>');$('mC').onclick=closeM;$('mf').onsubmit=function(e){e.preventDefault();var o=formObj(e.target);o.activo=o.activo==='true';if(p.id)o.id=p.id;save('personal',o);};}
 
 /* ---------- CONFIG ---------- */
-function renderCfg(){var c=cfg();['fCfg1','fCfg2','fCfg3'].forEach(function(f){Array.prototype.forEach.call($(f).elements,function(el){if(el.name)el.value=c[el.name]===undefined||c[el.name]===null?'':c[el.name];});});
+function renderCfg(){var c=cfg();document.querySelectorAll('#v-config [data-ico]').forEach(function(e){if(!e.firstChild)e.innerHTML=ico(e.dataset.ico);});document.querySelectorAll('#v-config .cf').forEach(function(f){f.classList.remove('sucio');var st=f.querySelector('.cf-st');if(st)st.textContent='';});['fCfg1','fCfg2','fCfg3'].forEach(function(f){Array.prototype.forEach.call($(f).elements,function(el){if(el.name)el.value=c[el.name]===undefined||c[el.name]===null?'':c[el.name];});});
   var t1=String(c.tarjeta_013||'').replace(/\s/g,''),t2=String(c.tarjeta||'').replace(/\s/g,'');$('cfgTarj').hidden=t1===t2;$('cfgTarj').textContent='Los números de tarjeta no coinciden (SCP-FOR-013 usa '+c.tarjeta_013+'). Si es un error de la plantilla, corrígelo aquí y se aplicará en las hojas nuevas.';}
+['fCfg1','fCfg2','fCfg3'].forEach(function(f){$(f).addEventListener('input',function(){var F=$(f);if(!F.classList.contains('sucio')){F.classList.add('sucio');F.querySelector('.cf-st').textContent='Cambios sin guardar';}});});
 ['fCfg1','fCfg2','fCfg3'].forEach(function(f){$(f).addEventListener('submit',function(e){e.preventDefault();var o=formObj(e.target),ks=Object.keys(o);
-  ks.reduce(function(p,k){var v=o[k];if(e.target.elements[k].type==='number')v=Number(v);return p.then(function(){return C.rpc('admin_guardar',{p_id:S.ses.id,p_pin:S.ses.pin,p_tabla:'config',f:{clave:k,valor:v}});});},Promise.resolve()).then(function(){toast('Configuración guardada');reload(true);}).catch(function(er){toast(er.message);});});});
+  ks.reduce(function(p,k){var v=o[k];if(e.target.elements[k].type==='number')v=Number(v);return p.then(function(){return C.rpc('admin_guardar',{p_id:S.ses.id,p_pin:S.ses.pin,p_tabla:'config',f:{clave:k,valor:v}});});},Promise.resolve()).then(function(){toast('Configuración guardada');e.target.classList.remove('sucio');e.target.querySelector('.cf-st').textContent='Guardado';reload(true);}).catch(function(er){toast(er.message);});});});
 
 /* arranque: sesión de la pestaña */
 var ss=leeSes();
