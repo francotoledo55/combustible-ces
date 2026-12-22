@@ -403,6 +403,24 @@
       if (saltos.indexOf(r) >= 0 && i < filas.length - 1) { cerrar(); if (titulo.length) { act = titulo.slice(); alto = altoT; } }
     });
     cerrar();
+    /* reparto final: si el corte entre las dos últimas hojas no es un salto del formato original,
+       se pasan filas de la penúltima a la última (sin partir combinadas) para que el bloque final
+       (totales, firmas, notas) no quede solo ni la penúltima casi vacía */
+    var altoDe = function (pg) { return pg.reduce(function (s2, r) { return s2 + M.rh(r); }, 0); };
+    var datos = function (pg) { return pg.filter(function (r) { return titulo.indexOf(r) < 0; }); };
+    for (var gi = 0; gi < 400 && paginas.length > 1; gi++) {
+      var PA = paginas[paginas.length - 2], PB = paginas[paginas.length - 1], dA = datos(PA);
+      if (!dA.length) { paginas.splice(paginas.length - 2, 1); continue; }
+      var ult = dA[dA.length - 1]; if (saltos.indexOf(ult) >= 0) break;
+      var g0 = grupo(ult), mov = dA.filter(function (r) { return r >= g0; }), hm = altoDe(mov);
+      if (altoDe(PB) + hm > altoUtil + 0.5) break;
+      var vacia = mov.length === dA.length;
+      if (!vacia && altoDe(datos(PA)) - hm < altoDe(datos(PB)) + hm) break;
+      var tB = PB.filter(function (r) { return titulo.indexOf(r) >= 0; });
+      paginas[paginas.length - 1] = tB.concat(mov.concat(datos(PB)).sort(function (x, y) { return x - y; }));
+      if (vacia) { if (paginas.length === 2 && titulo.length && tB.length === 0) paginas[1] = titulo.slice().concat(paginas[1]); paginas.splice(paginas.length - 2, 1); }
+      else paginas[paginas.length - 2] = PA.filter(function (r) { return mov.indexOf(r) < 0; });
+    }
     return { paginas: paginas.filter(function (p) { return p.some(function (r) { return titulo.indexOf(r) < 0; }) || paginas.length === 1; }), cols: cols, ancho: ancho, escala: esc, pw: pw, ph: ph };
   }
 

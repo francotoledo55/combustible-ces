@@ -360,7 +360,7 @@ tfoot td{padding:10px;font-weight:700;background:var(--navy-50);color:var(--navy
 .fmt-note{margin:0;padding:10px 20px 14px;font-size:12.5px;color:var(--muted)}
 @media (max-width:640px){
   .fmt-h{padding:14px 14px 8px}.fmt-tabs{margin:0 14px}.fmt-acts{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr}
-  .fmt-acts .btn-pri{grid-column:1/-1;justify-content:center}.fmt-acts .btn{justify-content:center}
+  .fmt-acts .btn-pri{grid-column:1/-1;justify-content:center}.fmt-acts .btn-line:last-child:nth-child(4){grid-column:1/-1}.fmt-acts .btn{justify-content:center}
   .fmt-note{padding:8px 14px 12px}
 }
 .pasos{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -1679,7 +1679,7 @@ function fmtSeccion(k,cd,I,prevBtn){
   var off={x008:!n,x013:false,xctl:false,xdig:!nA},sin=off[t];
   var tabs=['x008','x013','xctl','xdig'].map(function(x){var d=x==='xdig'&&!nA;return '<button type="button" role="tab" id="ft-'+x+'" aria-controls="fmtBox" aria-selected="'+(x===t)+'" data-ft="'+x+'"'+(d?' disabled title="Se activa con la primera carga registrada desde la app de campo"':'')+'><b>'+FMT_T[x][0]+'</b><span>'+(x==='x008'?'Bitácora N° '+k.numero:FMT_T[x][1])+'</span></button>';}).join('');
   var dis=sin?' disabled':'';
-  var acts='<button type="button" class="btn btn-pri" data-fa="print"'+dis+'>'+ico('print')+'Imprimir o guardar PDF</button>'+
+  var acts='<button type="button" class="btn btn-pri" data-fa="pdf"'+dis+'>'+ico('download')+'Descargar PDF</button><button type="button" class="btn btn-line" data-fa="print"'+dis+'>'+ico('print')+'Imprimir</button>'+
     (t!=='xdig'?'<button type="button" class="btn btn-line" data-x="'+t+'"'+dis+'>'+ico('download')+(t==='x013'&&I.hist?'Libro completo (Excel)':t==='xctl'?'Descargar CONTROL (Excel)':'Descargar Excel')+'</button>':'')+
     '<button type="button" class="btn btn-line" data-fa="amp"'+dis+'>'+ico('eye')+(t==='xctl'?'Ver el control completo':'Ampliar')+'</button>';
   var nota={x008:'Igual al Excel: páginas de 6 filas con logo, carta horizontal.',x013:'Hoja de '+esc(k.hoja)+' del libro de créditos fiscales, en una hoja carta horizontal.',xctl:'Filas de esta bitácora en tu CONTROL COMBUSTIBLE. La descarga trae el libro completo con sus fórmulas.',xdig:'Cargas registradas en la app con foto del ticket y firma. Complementa la bitácora firmada a mano.'}[t];
@@ -1691,12 +1691,14 @@ function fmtSeccion(k,cd,I,prevBtn){
     '<div class="fmt-box" id="fmtBox" role="tabpanel" aria-labelledby="ft-'+t+'">'+(sin?'<div class="fmt-empty">'+ico('fuel')+'<b>La bitácora N° '+k.numero+' aún no tiene cargas</b><span>Se llena sola con la primera carga que registre el personal.</span>'+prevBtn+'</div>':'<iframe id="fmtF" title="'+FMT_T[t][0]+' · Bitácora N° '+k.numero+'" tabindex="-1"></iframe><div class="fmt-load" id="fmtL">Preparando el formato…</div><span class="fmt-tap" aria-hidden="true">'+ico('eye')+'Toca para ampliar</span>')+'</div>'+
     '<p class="fmt-note">'+nota+'</p></section>';
 }
+/* fuentes de la app dentro de los documentos (CONTROL y comprobante), con dirección completa para que carguen dentro del marco */
+function fuentesDoc(){var b=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');return [['Lexend','500 600','lexend-latin-600'],['Lexend','700 900','lexend-latin-700'],['Source Sans 3','400 500','source-sans-3-latin-400'],['Source Sans 3','600','source-sans-3-latin-600'],['Source Sans 3','700 900','source-sans-3-latin-700']].map(function(f){return '@font-face{font-family:"'+f[0]+'";font-weight:'+f[1]+';src:url('+b+'fonts/'+f[2]+'-normal.woff2) format("woff2")}';}).join('');}
 function htmlCtl(clave){
   var k=C.ciclo(clave,cfg().ciclo_base),c=cfg(),m=rowsCtl(),rs=m.rows.filter(function(r){return r.fecha>=k.inicio&&r.fecha<=k.fin;});
   var T={a:0,g:0,gal:0};rs.forEach(function(r){T.a+=Number(r.asignado||0);T.g+=Number(r.gastado||0);T.gal+=gal3(r.galones||0);});
   var tr=rs.map(function(r){return '<tr><td class="c">'+(r.bit||'')+'</td><td>'+(r.fecha?C.fmtFecha(r.fecha):'')+'</td><td>'+esc(r.personal||'')+'</td><td>'+esc(r.placa||'')+'</td><td class="n">'+(r.asignado?C.usd(r.asignado):'')+'</td><td class="n">'+(r.gastado!=null&&r.gastado!==''?C.usd(r.gastado):'')+'</td><td class="n">'+(r.galones!=null&&r.galones!==''?C.nf(r.galones,3):'')+'</td><td class="n">'+(r.km||'')+'</td><td>'+esc(r.tipo||'')+'</td><td>'+esc(r.estacion||'')+'</td><td class="m">'+esc(r.codigo||'')+'</td><td class="m">'+esc(r.sello||'')+'</td></tr>';}).join('');
   var base=location.href.replace(/[^/]*$/,'');
-  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>CONTROL COMBUSTIBLE · Bitácora N° '+k.numero+'</title><style>@page{size:letter landscape;margin:0.4in}@media print and (orientation:portrait){body{zoom:.75}}@media screen{html{background:#E9EEF3}body{box-sizing:border-box;width:11in;min-height:8.5in;margin:12px auto!important;padding:0.4in;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);zoom:var(--z,1)}}@media print{body{margin:0!important}}'+
+  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>CONTROL COMBUSTIBLE · Bitácora N° '+k.numero+'</title><style>'+fuentesDoc()+'@page{size:letter landscape;margin:0.4in}@media print and (orientation:portrait){body{zoom:.75}}@media screen{html{background:#E9EEF3}body{box-sizing:border-box;width:11in;min-height:8.5in;margin:12px auto!important;padding:0.4in;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);zoom:var(--z,1)}}@media print{body{margin:0!important}}'+
     'body{font:10.5px "Source Sans 3",Arial,sans-serif;color:#13202F;margin:0}header{display:flex;gap:14px;align-items:center;border-bottom:3px solid #0D2A4E;padding-bottom:8px;margin-bottom:10px}header img{height:40px}h1{font:600 16px Lexend,Arial;color:#0D2A4E;margin:0}.meta{color:#4F6072;margin:2px 0 0}'+
     'table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#0D2A4E;color:#fff;padding:5px 4px;text-align:left;font-weight:600;font-size:10px}td{border-bottom:1px solid #DCE3EA;padding:4px;vertical-align:top;overflow-wrap:anywhere}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.c{text-align:center}td.m{font:8.5px ui-monospace,Consolas,monospace;color:#3C4F63}tfoot td{font-weight:700;background:#F2F5F8;border-top:2px solid #0D2A4E}tr{page-break-inside:avoid}thead{display:table-header-group}</style></head><body>'+
     '<header><img src="'+base+'logo.png" alt=""><div><h1>CONTROL COMBUSTIBLE · Bitácora N° '+k.numero+'</h1><p class="meta">'+esc(k.hoja)+' ('+C.fmtFecha(k.inicio)+' al '+C.fmtFecha(k.fin)+') · Tarjeta '+esc(c.tarjeta||'')+' · '+rs.length+' fila'+(rs.length===1?'':'s')+'</p></div></header>'+
@@ -1714,12 +1716,39 @@ function fmtPinta(){
   if(FMT.html[firma]){pon(FMT.html[firma]);return;}
   var job;
   if(t==='x008')job=build008().then(function(x){return IMPRIMIR.preparar([{bytes:x.u,hoja:'Bitácora de control',nombre:'SCP-FOR-008',opciones:{hastaCol:'K'}}],'SCP-FOR-008 · Bitácora N° '+cd.k.numero+' · '+cd.k.hoja);}).then(function(r){return r.html;});
-  else if(t==='x013')job=build013().then(function(x){return IMPRIMIR.preparar([{bytes:x.u,hoja:hojaSCP().hoja,nombre:'SCP-FOR-013',opciones:{ajustarHoja:true}}],'SCP-FOR-013 · Bitácora N° '+cd.k.numero+' · '+cd.k.hoja);}).then(function(r){return r.html;});
+  else if(t==='x013')job=build013().then(function(x){return IMPRIMIR.preparar([{bytes:x.u,hoja:hojaSCP().hoja,nombre:'SCP-FOR-013',opciones:{ajustarHoja:true,ignorarSaltos:true}}],'SCP-FOR-013 · Bitácora N° '+cd.k.numero+' · '+cd.k.hoja);}).then(function(r){return r.html;});
   else if(t==='xctl')job=Promise.resolve(htmlCtl(clave));
   else job=htmlDig();
   job.then(function(html){FMT.html={};FMT.html[firma]=html;if($('fmtF')===f&&fmtFirma($('xCiclo').value,cycleData($('xCiclo').value))===firma)pon(html);
   }).catch(function(e){console.error(e);var L=$('fmtL');if(L){L.hidden=false;L.textContent='No se pudo preparar el formato: '+e.message;}});
 }
+/* PDF directo: cada hoja se dibuja tal como se ve en la app y se arma en Carta horizontal (no depende del diálogo de impresión del teléfono) */
+var LIB_PDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',LIB_H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+function cargaJs(u,g){if(window[g])return Promise.resolve();return new Promise(function(ok,ko){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){s.remove();ko(new Error('se necesita internet para generarlo'));};document.head.appendChild(s);});}
+function pdfArmar(d,fr){var J=window.jspdf.jsPDF,H2=window.html2canvas,pdf=new J({orientation:'landscape',unit:'in',format:'letter',compress:true}),op={scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true};
+  var hojas=d.querySelectorAll('.hoja'),p=Promise.resolve();
+  if(hojas.length){Array.prototype.forEach.call(hojas,function(h,i){p=p.then(function(){return H2(h,Object.assign({},op,{width:h.offsetWidth,height:h.offsetHeight}));}).then(function(cv){if(i)pdf.addPage('letter','landscape');pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,11,8.5);});});return p.then(function(){return pdf;});}
+  /* documento continuo (CONTROL y comprobante): ancho útil 10.2 in, cortes de página entre filas */
+  var W=Math.round(10.2*96),PH=Math.round(7.7*96);fr.style.width=W+'px';d.body.style.width=W+'px';fr.style.height=(d.documentElement.scrollHeight+20)+'px';
+  var top0=d.body.getBoundingClientRect().top,total=0,cort=[];Array.prototype.forEach.call(d.body.children,function(e){var r=e.getBoundingClientRect();if(r.height>0)total=Math.max(total,Math.ceil(r.bottom-top0));});total=Math.max(40,total+6);
+  Array.prototype.forEach.call(d.body.querySelectorAll('tr,h1,h2,h3,p,li,figure,header,section,.card,.row'),function(e){var r=e.getBoundingClientRect();if(r.height>0)cort.push(Math.round(r.bottom-top0));});
+  cort.sort(function(a,b){return a-b;});
+  return H2(d.body,Object.assign({},op,{width:W,height:total,windowWidth:W})).then(function(cv){var sc=cv.width/W,ini=0,n=0;
+    while(ini<total-2){var lim=ini+PH,fin=lim;if(lim<total){var c=cort.filter(function(y){return y>ini+PH*0.4&&y<=lim;});if(c.length)fin=c[c.length-1];}else fin=total;
+      var pc=document.createElement('canvas');pc.width=cv.width;pc.height=Math.ceil((fin-ini)*sc);var x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);x.drawImage(cv,0,Math.floor(ini*sc),cv.width,pc.height,0,0,cv.width,pc.height);
+      if(n)pdf.addPage('letter','landscape');pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0.4,0.4,10.2,(fin-ini)/96);ini=fin;n++;}
+    return pdf;});}
+function pdfDeHtml(html){return new Promise(function(ok,ko){var fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:fixed;left:-13000px;top:0;width:1056px;height:900px;border:0';
+  fr.onload=function(){var d=fr.contentDocument;try{var st=d.createElement('style');st.textContent='html,body{background:#fff!important}body{zoom:1!important;padding:0!important;gap:0!important;display:block!important;margin:0!important}.hoja{box-shadow:none!important;margin:0!important}*{letter-spacing:normal!important}';d.head.appendChild(st);}catch(e){}
+    (d.fonts?d.fonts.ready:Promise.resolve()).then(function(){return Promise.all(Array.prototype.map.call(d.images,function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r;});}));})
+      .then(function(){return pdfArmar(d,fr);}).then(function(p){fr.remove();ok(p);},function(e){fr.remove();ko(e);});};
+  fr.srcdoc=html;document.body.appendChild(fr);});}
+function fmtPdf(b){var f=$('fmtF');if(!f||!f.srcdoc)return;var old=b.innerHTML;b.disabled=true;b.innerHTML=ico('download')+'Generando PDF…';
+  var k=C.ciclo($('xCiclo').value,cfg().ciclo_base),t=FMT.tab;
+  var nom={x008:'SCP-FOR-008_Bitacora_N'+k.numero,x013:'SCP-FOR-013_Creditos_fiscales',xctl:'CONTROL_COMBUSTIBLE_Bitacora_N'+k.numero,xdig:'Comprobante_digital_Bitacora_N'+k.numero}[t]+'_'+fileName(k.hoja)+'.pdf';
+  Promise.all([cargaJs(LIB_PDF,'jspdf'),cargaJs(LIB_H2C,'html2canvas')]).then(function(){return pdfDeHtml(f.srcdoc);})
+    .then(function(pdf){dl(new Uint8Array(pdf.output('arraybuffer')),nom,'application/pdf');})
+    .catch(function(e){console.error(e);toast('No se pudo generar el PDF: '+e.message);}).then(function(){b.disabled=false;b.innerHTML=old;});}
 function fmtAmpliar(){var t=FMT.tab;if(t==='x008'||t==='x013')return imprimirFormatos([t]);if(t==='xctl')return openPV('xctl');
   var f=$('fmtF');if(!f||!f.srcdoc)return;var w=$('prnW');$('prnI').innerHTML=ico('print');$('prnX').innerHTML=ico('x');$('prnP').innerHTML=ico('print')+'Imprimir o guardar PDF';$('prnP').disabled=false;
   $('prnT').textContent=f.title;$('prnS').textContent='Carta horizontal';$('prnL').classList.remove('on');w.hidden=false;var pf=$('prnF');
@@ -1730,6 +1759,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-ft]');if(b){if(FMT.tab!==b.dataset.ft){FMT.tab=b.dataset.ft;renderExcel();var nb=$('ft-'+FMT.tab);if(nb)nb.focus();}return;}
   b=e.target.closest('[data-fa]');if(!b||b.disabled)return;
   if(b.dataset.fa==='amp')return fmtAmpliar();
+  if(b.dataset.fa==='pdf'){fmtPdf(b);return;}
   if(b.dataset.fa==='print'){var f=$('fmtF');try{f.contentWindow.focus();f.contentWindow.print();}catch(er){fmtAmpliar();}}
 });
 document.addEventListener('keydown',function(e){var b=e.target.closest&&e.target.closest('[data-ft]');if(!b||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;e.preventDefault();var o=b.dataset.ft==='x008'?'x013':'x008';FMT.tab=o;renderExcel();var nb=$('ft-'+o);if(nb)nb.focus();});
@@ -2189,7 +2219,7 @@ function imprimirFormatos(cuales){
   w.hidden=false;$('prnX').focus();
   var jobs=cuales.map(function(x){
     if(x==='x008')return build008().then(function(f){return {bytes:f.u,hoja:'Bitácora de control',nombre:nom.x008,opciones:{hastaCol:'K'}};});
-    return build013().then(function(f){return {bytes:f.u,hoja:hojaSCP().hoja,nombre:nom.x013,opciones:{ajustarHoja:true}};});
+    return build013().then(function(f){return {bytes:f.u,hoja:hojaSCP().hoja,nombre:nom.x013,opciones:{ajustarHoja:true,ignorarSaltos:true}};});
   });
   Promise.all(jobs).then(function(t){return IMPRIMIR.preparar(t,$('prnT').textContent);}).then(function(r){
     var f=$('prnF');f.onload=function(){try{var d=f.contentDocument;var fit=function(){try{var z=Math.min(1,(f.clientWidth-36)/1056);d.documentElement.style.setProperty('--z',z.toFixed(3));}catch(e){}};fit();window.removeEventListener('resize',window._prnFit||fit);window._prnFit=fit;window.addEventListener('resize',fit);
@@ -2319,7 +2349,7 @@ function htmlDig(){
   var c=cfg(), cd=cycleData($('xCiclo').value), apps=cd.cargas.filter(function(x){return x.origen==='app';});
   return Promise.all(apps.map(function(x){return C.rpc('admin_adjuntos',{p_id:S.ses.id,p_pin:S.ses.pin,p_carga:x.id}).then(function(r){return r.adjuntos||{};}).catch(function(){return {};});})).then(function(adj){
     var rows=apps.map(function(x,i){var a=adj[i];return '<tr><td>'+C.fmtFecha(x.fecha)+'<br><small>reg. '+new Date(x.created_at).toLocaleString('es-SV')+'</small>'+(x.lat!=null?'<br><small>GPS '+x.lat.toFixed(5)+', '+x.lng.toFixed(5)+'</small>':'')+'</td><td>'+esc((x.codigo_generacion||'').slice(-4))+'</td><td>'+esc(x.placa)+'<br><small>'+esc(x.equipo||vehOf(x.placa).equipo||'')+'</small></td><td>'+C.tipoBitacora(x.combustible)+'</td><td style="text-align:right">'+C.nf(x.galones,3)+'</td><td style="text-align:right">'+C.usd(x.monto)+'</td><td>'+esc(x.actividad||'')+'</td><td>'+esc(entregaTarjeta())+'</td><td>'+esc(x.personal)+(a.firma_recibe?'<br><img src="'+a.firma_recibe+'">':'')+'</td><td>'+(a.foto?'<img class="ft" src="'+a.foto+'">':'—')+'</td></tr>';}).join('');
-    return ('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante digital bitácora N° '+cd.k.numero+'</title><style>@page{size:letter landscape;margin:0.4in}@media print and (orientation:portrait){body{zoom:.75}}@media screen{html{background:#E9EEF3}body{box-sizing:border-box;width:11in;min-height:8.5in;margin:12px auto!important;padding:0.4in;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);zoom:var(--z,1)}}@media print{body{margin:0!important}}body{font:12px "Source Sans 3",Arial,sans-serif;color:#13202F;margin:24px}h1{font:600 18px Lexend,Arial;color:#0D2A4E;margin:0}header{display:flex;gap:16px;align-items:center;border-bottom:3px solid #0D2A4E;padding-bottom:10px;margin-bottom:12px}header img{height:44px}table{width:100%;border-collapse:collapse}th{background:#0D2A4E;color:#fff;padding:6px;text-align:left;font-weight:600}td{border-bottom:1px solid #DCE3EA;padding:6px;vertical-align:top}td img{max-height:46px;max-width:140px;display:block;margin-top:4px}td img.ft{max-height:90px}small{color:#5F7083}.meta{color:#4F6072;margin:2px 0 0}@media print{button{display:none}tr{page-break-inside:avoid}}</style></head><body>'+
+    return ('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante digital bitácora N° '+cd.k.numero+'</title><style>'+fuentesDoc()+'@page{size:letter landscape;margin:0.4in}@media print and (orientation:portrait){body{zoom:.75}}@media screen{html{background:#E9EEF3}body{box-sizing:border-box;width:11in;min-height:8.5in;margin:12px auto!important;padding:0.4in;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);zoom:var(--z,1)}}@media print{body{margin:0!important}}body{font:12px "Source Sans 3",Arial,sans-serif;color:#13202F;margin:24px}h1{font:600 18px Lexend,Arial;color:#0D2A4E;margin:0}header{display:flex;gap:16px;align-items:center;border-bottom:3px solid #0D2A4E;padding-bottom:10px;margin-bottom:12px}header img{height:44px}table{width:100%;border-collapse:collapse}th{background:#0D2A4E;color:#fff;padding:6px;text-align:left;font-weight:600}td{border-bottom:1px solid #DCE3EA;padding:6px;vertical-align:top}td img{max-height:46px;max-width:140px;display:block;margin-top:4px}td img.ft{max-height:90px}small{color:#5F7083}.meta{color:#4F6072;margin:2px 0 0}@media print{button{display:none}tr{page-break-inside:avoid}}</style></head><body>'+
       '<header><img src="'+location.href.replace(/[^/]*$/,'')+'logo.png"><div><h1>Comprobante digital · Bitácora de control de combustible N° '+cd.k.numero+'</h1><p class="meta">'+esc(c.proyecto)+' · '+esc(cd.k.hoja)+' ('+C.fmtFecha(cd.k.inicio)+' al '+C.fmtFecha(cd.k.fin)+') · Encargado: '+esc(c.encargado_008)+' · Complemento de SCP-FOR-008</p></div></header>'+
       '<table><thead><tr><th>Fecha</th><th>CCF (4)</th><th>Placa / equipo</th><th>Combustible</th><th>Galones</th><th>Valor</th><th>Actividad</th><th>Entrega</th><th>Recibe</th><th>Ticket</th></tr></thead><tbody>'+rows+'</tbody></table><p class="meta" style="margin-top:12px">Generado el '+new Date().toLocaleString('es-SV')+' desde el panel de combustible CES. Solo incluye cargas registradas en la app.</p></body></html>');
   });
