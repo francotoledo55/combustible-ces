@@ -103,6 +103,9 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 .msg.bad{background:var(--bad-50);color:var(--bad)}.msg.ok{background:var(--ok-50);color:var(--ok)}.msg.warn{background:var(--warn-50);color:#6B4A05}
 .msg.info{background:#EEF6FC;color:var(--ink)}
 .msg.info svg{color:var(--cyan-600)}
+.msg button.tlink{background:none;border:0;font:inherit;font-weight:600;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:2px}
+.s4av{margin:0 0 12px}
+.cfx-l .req{font-weight:500;color:var(--bad)}
 .xwhy .btn{margin-top:6px}
 
 /* shell */
@@ -887,6 +890,7 @@ body{background:
 
     <!-- RESUMEN -->
     <section class="view" id="v-resumen">
+      <div id="solAlert"></div>
       <div id="pushBan"></div>
       <div id="nextBox"></div>
       <div id="bkWarn"></div>
@@ -1285,7 +1289,7 @@ function renderResumen(){renderBkWarn();
     '<div class="big num">'+C.usd(A.saldo)+'</div><span class="sem '+A.estado+'"><span class="dot"></span>'+est+'</span>'+
     '<div class="note">Al ritmo de <b>'+C.usd(A.diario)+'/día</b> (promedio de '+A.ventana+' días, '+C.fmtCorta(A.ventanaIni)+' a '+C.fmtCorta(A.ventanaFin)+') el saldo alcanza <b>~'+(dias===null?'—':dias)+' días</b>, hasta el <b>'+(A.agota?C.fmtFecha(A.agota):'—')+'</b>.'+
     (A.datosAtrasados?'<br><span style="color:#F5D48A">La última carga registrada es del '+C.fmtFecha(A.ultima)+': el saldo no incluye consumos posteriores.</span>':'')+'</div>'+
-    '<div class="hacts">'+(solPend()?'<button class="btn btn-gold" data-sa="'+solPend().id+'">'+ico('check')+'Recarga solicitada · marcar acreditada</button>':'<button class="btn btn-gold" id="hSol">'+ico('send')+'Solicitar recarga</button>')+
+    '<div class="hacts">'+(solPend()?'<button class="btn btn-gold" data-sa="'+solPend().id+'">'+ico('check')+'Recarga solicitada · marcar acreditada</button>':'<button class="btn '+(A.estado==='verde'?'btn-line':'btn-gold')+'" id="hSol">'+ico('send')+'Solicitar recarga</button>')+
     '<button class="btn btn-line" id="hRec">'+ico('plus')+'Registrar recarga</button></div></div>'+
     '<div class="figs">'+
       '<div class="fig"><div class="fl">Ciclo actual ('+C.fmtCorta(A.ciclo.inicio)+' – '+C.fmtCorta(A.ciclo.fin)+')</div><div class="fv">'+A.diasAl20+' <small style="font-size:14px;color:#B5C8DA">días al cierre</small></div><div class="fs">Bitácora N° '+A.ciclo.numero+' · hoja '+esc(A.ciclo.hoja)+'</div></div>'+
@@ -1295,6 +1299,7 @@ function renderResumen(){renderBkWarn();
       '<div class="tank"><div class="tank-top"><span>El saldo cubre <b>'+C.nf(Math.min(cover,9.99)*100,0)+'%</b> de lo necesario hasta el cierre del ciclo</span><span><b>'+C.usd(A.saldo)+'</b> de '+C.usd(A.necesarioCiclo,0)+'</span></div>'+
       '<div class="tank-bar" role="meter" aria-label="Cobertura del saldo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="tank-fill'+(cover<.6?' low':'')+(S._tankShown?'':' reveal')+'" style="width:'+pct+'%"></div><div class="tank-tick" style="left:calc(100% - 2px)"></div></div><div class="tank-scale"><span>$0</span><span>Necesario al día 19</span></div></div>'+
     '</div>';
+  var sa=$('solAlert');if(sa)sa.innerHTML=A.estado==='rojo'&&!solPend()?'<div class="msg bad" role="alert">'+ico('alert')+'<span><b>Saldo crítico:</b> '+(A.saldo<=0?'la tarjeta no tiene saldo.':'alcanza hasta el '+(A.agota?C.fmtFecha(A.agota):'—')+'.')+' <button type="button" class="tlink" data-nsol="1">Solicita la recarga</button></span></div>':'';
   $('hRec').onclick=function(){recModal();};if($('hSol'))$('hSol').onclick=function(){solModal();};renderNext();
   // KPIs ciclo actual vs anterior
   var cyc=A.ciclos, cur=cyc.find(function(x){return x.ciclo.clave===A.ciclo.clave;})||{gasto:0,galones:0,n:0,recargas:0};
@@ -1532,7 +1537,7 @@ function estNuevaModal(e){var sug=parecida(e.nombre),n=S.d.cargas.filter(functio
 function solPend(){return (S.d.solicitudes||[]).find(function(x){return x.estado==='solicitada';})||null;}
 function diasDesde(iso){return Math.max(0,C.diffDays?C.diffDays(String(iso).slice(0,10),C.hoyISO()):Math.round((new Date(C.hoyISO())-new Date(String(iso).slice(0,10)))/864e5));}
 function renderSol(){var l=(S.d.solicitudes||[]).slice(0,8),sp=solPend();
-  $('btnSol').hidden=!!sp;
+  $('btnSol').hidden=!!sp;var est=C.analisis(S.d).estado;$('btnSol').className='btn '+(est==='verde'?'btn-line':'btn-pri');
   $('solBox').innerHTML=!l.length?'':'<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Solicitudes de recarga</h3><div class="tscroll"><table><thead><tr><th>N°</th><th>Solicitada</th><th class="r">Monto</th><th>Estado</th><th>Nota</th><th>Acciones</th></tr></thead><tbody>'+
     l.map(function(x){var d=diasDesde(x.fecha);return '<tr><td class="num">'+(x.numero?'<b>'+String(x.numero).padStart(3,'0')+'</b>':'—')+'</td><td>'+C.fmtFecha(x.fecha)+'<br><span style="color:var(--muted);font-size:12.5px">'+esc(x.solicitado_por||'')+'</span></td><td class="r num"><b>'+C.usd(x.monto)+'</b></td><td>'+
       (x.estado==='solicitada'?'<span class="badge b-warn">Solicitada · hace '+d+' día'+(d===1?'':'s')+'</span>':x.estado==='acreditada'?'<span class="badge b-ok">Acreditada</span>':'<span class="badge b-neu">Cancelada</span>')+'</td><td>'+esc(x.nota||'')+'</td><td>'+
@@ -1552,7 +1557,7 @@ function sol014Descargar(x,tipo,btn){var old=btn&&btn.innerHTML;if(btn){btn.disa
     return Promise.all([cargaJs(LIB_PDF,'jspdf'),cargaJs(LIB_H2C,'html2canvas')]).then(function(){return IMPRIMIR.preparar([{bytes:u,hoja:'SOLICITUD',nombre:'SCP-FOR-014',opciones:{ajustarHoja:true}}],'SCP-FOR-014 · Solicitud N° '+String(x.numero||'').padStart(3,'0'));})
       .then(function(r){return pdfDeHtml(r.html);}).then(function(pdf){dl(new Uint8Array(pdf.output('arraybuffer')),sol014Nombre(x,'pdf'),'application/pdf');});});
   return job.catch(function(e){console.error(e);toast('No se pudo generar la SCP-FOR-014: '+e.message);}).then(function(){if(btn){btn.disabled=false;btn.innerHTML=old;}});}
-function solModal(){var A=C.analisis(S.d),c=cfg(),sug=Math.max(0,Math.round(A.sugerida||0)),pp=precioProm(),hoy=C.hoyISO(),anio=+hoy.slice(0,4),num=solNumSig(anio);
+function solModal(){var A=C.analisis(S.d),anticipada=A.estado==='verde',c=cfg(),sug=Math.max(0,Math.round(A.sugerida||0)),pp=precioProm(),hoy=C.hoyISO(),anio=+hoy.slice(0,4),num=solNumSig(anio);
   var vs=(S.d.vehiculos||[]).filter(function(v){return v.activo!==false;}),prev=(S.d.solicitudes||[]).find(function(x){return x.detalle&&x.detalle.filas&&x.detalle.filas.length;});
   var sel=prev?prev.detalle.filas.map(function(f){return f.placa;}):['P 9181-D','P 9181-A','P 9180-E'];
   sel=sel.filter(function(p){return vs.some(function(v){return v.placa===p;});});if(!sel.length)sel=vs.filter(function(v){return /DIESEL/i.test(v.combustible);}).slice(0,3).map(function(v){return v.placa;});
@@ -1561,6 +1566,7 @@ function solModal(){var A=C.analisis(S.d),c=cfg(),sug=Math.max(0,Math.round(A.su
     '<label class="s4g"><span class="sr">Galones de '+esc(v.placa)+'</span><span class="cfx-u"><input type="number" min="0" step="1" inputmode="decimal" value="'+galIni+'"><b>gal</b></span></label><b class="s4t num"></b></div>';}).join('');
   openM('<h3 id="mT">Solicitar recarga</h3><p class="sub">Se registra la solicitud y se genera la <b>SCP-FOR-014</b> con el formato original.</p>'+
     '<div class="s4h"><div><span>N° de solicitud</span><b>'+String(num).padStart(3,'0')+' · '+anio+'</b></div><div><span>Saldo actual</span><b>'+C.usd(A.saldo)+'</b></div><div><span>Recarga sugerida</span><b>'+C.usd(sug,0)+'</b></div></div>'+
+    (anticipada?'<div class="msg info s4av">'+ico('cal')+'<span>El saldo alcanza hasta el <b>'+(A.agota?C.fmtFecha(A.agota):'—')+'</b>'+(isFinite(A.autonomia)?' (~'+Math.floor(A.autonomia)+' días)':'')+'. Todavía no es necesario recargar; si la solicitas ahora, escribe el motivo.</span></div>':'')+
     '<form id="mf"><div class="s4p">'+
       '<label class="cfx"><span class="cfx-l">Fecha de solicitud</span><input name="fecha" type="date" value="'+hoy+'" required></label>'+
       '<label class="cfx"><span class="cfx-l">Precio por galón</span><span class="cfx-u"><b class="pre">$</b><input name="precio" type="number" step="0.01" min="0.01" value="'+(pp.precio||'')+'" required></span><small>Promedio real de los tickets de los últimos '+pp.dias+' días.</small></label>'+
@@ -1568,7 +1574,7 @@ function solModal(){var A=C.analisis(S.d),c=cfg(),sug=Math.max(0,Math.round(A.su
       '<label class="cfx"><span class="cfx-l">Actividad a realizar</span><input name="actividad" value="VISITAS A PROYECTOS" required></label></div>'+
     '<div class="s4l" role="group" aria-label="Vehículos de la solicitud">'+filas+'</div>'+
     '<div class="s4tot"><span id="s4n"></span><b class="num" id="s4T"></b></div>'+
-    '<label class="cfx"><span class="cfx-l">Nota (opcional)</span><input name="nota" placeholder="Ej. Recarga ciclo enero"></label><p class="fe-err" id="s4E" aria-live="polite"></p>'+
+    (anticipada?'<label class="cfx"><span class="cfx-l">Motivo de la recarga anticipada <span class="req">(obligatorio)</span></span><input name="nota" required minlength="5" maxlength="200" placeholder="Ej. Gira extra a proyectos de San Miguel"></label>':'<label class="cfx"><span class="cfx-l">Nota (opcional)</span><input name="nota" placeholder="Ej. Recarga ciclo enero"></label>')+'<p class="fe-err" id="s4E" aria-live="polite"></p>'+
     '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button class="btn btn-pri" id="s4Ok">'+ico('send')+'Registrar y generar SCP-FOR-014</button></div></form>');
   var F=$('mf');
   function filasSel(){var pr=Number(F.precio.value)||0,act=F.actividad.value.trim();return Array.prototype.filter.call(F.querySelectorAll('.s4r'),function(r){return r.querySelector('[type=checkbox]').checked;}).map(function(r){var v=vs.find(function(x){return x.placa===r.dataset.p;});
@@ -1582,12 +1588,13 @@ function solModal(){var A=C.analisis(S.d),c=cfg(),sug=Math.max(0,Math.round(A.su
     if(!fl.length){$('s4E').textContent='Selecciona al menos un vehículo.';return;}
     if(fl.some(function(f){return !(f.galones>0);})){$('s4E').textContent='Indica los galones de cada vehículo seleccionado.';return;}
     if(!(tot>0)){$('s4E').textContent='El total debe ser mayor que cero.';return;}
+    var nota=F.nota.value.trim();if(anticipada){if(nota.length<5){$('s4E').textContent='Escribe el motivo de la recarga anticipada.';F.nota.focus();return;}nota='Recarga anticipada: '+nota;}
     b.disabled=true;b.textContent='Registrando…';
     var det={formato:'SCP-FOR-014',proyecto:c.proyecto||'',ubicacion:c.ubicacion||'',tarjeta:c.tarjeta||'',solicitante:c.encargado_008||c.encargado_013||'',filas:fl};
-    C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'crear',f:{monto:Math.round(tot*100)/100,fecha:F.fecha.value,nota:F.nota.value,detalle:det}}).then(function(r){
+    C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'crear',f:{monto:Math.round(tot*100)/100,fecha:F.fecha.value,nota:nota,detalle:det}}).then(function(r){
       if(!r.ok){b.disabled=false;b.innerHTML=ico('send')+'Registrar y generar SCP-FOR-014';$('s4E').textContent=r.error;return;}
       var x={id:r.id,numero:r.numero,anio:r.anio,fecha:F.fecha.value,monto:tot,detalle:det,estado:'solicitada'};
-      var wa=c.whatsapp?String(c.whatsapp).replace(/\D/g,''):'',msg=encodeURIComponent('Control de combustible CES — '+C.fmtFecha(x.fecha)+'\nSolicitud de combustible SCP-FOR-014 N° '+String(r.numero).padStart(3,'0')+' por '+C.usd(tot)+' ('+fl.length+' vehículo'+(fl.length===1?'':'s')+').\nSaldo actual: '+C.usd(A.saldo)+'.'+(F.nota.value?'\n'+F.nota.value:''));
+      var wa=c.whatsapp?String(c.whatsapp).replace(/\D/g,''):'',msg=encodeURIComponent('Control de combustible CES — '+C.fmtFecha(x.fecha)+'\nSolicitud de combustible SCP-FOR-014 N° '+String(r.numero).padStart(3,'0')+' por '+C.usd(tot)+' ('+fl.length+' vehículo'+(fl.length===1?'':'s')+').\nSaldo actual: '+C.usd(A.saldo)+'.'+(nota?'\n'+nota:''));
       openM('<h3 id="mT">Solicitud N° '+String(r.numero).padStart(3,'0')+' registrada</h3><p class="sub">Recarga de <b>'+C.usd(tot)+'</b>. Descarga la SCP-FOR-014 para firmarla y enviarla. Aparecerá en el Resumen hasta que la marques como acreditada.</p>'+
         '<div class="s4d"><button type="button" class="btn btn-pri" id="s4Pdf">'+ico('download')+'Descargar PDF</button><button type="button" class="btn btn-line" id="s4Xls">'+ico('excel')+'Descargar Excel</button>'+(wa?'<a class="btn btn-line" id="mWa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+msg+'">'+ico('send')+'Avisar por WhatsApp</a>':'')+'</div>'+
         '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cerrar</button></div>');
