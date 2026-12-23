@@ -1832,19 +1832,22 @@ function fmtPinta(){
 /* PDF directo: cada hoja se dibuja tal como se ve en la app y se arma en Carta horizontal (no depende del diálogo de impresión del teléfono) */
 var LIB_PDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',LIB_H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
 function cargaJs(u,g){if(window[g])return Promise.resolve();return new Promise(function(ok,ko){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){s.remove();ko(new Error('se necesita internet para generarlo'));};document.head.appendChild(s);});}
-function pdfArmar(d,fr){var J=window.jspdf.jsPDF,H2=window.html2canvas,pdf=new J({orientation:'landscape',unit:'in',format:'letter',compress:true}),op={scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true};
+/* PDF nítido: cada página se dibuja a 300 ppp y se guarda como PNG (sin pérdida: el texto no se emborrona).
+   Los documentos continuos se dibujan página por página para no crear un lienzo enorme (límite de memoria en iPhone). */
+var PDF_PPP=300,PDF_FMT='PNG';
+function pdfImg(pdf,cv,x,y,w,h){if(PDF_FMT==='PNG')pdf.addImage(cv,'PNG',x,y,w,h,undefined,'FAST');else pdf.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',x,y,w,h);}
+function pdfArmar(d,fr){var J=window.jspdf.jsPDF,H2=window.html2canvas,pdf=new J({orientation:'landscape',unit:'in',format:'letter',compress:true}),op={scale:PDF_PPP/96,backgroundColor:'#ffffff',logging:false,useCORS:true};
   var hojas=d.querySelectorAll('.hoja'),p=Promise.resolve();
-  if(hojas.length){Array.prototype.forEach.call(hojas,function(h,i){p=p.then(function(){return H2(h,Object.assign({},op,{width:h.offsetWidth,height:h.offsetHeight}));}).then(function(cv){if(i)pdf.addPage('letter','landscape');pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,11,8.5);});});return p.then(function(){return pdf;});}
+  if(hojas.length){Array.prototype.forEach.call(hojas,function(h,i){p=p.then(function(){return H2(h,Object.assign({},op,{width:h.offsetWidth,height:h.offsetHeight}));}).then(function(cv){if(i)pdf.addPage('letter','landscape');pdfImg(pdf,cv,0,0,11,8.5);cv.width=cv.height=0;});});return p.then(function(){return pdf;});}
   /* documento continuo (CONTROL y comprobante): ancho útil 10.2 in, cortes de página entre filas */
   var W=Math.round(10.2*96),PH=Math.round(7.7*96);fr.style.width=W+'px';d.body.style.width=W+'px';fr.style.height=(d.documentElement.scrollHeight+20)+'px';
   var top0=d.body.getBoundingClientRect().top,total=0,cort=[];Array.prototype.forEach.call(d.body.children,function(e){var r=e.getBoundingClientRect();if(r.height>0)total=Math.max(total,Math.ceil(r.bottom-top0));});total=Math.max(40,total+6);
   Array.prototype.forEach.call(d.body.querySelectorAll('tr,h1,h2,h3,p,li,figure,header,section,.card,.row'),function(e){var r=e.getBoundingClientRect();if(r.height>0)cort.push(Math.round(r.bottom-top0));});
   cort.sort(function(a,b){return a-b;});
-  return H2(d.body,Object.assign({},op,{width:W,height:total,windowWidth:W})).then(function(cv){var sc=cv.width/W,ini=0,n=0;
-    while(ini<total-2){var lim=ini+PH,fin=lim;if(lim<total){var c=cort.filter(function(y){return y>ini+PH*0.4&&y<=lim;});if(c.length)fin=c[c.length-1];}else fin=total;
-      var pc=document.createElement('canvas');pc.width=cv.width;pc.height=Math.ceil((fin-ini)*sc);var x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);x.drawImage(cv,0,Math.floor(ini*sc),cv.width,pc.height,0,0,cv.width,pc.height);
-      if(n)pdf.addPage('letter','landscape');pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0.4,0.4,10.2,(fin-ini)/96);ini=fin;n++;}
-    return pdf;});}
+  var pags=[],ini=0;while(ini<total-2){var lim=ini+PH,fin=lim;if(lim<total){var c=cort.filter(function(y){return y>ini+PH*0.4&&y<=lim;});if(c.length)fin=c[c.length-1];}else fin=total;pags.push([ini,fin]);ini=fin;}
+  pags.forEach(function(g,n){p=p.then(function(){return H2(d.body,Object.assign({},op,{x:0,y:g[0],width:W,height:g[1]-g[0],windowWidth:W,windowHeight:Math.max(900,total)}));})
+    .then(function(cv){if(n)pdf.addPage('letter','landscape');pdfImg(pdf,cv,0.4,0.4,10.2,(g[1]-g[0])/96);cv.width=cv.height=0;});});
+  return p.then(function(){return pdf;});}
 function pdfDeHtml(html){return new Promise(function(ok,ko){var fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:fixed;left:-13000px;top:0;width:1056px;height:900px;border:0';
   fr.onload=function(){var d=fr.contentDocument;try{var st=d.createElement('style');st.textContent='html,body{background:#fff!important}body{zoom:1!important;padding:0!important;gap:0!important;display:block!important;margin:0!important}.hoja{box-shadow:none!important;margin:0!important}*{letter-spacing:normal!important}';d.head.appendChild(st);}catch(e){}
     (d.fonts?d.fonts.ready:Promise.resolve()).then(function(){return Promise.all(Array.prototype.map.call(d.images,function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r;});}));})
