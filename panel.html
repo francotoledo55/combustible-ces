@@ -312,6 +312,10 @@ main{padding:22px 30px 48px;max-width:1480px}
 .tank-tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff}
 .tank-scale{display:flex;justify-content:space-between;font-size:12px;color:#93AAC1;margin-top:6px}
 .hacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.racts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.racts .tlink{border:0;background:none;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:10px 4px;margin:-10px -4px}
+.hacts .racts .tlink{color:#BFE6FA}
+.rdq{margin:0 0 12px}
 .hacts .btn-line{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}
 
 .kpi{display:flex;flex-direction:column;gap:6px}
@@ -946,7 +950,7 @@ body{background:
 
     <!-- RECARGAS -->
     <section class="view" id="v-recargas">
-      <div class="toolbar"><span style="color:var(--muted)">Pide la recarga aquí y márcala como acreditada cuando el banco deposite: así el saldo siempre está al día.</span><span class="sp"></span><button class="btn btn-line" id="btnNewRec"></button><button class="btn btn-pri" id="btnSol"></button></div>
+      <div class="toolbar"><span style="color:var(--muted)">Pide la recarga aquí y márcala como acreditada cuando el banco deposite: así el saldo siempre está al día.</span><span class="sp"></span><div id="recActs"></div></div>
       <div id="solBox"></div>
       <div class="tscroll"><table><thead><tr><th>Fecha</th><th>Ciclo</th><th class="r">Monto</th><th>Observación</th><th>Origen</th><th>Acciones</th></tr></thead><tbody id="tRec"></tbody><tfoot id="tfRec"></tfoot></table></div>
     </section>
@@ -1100,9 +1104,7 @@ function boot(){
   $('btnRef').innerHTML=ico('refresh');$('btnRef').onclick=function(){var b=this;if(b.getAttribute('aria-busy')==='true')return;b.setAttribute('aria-busy','true');var fin=function(){setTimeout(function(){b.removeAttribute('aria-busy');},300);};Promise.resolve(reload()).then(fin,fin);};
   usuario();
   if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});setTimeout(pushBanner,600);
-  $('btnNewRec').innerHTML=ico('plus')+'Registrar recarga';$('btnNewRec').onclick=function(){recModal();};
   $('btnImp').innerHTML=ico('excel')+'<span class="bl">Importar Excel</span>';$('btnImp').setAttribute('aria-label','Importar Excel');$('btnImp').title='Importar Excel';if(innerWidth<=640)$('fQ').placeholder='Buscar…';$('btnImp').onclick=function(){impModal();};
-  $('btnSol').innerHTML=ico('send')+'Solicitar recarga';$('btnSol').onclick=function(){solModal();};
   ['btnNewVeh','btnNewPer','btnNewEst'].forEach(function(b){$(b).innerHTML=ico('plus')+'Agregar';});
   $('btnNewVeh').onclick=function(){vehModal({});};$('btnNewPer').onclick=function(){perModal({});};$('btnNewEst').onclick=function(){estModal({});};
   var h=(location.hash||'').slice(1);go(co?'verificacion':PAGES[h]?h:'resumen');renderAll();navIniciar();
@@ -1289,18 +1291,17 @@ function renderResumen(){renderBkWarn();
     '<div class="big num">'+C.usd(A.saldo)+'</div><span class="sem '+A.estado+'"><span class="dot"></span>'+est+'</span>'+
     '<div class="note">Al ritmo de <b>'+C.usd(A.diario)+'/día</b> (promedio de '+A.ventana+' días, '+C.fmtCorta(A.ventanaIni)+' a '+C.fmtCorta(A.ventanaFin)+') el saldo alcanza <b>~'+(dias===null?'—':dias)+' días</b>, hasta el <b>'+(A.agota?C.fmtFecha(A.agota):'—')+'</b>.'+
     (A.datosAtrasados?'<br><span style="color:#F5D48A">La última carga registrada es del '+C.fmtFecha(A.ultima)+': el saldo no incluye consumos posteriores.</span>':'')+'</div>'+
-    '<div class="hacts">'+(solPend()?'<button class="btn btn-gold" data-sa="'+solPend().id+'">'+ico('check')+'Recarga solicitada · marcar acreditada</button>':'<button class="btn '+(A.estado==='verde'?'btn-line':'btn-gold')+'" id="hSol">'+ico('send')+'Solicitar recarga</button>')+
-    '<button class="btn btn-line" id="hRec">'+ico('plus')+'Registrar recarga</button></div></div>'+
+    '<div class="hacts">'+recAcciones('hSol')+'</div></div>'+
     '<div class="figs">'+
       '<div class="fig"><div class="fl">Ciclo actual ('+C.fmtCorta(A.ciclo.inicio)+' – '+C.fmtCorta(A.ciclo.fin)+')</div><div class="fv">'+A.diasAl20+' <small style="font-size:14px;color:#B5C8DA">días al cierre</small></div><div class="fs">Bitácora N° '+A.ciclo.numero+' · hoja '+esc(A.ciclo.hoja)+'</div></div>'+
       '<div class="fig"><div class="fl">Necesario hasta el cierre del ciclo</div><div class="fv">'+C.usd(A.necesarioCiclo,0)+'</div><div class="fs">'+(A.saldo>=A.necesarioCiclo?'El saldo actual alcanza':'Faltan '+C.usd(A.necesarioCiclo-A.saldo,0))+'</div></div>'+
-      '<div class="fig gold"><div class="fl">Recarga sugerida</div><div class="fv">'+C.usd(A.sugerida,0)+'</div><div class="fs">Cubre hasta el '+C.fmtFecha(C.addDays(A.ciclo.fin,30))+' + '+Math.round(A.reserva*100)+'% de reserva, menos el saldo</div></div>'+
+      '<div class="fig gold"><div class="fl">'+(A.estado==='verde'?'Próxima recarga estimada':'Recarga sugerida')+'</div><div class="fv">'+C.usd(A.sugerida,0)+'</div><div class="fs">'+(A.estado==='verde'?'Todavía no hace falta. ':'')+'Cubre hasta el '+C.fmtFecha(C.addDays(A.ciclo.fin,30))+' + '+Math.round(A.reserva*100)+'% de reserva, menos el saldo</div></div>'+
       '<div class="fig"><div class="fl">Fecha límite para recargar</div><div class="fv">'+(A.agota?C.fmtCorta(C.addDays(A.agota,-Number(c.alerta_dias_rojo||5))):'—')+'</div><div class="fs">'+(c.alerta_dias_rojo||5)+' días antes de agotar el saldo</div></div>'+
       '<div class="tank"><div class="tank-top"><span>El saldo cubre <b>'+C.nf(Math.min(cover,9.99)*100,0)+'%</b> de lo necesario hasta el cierre del ciclo</span><span><b>'+C.usd(A.saldo)+'</b> de '+C.usd(A.necesarioCiclo,0)+'</span></div>'+
       '<div class="tank-bar" role="meter" aria-label="Cobertura del saldo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="tank-fill'+(cover<.6?' low':'')+(S._tankShown?'':' reveal')+'" style="width:'+pct+'%"></div><div class="tank-tick" style="left:calc(100% - 2px)"></div></div><div class="tank-scale"><span>$0</span><span>Necesario al día 19</span></div></div>'+
     '</div>';
   var sa=$('solAlert');if(sa)sa.innerHTML=A.estado==='rojo'&&!solPend()?'<div class="msg bad" role="alert">'+ico('alert')+'<span><b>Saldo crítico:</b> '+(A.saldo<=0?'la tarjeta no tiene saldo.':'alcanza hasta el '+(A.agota?C.fmtFecha(A.agota):'—')+'.')+' <button type="button" class="tlink" data-nsol="1">Solicita la recarga</button></span></div>':'';
-  $('hRec').onclick=function(){recModal();};if($('hSol'))$('hSol').onclick=function(){solModal();};renderNext();
+  renderNext();
   // KPIs ciclo actual vs anterior
   var cyc=A.ciclos, cur=cyc.find(function(x){return x.ciclo.clave===A.ciclo.clave;})||{gasto:0,galones:0,n:0,recargas:0};
   var prevK=C.ciclo(C.addDays(A.ciclo.inicio,-1),c.ciclo_base).clave, prev=cyc.find(function(x){return x.ciclo.clave===prevK;})||{gasto:0,galones:0,n:0};
@@ -1317,7 +1318,7 @@ function renderResumen(){renderBkWarn();
   var rc=recientes(7);$('rcN').textContent=rc.length?rc.length+' en los últimos 7 días · ':'';$('rcN').innerHTML+='<a href="#cambios" class="tlink">Ver historial completo</a>';
   $('rcBox').innerHTML=rc.length?'<table><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Carga</th><th>Acción</th><th>Qué cambió</th><th>Motivo</th></tr></thead><tbody>'+rc.slice(0,5).map(function(x){return '<tr><td>'+dt(x.fecha_hora)+'</td><td>'+esc(x.usuario||'Sistema')+(x.origen==='campo'?' <span class="badge b-app">Teléfono</span>':'')+'</td><td>'+esc(x.resumen||'')+'</td><td>'+accBadge(x.accion)+'</td><td class="chg">'+chgHtml(x.cambios)+'</td><td class="wrap">'+esc(x.motivo||'—')+'</td></tr>';}).join('')+'</tbody></table>':'<div class="empty">Sin correcciones en los últimos 7 días.</div>';
   var at=audit().filter(function(x){return x.t!=='info';}).slice(0,6);
-  $('atN').textContent=at.length?at.length+' de '+audit().filter(function(x){return x.t!=='info';}).length:'';
+  $('atN').textContent=at.length?'Los '+at.length+' más recientes de '+audit().filter(function(x){return x.t!=='info';}).length+' en todo el historial':'';
   $('atList').innerHTML=at.length?at.map(auditItem).join(''):'<div class="card empty">Sin pendientes. Todo listo para entregar.</div>';
   if(!S._tankT)S._tankT=setTimeout(function(){S._tankShown=true;},800);
 }
@@ -1535,9 +1536,15 @@ function estNuevaModal(e){var sug=parecida(e.nombre),n=S.d.cargas.filter(functio
 
 /* ---------- RECARGAS ---------- */
 function solPend(){return (S.d.solicitudes||[]).find(function(x){return x.estado==='solicitada';})||null;}
+/* acciones de recarga: las mismas, en el mismo orden y estilo, en Resumen y en Recargas.
+   Paso 1 Solicitar → paso 2 Marcar acreditada; el depósito sin solicitud es la excepción. */
+function recAcciones(idSol){var sp=solPend(),A=C.analisis(S.d);
+  var p=sp?'<button type="button" class="btn btn-pri" data-sa="'+sp.id+'">'+ico('check')+'Marcar acreditada'+(sp.numero?' · N° '+String(sp.numero).padStart(3,'0'):'')+' ('+C.usd(sp.monto)+')</button>'
+          :'<button type="button" class="btn '+(A.estado==='verde'?'btn-line':'btn-pri')+'" id="'+idSol+'" data-nsol="1">'+ico('send')+'Solicitar recarga</button>';
+  return '<div class="racts">'+p+'<button type="button" class="tlink" data-recd="1">Registrar depósito sin solicitud</button></div>';}
 function diasDesde(iso){return Math.max(0,C.diffDays?C.diffDays(String(iso).slice(0,10),C.hoyISO()):Math.round((new Date(C.hoyISO())-new Date(String(iso).slice(0,10)))/864e5));}
 function renderSol(){var l=(S.d.solicitudes||[]).slice(0,8),sp=solPend();
-  $('btnSol').hidden=!!sp;var est=C.analisis(S.d).estado;$('btnSol').className='btn '+(est==='verde'?'btn-line':'btn-pri');
+  $('recActs').innerHTML=recAcciones('btnSol');
   $('solBox').innerHTML=!l.length?'':'<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Solicitudes de recarga</h3><div class="tscroll"><table><thead><tr><th>N°</th><th>Solicitada</th><th class="r">Monto</th><th>Estado</th><th>Nota</th><th>Acciones</th></tr></thead><tbody>'+
     l.map(function(x){var d=diasDesde(x.fecha);return '<tr><td class="num">'+(x.numero?'<b>'+String(x.numero).padStart(3,'0')+'</b>':'—')+'</td><td>'+C.fmtFecha(x.fecha)+'<br><span style="color:var(--muted);font-size:12.5px">'+esc(x.solicitado_por||'')+'</span></td><td class="r num"><b>'+C.usd(x.monto)+'</b></td><td>'+
       (x.estado==='solicitada'?'<span class="badge b-warn">Solicitada · hace '+d+' día'+(d===1?'':'s')+'</span>':x.estado==='acreditada'?'<span class="badge b-ok">Acreditada</span>':'<span class="badge b-neu">Cancelada</span>')+'</td><td>'+esc(x.nota||'')+'</td><td>'+
@@ -1607,19 +1614,24 @@ function acredModal(x){
   $('mC').onclick=closeM;
   $('mf').onsubmit=function(e){e.preventDefault();var o=formObj(e.target),b=e.target.querySelector('.btn-pri');b.disabled=true;
     C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'acreditar',f:{id:x.id,fecha:o.fecha,monto:Number(o.monto),observacion:o.observacion}}).then(function(r){b.disabled=false;if(!r.ok)return toast(r.error);closeM();toast('Recarga acreditada: el saldo se actualizó');reload(true);}).catch(function(er){b.disabled=false;toast(er.message);});};}
-document.addEventListener('click',function(e){var b4=e.target.closest('[data-s4]');if(b4){var x4=(S.d.solicitudes||[]).find(function(y){return y.id===b4.dataset.id;});if(x4)sol014Descargar(x4,b4.dataset.s4,b4);return;}var b=e.target.closest('[data-sa],[data-sc]');if(!b)return;var x=(S.d.solicitudes||[]).find(function(y){return y.id===(b.dataset.sa||b.dataset.sc);});if(!x)return;
+document.addEventListener('click',function(e){if(e.target.closest('[data-recd]'))return recModal();var b4=e.target.closest('[data-s4]');if(b4){var x4=(S.d.solicitudes||[]).find(function(y){return y.id===b4.dataset.id;});if(x4)sol014Descargar(x4,b4.dataset.s4,b4);return;}var b=e.target.closest('[data-sa],[data-sc]');if(!b)return;var x=(S.d.solicitudes||[]).find(function(y){return y.id===(b.dataset.sa||b.dataset.sc);});if(!x)return;
   if(b.dataset.sa)return acredModal(x);
   confirmM('¿Cancelar la solicitud de '+C.usd(x.monto)+'?','La solicitud queda en el registro como cancelada. No cambia el saldo.','Cancelar solicitud',function(){C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'cancelar',f:{id:x.id,motivo:($('mMot')||{}).value||''}}).then(function(r){if(!r.ok)return toast(r.error);closeM();toast('Solicitud cancelada');reload(true);});},true);});
 function renderRec(){renderSol();
   var l=S.d.recargas.slice().reverse(), c=cfg();
-  $('tRec').innerHTML=l.map(function(r){var k=C.ciclo(r.fecha,c.ciclo_base);return '<tr><td>'+C.fmtFecha(r.fecha)+'</td><td>'+esc(k.hoja)+' · N° '+k.numero+'</td><td class="r num"><b>'+C.usd(r.monto)+'</b></td><td>'+esc(r.observacion||'')+'</td><td>'+(r.origen==='historico'||r.origen==='excel'?'<span class="badge b-neu">Excel</span>':'<span class="badge b-app">Panel</span>')+'</td><td><div class="acts-cell"><button class="ibtn" data-er="'+r.id+'" aria-label="Editar recarga">'+ico('edit')+'</button><button class="ibtn" data-dr="'+r.id+'" aria-label="Eliminar recarga">'+ico('trash')+'</button></div></td></tr>';}).join('')||'<tr><td colspan="6" class="empty">Sin recargas</td></tr>';
+  var solDe={};(S.d.solicitudes||[]).forEach(function(x){if(x.recarga_id)solDe[x.recarga_id]=x;});
+  $('tRec').innerHTML=l.map(function(r){var k=C.ciclo(r.fecha,c.ciclo_base),so=solDe[r.id];return '<tr><td>'+C.fmtFecha(r.fecha)+'</td><td>'+esc(k.hoja)+' · N° '+k.numero+'</td><td class="r num"><b>'+C.usd(r.monto)+'</b></td><td>'+esc(r.observacion||'')+'</td><td>'+(so?'<span class="badge b-chg">Solicitud'+(so.numero?' N° '+String(so.numero).padStart(3,'0'):'')+'</span>':r.origen==='historico'||r.origen==='excel'?'<span class="badge b-neu">Excel</span>':'<span class="badge b-app">Panel</span>')+'</td><td><div class="acts-cell"><button class="ibtn" data-er="'+r.id+'" aria-label="Editar recarga">'+ico('edit')+'</button>'+(so?'':'<button class="ibtn" data-dr="'+r.id+'" aria-label="Eliminar recarga">'+ico('trash')+'</button>')+'</div></td></tr>';}).join('')||'<tr><td colspan="6" class="empty">Sin recargas</td></tr>';
   $('tfRec').innerHTML='<tr><td colspan="2">Total acreditado</td><td class="r num">'+C.usd(l.reduce(function(a,r){return a+r.monto;},0))+'</td><td colspan="3">Saldo actual: '+C.usd(C.analisis(S.d).saldo)+'</td></tr>';
 }
 $('tRec').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var r=S.d.recargas.find(function(x){return x.id===(b.dataset.er||b.dataset.dr);});
   if(b.dataset.er)recModal(r);else confirmM('¿Eliminar la recarga del '+C.fmtFecha(r.fecha)+' por '+C.usd(r.monto)+'?','El saldo de la tarjeta bajará en ese monto. Esta acción no se puede deshacer.','Eliminar',function(){C.rpc('admin_eliminar',{p_id:S.ses.id,p_pin:S.ses.pin,p_tabla:'recargas',p_clave:r.id}).then(function(x){if(!x.ok)return toast(x.error);toast('Recarga eliminada');closeM();reload(true);});});});
-function recModal(r){r=r||{fecha:C.hoyISO(),monto:'',observacion:''};var A=C.analisis(S.d);
-  openM('<h3 id="mT">'+(r.id?'Editar':'Registrar')+' recarga</h3><p class="sub">Recarga sugerida hoy: <b>'+C.usd(A.sugerida,0)+'</b></p>'+entregaAviso(r.fecha)+'<form id="mf"><div class="mgrid">'+fld('Fecha de acreditación','fecha',r.fecha,'type="date" required')+fld('Monto ($)','monto',r.monto,'type="number" step="0.01" min="0.01" required placeholder="'+A.sugerida+'"')+fld('Observación','observacion',r.observacion,'placeholder="Ej. Recarga ciclo diciembre"',true)+'</div><div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button class="btn btn-pri">Guardar recarga</button></div></form>');
-  $('mC').onclick=closeM;$('mf').onsubmit=function(e){e.preventDefault();var o=formObj(e.target);if(r.id)o.id=r.id;save('recargas',o,'Recarga guardada');};}
+function recModal(r){var nuevo=!r;r=r||{fecha:C.hoyISO(),monto:'',observacion:''};var sp=nuevo?solPend():null;
+  openM('<h3 id="mT">'+(r.id?'Editar recarga':'Registrar depósito sin solicitud')+'</h3>'+
+    (nuevo?'<p class="sub">Úsalo solo cuando el banco depositó sin una solicitud registrada (por ejemplo, un ajuste). Si pediste la recarga, márcala como acreditada para que quede enlazada a su solicitud.</p>':'')+
+    (sp?'<div class="msg warn rdq">'+ico('alert')+'<span>Hay una solicitud pendiente: <b>N° '+String(sp.numero||'').padStart(3,'0')+' por '+C.usd(sp.monto)+'</b>. Si este depósito corresponde a ella, márcala como acreditada para no sumar el dinero dos veces.<br><button type="button" class="btn btn-sm btn-pri" data-sa="'+sp.id+'" style="margin-top:8px">'+ico('check')+'Sí, marcar acreditada la N° '+String(sp.numero||'').padStart(3,'0')+'</button></span></div>':'')+
+    entregaAviso(r.fecha)+'<form id="mf"><div class="mgrid">'+fld('Fecha de acreditación','fecha',r.fecha,'type="date" required')+fld('Monto depositado ($)','monto',r.monto,'type="number" step="0.01" min="0.01" required')+fld('Observación','observacion',r.observacion||'',nuevo?'required minlength="5" placeholder="Ej. Ajuste por depósito sin solicitud"':'placeholder="Ej. Recarga ciclo diciembre"',true)+
+    '</div><div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button class="btn '+(sp?'btn-line':'btn-pri')+'">'+(sp?'No, es otro depósito: guardar':'Guardar depósito')+'</button></div></form>');
+  $('mC').onclick=closeM;$('mf').onsubmit=function(e){e.preventDefault();var o=formObj(e.target);if(r.id)o.id=r.id;save('recargas',o,r.id?'Recarga guardada':'Depósito registrado');};}
 
 /* ---------- EXCEL ---------- */
 $('xCiclo').addEventListener('change',renderExcel);
@@ -1726,7 +1738,7 @@ function renderExcel(){
   else if(I.pend.length)s1=step(1,'Verificar cargas','todo','<b>'+I.pend.length+' de '+I.apps.length+'</b> cargas de la app sin verificar contra el ticket.','<button class="btn btn-sm btn-pri" data-act="ver">'+ico('verify')+'Verificar ('+I.pend.length+')</button>');
   else s1=step(1,'Verificar cargas','done',(I.apps.length?'Las '+I.apps.length+' cargas de la app están verificadas.':'No hay cargas de la app que verificar.'),I.apps.length?'<button class="btn btn-sm btn-line" data-act="verok">Ver verificadas</button>':'');
   var albtn=I.al.length?'<button class="btn btn-sm btn-line" data-act="aud">'+ico('alert')+'Ver alertas ('+I.al.length+')</button>':'';
-  if(I.neg)s2=step(2,'Revisar alertas y recargas','todo','El saldo de la tarjeta queda <b>negativo el '+C.fmtFecha(I.neg)+'</b>: probablemente falta registrar una recarga.','<button class="btn btn-sm btn-pri" data-act="rec">'+ico('plus')+'Registrar recarga</button>'+albtn);
+  if(I.neg)s2=step(2,'Revisar alertas y recargas','todo','El saldo de la tarjeta queda <b>negativo el '+C.fmtFecha(I.neg)+'</b>: probablemente falta registrar una recarga.',(solPend()?'<button class="btn btn-sm btn-pri" data-sa="'+solPend().id+'">'+ico('check')+'Marcar acreditada'+(solPend().numero?' · N° '+String(solPend().numero).padStart(3,'0'):'')+'</button>':'<button class="btn btn-sm btn-line" data-act="rec">'+ico('plus')+'Registrar depósito sin solicitud</button>')+albtn);
   else if(I.bad)s2=step(2,'Revisar alertas y recargas','todo','<b>'+I.bad+' error'+(I.bad===1?'':'es')+'</b> que conviene corregir antes de entregar'+(I.al.length>I.bad?' y '+(I.al.length-I.bad)+' advertencia(s)':'')+'.',albtn.replace('btn-line','btn-pri'));
   else if(I.al.length)s2=step(2,'Revisar alertas y recargas','warn',I.al.length+' advertencia'+(I.al.length===1?'':'s')+' para revisar. No impiden entregar.',albtn);
   else s2=step(2,'Revisar alertas y recargas',cd.cargas.length?'done':'wait',cd.cargas.length?'Sin alertas y el saldo cuadra con las recargas registradas.':'Se revisa cuando haya cargas.','');
