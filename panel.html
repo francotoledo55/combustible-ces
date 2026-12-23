@@ -83,6 +83,18 @@ h1,h2,h3{font-family:var(--f-head);margin:0;color:var(--navy);letter-spacing:-.0
 .cf.sucio .cf-f{background:#FDF5E6}
 @media (max-width:980px){.cfgv{grid-template-columns:1fr}}
 @media (max-width:640px){.cf-row{grid-template-columns:1fr}.cf-row.n{grid-template-columns:1fr 1fr;gap:0 10px}.cf-row.n .cfx-u b{padding:0 9px}.cf-h{padding:16px 16px 12px}.cf-g{padding:12px 16px 2px}.cf-f{padding:12px 16px}.cf-f .btn{flex:1;justify-content:center}.cf-st:empty{display:none}}
+.s4h{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.s4h>div{background:#F4F7FA;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.s4h span{display:block;font-size:12px;color:var(--muted)}.s4h b{font:600 15px var(--f-head);color:#0D2A4E;font-variant-numeric:tabular-nums}
+.s4p{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.s4l{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:2px 0 0}
+.s4r{display:grid;grid-template-columns:minmax(0,1fr) 128px 92px;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:#fff}.s4r:first-child{border-top:0}
+.s4r:not(.on){background:#F7F9FC}.s4r:not(.on) .s4g{opacity:.45}.s4r.on{background:#F2FAFE}
+.s4c{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}.s4c input{width:20px;height:20px;accent-color:#0D2A4E;flex:none}.s4c b{display:block;font:600 14px var(--f-head);color:var(--ink)}.s4c small{display:block;font-size:12px;color:var(--muted)}
+.s4g .cfx-u input{min-height:38px;padding:6px 8px;text-align:right}.s4t{text-align:right;font:600 14px var(--f-head);color:#0D2A4E}
+.s4tot{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;margin:0 0 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;background:#0D2A4E;color:#fff}.s4tot span{font-size:13px;color:#C9D6E5}.s4tot b{font:600 19px var(--f-head);color:#fff}
+.s4l+.s4tot{margin-top:-1px}.s4l:has(+.s4tot){border-radius:10px 10px 0 0}
+.s4d{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){.s4p{grid-template-columns:1fr}.s4h{grid-template-columns:1fr 1fr 1fr}.s4h b{font-size:13.5px}.s4r{grid-template-columns:minmax(0,1fr) 112px;row-gap:2px}.s4t{grid-column:2;font-size:13px}.s4d .btn{flex:1;justify-content:center}}
 .fld{display:block;margin-bottom:12px}
 .fld>span{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .fld input,.fld select,.fld textarea{width:100%;min-height:42px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:15px var(--f-body);color:var(--ink);background:#fff}
@@ -1521,20 +1533,66 @@ function solPend(){return (S.d.solicitudes||[]).find(function(x){return x.estado
 function diasDesde(iso){return Math.max(0,C.diffDays?C.diffDays(String(iso).slice(0,10),C.hoyISO()):Math.round((new Date(C.hoyISO())-new Date(String(iso).slice(0,10)))/864e5));}
 function renderSol(){var l=(S.d.solicitudes||[]).slice(0,8),sp=solPend();
   $('btnSol').hidden=!!sp;
-  $('solBox').innerHTML=!l.length?'':'<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Solicitudes de recarga</h3><div class="tscroll"><table><thead><tr><th>Solicitada</th><th class="r">Monto</th><th>Estado</th><th>Nota</th><th>Acciones</th></tr></thead><tbody>'+
-    l.map(function(x){var d=diasDesde(x.fecha);return '<tr><td>'+C.fmtFecha(x.fecha)+'<br><span style="color:var(--muted);font-size:12.5px">'+esc(x.solicitado_por||'')+'</span></td><td class="r num"><b>'+C.usd(x.monto)+'</b></td><td>'+
+  $('solBox').innerHTML=!l.length?'':'<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Solicitudes de recarga</h3><div class="tscroll"><table><thead><tr><th>N°</th><th>Solicitada</th><th class="r">Monto</th><th>Estado</th><th>Nota</th><th>Acciones</th></tr></thead><tbody>'+
+    l.map(function(x){var d=diasDesde(x.fecha);return '<tr><td class="num">'+(x.numero?'<b>'+String(x.numero).padStart(3,'0')+'</b>':'—')+'</td><td>'+C.fmtFecha(x.fecha)+'<br><span style="color:var(--muted);font-size:12.5px">'+esc(x.solicitado_por||'')+'</span></td><td class="r num"><b>'+C.usd(x.monto)+'</b></td><td>'+
       (x.estado==='solicitada'?'<span class="badge b-warn">Solicitada · hace '+d+' día'+(d===1?'':'s')+'</span>':x.estado==='acreditada'?'<span class="badge b-ok">Acreditada</span>':'<span class="badge b-neu">Cancelada</span>')+'</td><td>'+esc(x.nota||'')+'</td><td>'+
-      (x.estado==='solicitada'?'<div class="acts-cell"><button class="btn btn-sm btn-pri" data-sa="'+x.id+'">'+ico('check')+'Marcar acreditada</button><button class="btn btn-sm btn-line" data-sc="'+x.id+'">Cancelar</button></div>':'')+'</td></tr>';}).join('')+'</tbody></table></div></div>';}
-function solModal(){var A=C.analisis(S.d),c=cfg(),sug=Math.max(0,Math.round(A.sugerida||0));
-  openM('<h3 id="mT">Solicitar recarga</h3><p class="sub">Saldo actual '+C.usd(A.saldo)+' · alcanza hasta el '+(A.agota?C.fmtFecha(A.agota):'—')+'. Recarga sugerida: <b>'+C.usd(sug,0)+'</b>.</p><form id="mf"><div class="mgrid">'+
-    fld('Monto a solicitar ($)','monto',sug||'','type="number" step="0.01" min="0.01" required')+fld('Nota (opcional)','nota','','placeholder="Ej. Recarga ciclo enero"',true)+
-    '</div><p class="sub" style="margin:4px 0 0">Queda registrada como <b>solicitada</b>. Cuando el banco deposite, márcala como acreditada y el saldo se actualiza.</p><div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button class="btn btn-pri">'+ico('send')+'Registrar solicitud</button></div></form>');
+      '<div class="acts-cell">'+(x.detalle&&x.detalle.filas?'<button class="btn btn-sm btn-line" data-s4="pdf" data-id="'+x.id+'">'+ico('download')+'PDF</button><button class="btn btn-sm btn-line" data-s4="xlsx" data-id="'+x.id+'">'+ico('excel')+'Excel</button>':'')+(x.estado==='solicitada'?'<button class="btn btn-sm btn-pri" data-sa="'+x.id+'">'+ico('check')+'Marcar acreditada</button><button class="btn btn-sm btn-line" data-sc="'+x.id+'">Cancelar</button>':'')+'</div></td></tr>';}).join('')+'</tbody></table></div></div>';}
+/* ---------- SCP-FOR-014 Solicitud de combustible ---------- */
+function tipoComb(c){c=String(c||'').toUpperCase();return c.indexOf('DIESEL')>=0?'Diesel':c.indexOf('SUPER')>=0||c.indexOf('ESPECIAL')>=0?'Gasolina Super':'Gasolina Regular';}
+function descVeh(v){return /^P[ \d]/i.test(v.placa)?'VEHÍCULO  '+v.placa:String(v.equipo||v.placa).toUpperCase();}
+function precioProm(){var dias=Number(cfg().ventana_dias)||60,desde=C.addDays(C.hoyISO(),-dias),m=0,g=0;activas().forEach(function(x){if(x.fecha>=desde&&Number(x.galones)>0){m+=Number(x.monto);g+=Number(x.galones);}});
+  if(g<=0)activas().slice(-20).forEach(function(x){if(Number(x.galones)>0){m+=Number(x.monto);g+=Number(x.galones);}});return {precio:g>0?Math.round(m/g*100)/100:0,dias:dias};}
+function solNumSig(anio){var base=Number(((cfg().sol014_base)||{})[anio])||0;(S.d.solicitudes||[]).forEach(function(x){if(x.anio===anio&&x.estado!=='cancelada'&&x.numero>base)base=x.numero;});return base+1;}
+function sol014Datos(x){var c=cfg(),d=x.detalle||{};return {proyecto:d.proyecto||c.proyecto||'',ubicacion:d.ubicacion||c.ubicacion||'',tarjeta:d.tarjeta||c.tarjeta||'',solicitante:d.solicitante||c.encargado_008||c.encargado_013||'',
+  fecha:String(x.fecha).slice(0,10),numero:String(x.numero||'').padStart(3,'0'),filas:(d.filas||[]).map(function(f){return {descripcion:f.descripcion,actividad:f.actividad,tipo:f.tipo,galones:f.galones,precio:f.precio};})};}
+function sol014Excel(x){return plantillas().then(function(P){if(!P.sol)throw new Error('Falta la plantilla SCP-FOR-014; recarga el panel');return XGen.solicitud014(b64(P.sol),sol014Datos(x));});}
+function sol014Nombre(x,ext){return 'SCP-FOR-014_Solicitud_de_combustible_N'+String(x.numero||'').padStart(3,'0')+'_'+String(x.fecha).slice(0,10)+'.'+ext;}
+function sol014Descargar(x,tipo,btn){var old=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.textContent=tipo==='pdf'?'Generando PDF…':'Generando…';}
+  var job=sol014Excel(x).then(function(u){if(tipo==='xlsx'){dl(u,sol014Nombre(x,'xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return;}
+    return Promise.all([cargaJs(LIB_PDF,'jspdf'),cargaJs(LIB_H2C,'html2canvas')]).then(function(){return IMPRIMIR.preparar([{bytes:u,hoja:'SOLICITUD',nombre:'SCP-FOR-014',opciones:{ajustarHoja:true}}],'SCP-FOR-014 · Solicitud N° '+String(x.numero||'').padStart(3,'0'));})
+      .then(function(r){return pdfDeHtml(r.html);}).then(function(pdf){dl(new Uint8Array(pdf.output('arraybuffer')),sol014Nombre(x,'pdf'),'application/pdf');});});
+  return job.catch(function(e){console.error(e);toast('No se pudo generar la SCP-FOR-014: '+e.message);}).then(function(){if(btn){btn.disabled=false;btn.innerHTML=old;}});}
+function solModal(){var A=C.analisis(S.d),c=cfg(),sug=Math.max(0,Math.round(A.sugerida||0)),pp=precioProm(),hoy=C.hoyISO(),anio=+hoy.slice(0,4),num=solNumSig(anio);
+  var vs=(S.d.vehiculos||[]).filter(function(v){return v.activo!==false;}),prev=(S.d.solicitudes||[]).find(function(x){return x.detalle&&x.detalle.filas&&x.detalle.filas.length;});
+  var sel=prev?prev.detalle.filas.map(function(f){return f.placa;}):['P 9181-D','P 9181-A','P 9180-E'];
+  sel=sel.filter(function(p){return vs.some(function(v){return v.placa===p;});});if(!sel.length)sel=vs.filter(function(v){return /DIESEL/i.test(v.combustible);}).slice(0,3).map(function(v){return v.placa;});
+  var galIni=prev&&prev.detalle.filas[0]&&Number(prev.detalle.filas[0].galones)>0?Number(prev.detalle.filas[0].galones):150;
+  var filas=vs.map(function(v){var on=sel.indexOf(v.placa)>=0;return '<div class="s4r'+(on?' on':'')+'" data-p="'+esc(v.placa)+'"><label class="s4c"><input type="checkbox"'+(on?' checked':'')+' aria-label="Incluir '+esc(v.placa)+'"><span><b>'+esc(v.placa)+'</b><small>'+esc(v.equipo||'')+' · '+tipoComb(v.combustible)+'</small></span></label>'+
+    '<label class="s4g"><span class="sr">Galones de '+esc(v.placa)+'</span><span class="cfx-u"><input type="number" min="0" step="1" inputmode="decimal" value="'+galIni+'"><b>gal</b></span></label><b class="s4t num"></b></div>';}).join('');
+  openM('<h3 id="mT">Solicitar recarga</h3><p class="sub">Se registra la solicitud y se genera la <b>SCP-FOR-014</b> con el formato original.</p>'+
+    '<div class="s4h"><div><span>N° de solicitud</span><b>'+String(num).padStart(3,'0')+' · '+anio+'</b></div><div><span>Saldo actual</span><b>'+C.usd(A.saldo)+'</b></div><div><span>Recarga sugerida</span><b>'+C.usd(sug,0)+'</b></div></div>'+
+    '<form id="mf"><div class="s4p">'+
+      '<label class="cfx"><span class="cfx-l">Fecha de solicitud</span><input name="fecha" type="date" value="'+hoy+'" required></label>'+
+      '<label class="cfx"><span class="cfx-l">Precio por galón</span><span class="cfx-u"><b class="pre">$</b><input name="precio" type="number" step="0.01" min="0.01" value="'+(pp.precio||'')+'" required></span><small>Promedio real de los tickets de los últimos '+pp.dias+' días.</small></label>'+
+      '<label class="cfx"><span class="cfx-l">Galones por vehículo</span><span class="cfx-u"><input id="s4all" type="number" min="0" step="1" value="'+galIni+'"><b>gal</b></span><small>Se aplica a todos; puedes ajustar cada fila.</small></label>'+
+      '<label class="cfx"><span class="cfx-l">Actividad a realizar</span><input name="actividad" value="VISITAS A PROYECTOS" required></label></div>'+
+    '<div class="s4l" role="group" aria-label="Vehículos de la solicitud">'+filas+'</div>'+
+    '<div class="s4tot"><span id="s4n"></span><b class="num" id="s4T"></b></div>'+
+    '<label class="cfx"><span class="cfx-l">Nota (opcional)</span><input name="nota" placeholder="Ej. Recarga ciclo enero"></label><p class="fe-err" id="s4E" aria-live="polite"></p>'+
+    '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cancelar</button><button class="btn btn-pri" id="s4Ok">'+ico('send')+'Registrar y generar SCP-FOR-014</button></div></form>');
+  var F=$('mf');
+  function filasSel(){var pr=Number(F.precio.value)||0,act=F.actividad.value.trim();return Array.prototype.filter.call(F.querySelectorAll('.s4r'),function(r){return r.querySelector('[type=checkbox]').checked;}).map(function(r){var v=vs.find(function(x){return x.placa===r.dataset.p;});
+    return {placa:v.placa,descripcion:descVeh(v),actividad:act,tipo:tipoComb(v.combustible),galones:Number(r.querySelector('[type=number]').value)||0,precio:pr};});}
+  function calc(){var pr=Number(F.precio.value)||0,tot=0,n=0;Array.prototype.forEach.call(F.querySelectorAll('.s4r'),function(r){var on=r.querySelector('[type=checkbox]').checked,g=Number(r.querySelector('[type=number]').value)||0,v=Math.round(g*pr*100)/100;r.classList.toggle('on',on);r.querySelector('.s4t').textContent=on?C.usd(v):'';if(on){tot+=v;n++;}});
+    $('s4n').textContent=n+' vehículo'+(n===1?'':'s')+' · total solicitado';$('s4T').textContent=C.usd(tot);return tot;}
+  $('s4all').addEventListener('input',function(){var g=this.value;F.querySelectorAll('.s4r [type=number]').forEach(function(i){i.value=g;});calc();});
+  F.addEventListener('input',function(e){if(e.target.id!=='s4all')calc();$('s4E').textContent='';});F.addEventListener('change',calc);calc();
   $('mC').onclick=closeM;
-  $('mf').onsubmit=function(e){e.preventDefault();var o=formObj(e.target),b=e.target.querySelector('.btn-pri');b.disabled=true;
-    C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'crear',f:{monto:Number(o.monto),nota:o.nota}}).then(function(r){b.disabled=false;if(!r.ok)return toast(r.error);
-      var wa=c.whatsapp?String(c.whatsapp).replace(/\D/g,''):'',msg=encodeURIComponent('Control de combustible CES — '+C.fmtFecha(C.hoyISO())+'\nSolicito recarga de la tarjeta de flota por '+C.usd(Number(o.monto))+'.\nSaldo actual: '+C.usd(A.saldo)+' · alcanza hasta el '+(A.agota?C.fmtFecha(A.agota):'—')+'.'+(o.nota?'\n'+o.nota:''));
-      openM('<h3 id="mT">Solicitud registrada</h3><p class="sub">Recarga de <b>'+C.usd(Number(o.monto))+'</b> solicitada hoy. Aparecerá en el Resumen hasta que la marques como acreditada.</p><div class="macts"><button type="button" class="btn btn-line" id="mC">Cerrar</button><a class="btn btn-pri" id="mWa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+msg+'">'+ico('send')+'Enviar por WhatsApp</a></div>');
-      $('mC').onclick=closeM;$('mWa').onclick=function(){setTimeout(closeM,300);};reload(true);}).catch(function(er){b.disabled=false;toast(er.message);});};}
+  F.onsubmit=function(e){e.preventDefault();var fl=filasSel(),tot=calc(),b=$('s4Ok');
+    if(!fl.length){$('s4E').textContent='Selecciona al menos un vehículo.';return;}
+    if(fl.some(function(f){return !(f.galones>0);})){$('s4E').textContent='Indica los galones de cada vehículo seleccionado.';return;}
+    if(!(tot>0)){$('s4E').textContent='El total debe ser mayor que cero.';return;}
+    b.disabled=true;b.textContent='Registrando…';
+    var det={formato:'SCP-FOR-014',proyecto:c.proyecto||'',ubicacion:c.ubicacion||'',tarjeta:c.tarjeta||'',solicitante:c.encargado_008||c.encargado_013||'',filas:fl};
+    C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'crear',f:{monto:Math.round(tot*100)/100,fecha:F.fecha.value,nota:F.nota.value,detalle:det}}).then(function(r){
+      if(!r.ok){b.disabled=false;b.innerHTML=ico('send')+'Registrar y generar SCP-FOR-014';$('s4E').textContent=r.error;return;}
+      var x={id:r.id,numero:r.numero,anio:r.anio,fecha:F.fecha.value,monto:tot,detalle:det,estado:'solicitada'};
+      var wa=c.whatsapp?String(c.whatsapp).replace(/\D/g,''):'',msg=encodeURIComponent('Control de combustible CES — '+C.fmtFecha(x.fecha)+'\nSolicitud de combustible SCP-FOR-014 N° '+String(r.numero).padStart(3,'0')+' por '+C.usd(tot)+' ('+fl.length+' vehículo'+(fl.length===1?'':'s')+').\nSaldo actual: '+C.usd(A.saldo)+'.'+(F.nota.value?'\n'+F.nota.value:''));
+      openM('<h3 id="mT">Solicitud N° '+String(r.numero).padStart(3,'0')+' registrada</h3><p class="sub">Recarga de <b>'+C.usd(tot)+'</b>. Descarga la SCP-FOR-014 para firmarla y enviarla. Aparecerá en el Resumen hasta que la marques como acreditada.</p>'+
+        '<div class="s4d"><button type="button" class="btn btn-pri" id="s4Pdf">'+ico('download')+'Descargar PDF</button><button type="button" class="btn btn-line" id="s4Xls">'+ico('excel')+'Descargar Excel</button>'+(wa?'<a class="btn btn-line" id="mWa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+msg+'">'+ico('send')+'Avisar por WhatsApp</a>':'')+'</div>'+
+        '<div class="macts"><button type="button" class="btn btn-line" id="mC">Cerrar</button></div>');
+      $('mC').onclick=closeM;$('s4Pdf').onclick=function(){sol014Descargar(x,'pdf',this);};$('s4Xls').onclick=function(){sol014Descargar(x,'xlsx',this);};reload(true);
+    }).catch(function(er){b.disabled=false;b.innerHTML=ico('send')+'Registrar y generar SCP-FOR-014';$('s4E').textContent=er.message;});};}
 function acredModal(x){
   openM('<h3 id="mT">Marcar recarga como acreditada</h3><p class="sub">Solicitada el '+C.fmtFecha(x.fecha)+' por '+C.usd(x.monto)+'. Escribe la fecha y el monto que el banco depositó.</p><form id="mf"><div class="mgrid">'+
     fld('Fecha de acreditación','fecha',C.hoyISO(),'type="date" required')+fld('Monto acreditado ($)','monto',x.monto,'type="number" step="0.01" min="0.01" required')+fld('Observación','observacion','','placeholder="Ej. Depósito banco"',true)+
@@ -1542,7 +1600,7 @@ function acredModal(x){
   $('mC').onclick=closeM;
   $('mf').onsubmit=function(e){e.preventDefault();var o=formObj(e.target),b=e.target.querySelector('.btn-pri');b.disabled=true;
     C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'acreditar',f:{id:x.id,fecha:o.fecha,monto:Number(o.monto),observacion:o.observacion}}).then(function(r){b.disabled=false;if(!r.ok)return toast(r.error);closeM();toast('Recarga acreditada: el saldo se actualizó');reload(true);}).catch(function(er){b.disabled=false;toast(er.message);});};}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-sa],[data-sc]');if(!b)return;var x=(S.d.solicitudes||[]).find(function(y){return y.id===(b.dataset.sa||b.dataset.sc);});if(!x)return;
+document.addEventListener('click',function(e){var b4=e.target.closest('[data-s4]');if(b4){var x4=(S.d.solicitudes||[]).find(function(y){return y.id===b4.dataset.id;});if(x4)sol014Descargar(x4,b4.dataset.s4,b4);return;}var b=e.target.closest('[data-sa],[data-sc]');if(!b)return;var x=(S.d.solicitudes||[]).find(function(y){return y.id===(b.dataset.sa||b.dataset.sc);});if(!x)return;
   if(b.dataset.sa)return acredModal(x);
   confirmM('¿Cancelar la solicitud de '+C.usd(x.monto)+'?','La solicitud queda en el registro como cancelada. No cambia el saldo.','Cancelar solicitud',function(){C.rpc('admin_solicitud',{p_id:S.ses.id,p_pin:S.ses.pin,p_accion:'cancelar',f:{id:x.id,motivo:($('mMot')||{}).value||''}}).then(function(r){if(!r.ok)return toast(r.error);closeM();toast('Solicitud cancelada');reload(true);});},true);});
 function renderRec(){renderSol();

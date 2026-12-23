@@ -430,6 +430,54 @@
     return out(zip);
   }
 
-  var api = { scp013: scp013, bitacora: bitacora, control: control, serial: serial };
+
+  /* SCP-FOR-014 Solicitud de combustible: encabezado + una fila por vehículo (la plantilla trae 3; se agregan o quitan filas) */
+  async function solicitud014(baseBytes, d) {
+    var zip = await load(baseBytes);
+    var wb = await zip.file('xl/workbook.xml').async('string');
+    var rels = await zip.file('xl/_rels/workbook.xml.rels').async('string');
+    var ct = await zip.file('[Content_Types].xml').async('string');
+    var path = sheetPathByName(wb, rels, 'SOLICITUD') || 'xl/worksheets/sheet1.xml';
+    var xml = await zip.file(path).async('string');
+    var S = splitSheet(xml), filas = (d.filas || []).length ? d.filas : [{}], N = filas.length, dlt = N - 3, R0 = 10, RL = 9 + N;
+    var put = function (r, col, mk) { S.rows[r] = setCell(S.rows[r], col, mk); };
+    put(1, 'H', function (ref, st) { return cStr(ref, st, '003'); });
+    put(4, 'C', function (ref, st) { return cStr(ref, st, d.proyecto); });
+    put(5, 'C', function (ref, st) { return cStr(ref, st, d.ubicacion); });
+    put(6, 'C', function (ref, st) { return cStr(ref, st, d.tarjeta); });
+    put(7, 'C', function (ref, st) { return cStr(ref, st, d.solicitante); });
+    put(4, 'H', function (ref, st) { return cNum(ref, st, d.fecha ? serial(d.fecha) : null); });
+    put(6, 'H', function (ref, st) { return cStr(ref, st, d.numero); });
+    var tpl = S.rows[R0], st = rowStyles(tpl), total = 0, nuevas = {};
+    filas.forEach(function (f, i) {
+      var r = R0 + i, gal = Number(f.galones) || 0, pr = Number(f.precio) || 0, v = Math.round(gal * pr * 100) / 100; total += v;
+      nuevas[r] = rowOpen(tpl, r) + cNum('A' + r, st.A, i + 1) + cStr('B' + r, st.B, f.descripcion) + cStr('C' + r, st.C, f.actividad) + cStr('D' + r, st.D, f.tipo) +
+        cNum('E' + r, st.E, gal || null) + cNum('F' + r, st.F, pr || null) +
+        '<c r="G' + r + '" s="' + st.G + '"><f>F' + r + '*E' + r + '</f><v>' + v + '</v></c><c r="H' + r + '" s="' + (st.H || '0') + '"/></row>';
+    });
+    var body = [];
+    S.order.forEach(function (r) {
+      if (r < R0) body.push(S.rows[r]);
+      else if (r === R0) for (var k = 0; k < N; k++) body.push(nuevas[R0 + k]);
+      else if (r > 12) {
+        var row = moveRow(S.rows[r], r, r + dlt);
+        if (r === 13) row = row.replace(/<c r="G(\d+)" s="(\d+)"><f>SUM\(G10:H12\)<\/f><v><\/v><\/c>/, function (m0, rr, ss) { return '<c r="G' + rr + '" s="' + ss + '"><f>SUM(G10:H' + RL + ')</f><v>' + Math.round(total * 100) / 100 + '</v></c>'; });
+        body.push(row);
+      }
+    });
+    var tail = S.tail.replace(/<mergeCell ref="G1[0-2]:H1[0-2]"\/>/g, '').replace(/<mergeCell ref="([^"]+)"\/>/g, function (m0, ref) { return '<mergeCell ref="' + shiftRange(ref, dlt, 13) + '"/>'; });
+    var mg = ''; for (var k2 = 0; k2 < N; k2++) mg += '<mergeCell ref="G' + (R0 + k2) + ':H' + (R0 + k2) + '"/>';
+    tail = tail.replace(/<mergeCells count="\d+">/, function () { return '<mergeCells count="' + ((tail.match(/<mergeCell /g) || []).length + N) + '">' + mg; });
+    var ajusta = function (q) { return q.split(' ').map(function (t) { var m = /^(\$?[A-Z]+\$?)(1[01]):(\$?[A-Z]+\$?)12$/.exec(t); return m ? m[1] + Math.min(+m[2], RL) + ':' + m[3] + RL : shiftRange(t, dlt, 13); }).join(' '); };
+    tail = tail.replace(/sqref="([^"]+)"/g, function (m0, q) { return 'sqref="' + ajusta(q) + '"'; }).replace(/<xm:sqref>([^<]+)<\/xm:sqref>/g, function (m0, q) { return '<xm:sqref>' + ajusta(q) + '</xm:sqref>'; });
+    tail = tail.replace(/<rowBreaks[\s\S]*?<\/rowBreaks>/, '');
+    var head = S.head.replace(/<dimension ref="A1:([A-Z]+)(\d+)"\/>/, function (m0, c, n) { return '<dimension ref="A1:' + c + (+n + dlt) + '"/>'; });
+    zip.file(path, head + '<sheetData>' + body.join('') + '</sheetData>' + tail);
+    wb = wb.replace(/(<definedName name="_xlnm\.Print_Area"[^>]*>[^<]*?\$A\$1:\$H\$)(\d+)/, function (m0, a, n) { return a + (+n + dlt); });
+    if (zip.file('xl/calcChain.xml')) { var r2 = rmCalcChain(zip, ct, rels); zip.file('[Content_Types].xml', r2.ct); zip.file('xl/_rels/workbook.xml.rels', r2.wbRels); }
+    zip.file('xl/workbook.xml', fullCalc(wb));
+    return out(zip);
+  }
+  var api = { scp013: scp013, bitacora: bitacora, control: control, solicitud014: solicitud014, serial: serial };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.XGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
